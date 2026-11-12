@@ -1,4 +1,5 @@
-//! Various fancy circuits
+//! Various [`Fancy`] circuits used for Circuit PSI.
+
 use crate::circuit_psi::{CircuitInputs, PAYLOAD_SIZE, PRIMARY_KEY_SIZE};
 use core::marker::PhantomData;
 use fancy_circuits::binary::{AddNoCarry, Eq, Mux, PairwiseXor};
