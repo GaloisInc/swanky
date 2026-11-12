@@ -8,7 +8,6 @@ use crate::{
     cuckoo::{CuckooHash, compute_masksize},
     utils,
 };
-use itertools::Itertools;
 use rand::{CryptoRng, RngExt, seq::SliceRandom};
 use std::collections::{HashMap, HashSet};
 use swanky_adversary::SemiHonest;
@@ -54,7 +53,7 @@ impl Sender {
         // For each hash function `hᵢ`, construct set `Hᵢ = {F(k_{hᵢ(x)}, x ||
         // i) | x ∈ X)}`, randomly permute it, and send it to the receiver.
         let mut encoded = Block512::default();
-        let mut indices = (0..inputs.len()).collect_vec();
+        let mut indices = (0..inputs.len()).collect::<Vec<_>>();
         for i in 0..NHASHES {
             // shuffle the indices in order to send out of order
             indices.shuffle(rng);
@@ -91,12 +90,12 @@ impl Sender {
         let seeds = self.oprf.send(channel, nbins, rng)?;
         let payloads = (0..inputs.len())
             .map(|_| rng.random::<U8x16>())
-            .collect_vec();
+            .collect::<Vec<_>>();
 
         // For each hash function `hᵢ`, construct set `Hᵢ = {F(k_{hᵢ(x)}, x ||
         // i) | x ∈ X)}`, randomly permute it, and send it to the receiver.
         let mut encoded = Block512::default();
-        let mut indices = (0..inputs.len()).collect_vec();
+        let mut indices = (0..inputs.len()).collect::<Vec<_>>();
         for i in 0..NHASHES {
             // shuffle the indices in order to send out of order
             indices.shuffle(rng);

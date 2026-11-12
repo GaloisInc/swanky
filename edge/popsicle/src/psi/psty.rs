@@ -11,7 +11,6 @@ use fancy_garbling::WireMod2;
 use fancy_traits::{
     BinaryBundle, Circuit, FancyBinary, FancyConstant, FancyEncode, FancyOutput, FancyReceive,
 };
-use itertools::Itertools;
 use rand::{CryptoRng, RngExt, SeedableRng};
 use swanky_adversary::SemiHonest;
 use swanky_channel::Channel;
@@ -112,16 +111,19 @@ impl Sender {
         }
 
         // select the target values
-        let ts = (0..nbins).map(|_| rng.random::<Block512>()).collect_vec();
+        let ts = (0..nbins)
+            .map(|_| rng.random::<Block512>())
+            .collect::<Vec<_>>();
 
+        assert_eq!(table.len(), ts.len());
         let points = table
             .into_iter()
-            .zip_eq(ts.iter())
+            .zip(ts.iter())
             .flat_map(|(bin, t)| {
                 // map all the points in a bin to the same tag
                 bin.into_iter().map(move |item| (item, *t))
             })
-            .collect_vec();
+            .collect::<Vec<_>>();
 
         self.opprf
             .send(channel, &points, nbins, rng)
@@ -328,7 +330,8 @@ impl ReceiverState {
             .expect("evaluator should produce outputs");
 
         let mut intersection = Vec::new();
-        for (opt_item, in_intersection) in self.cuckoo.items.iter().zip_eq(mpc_outs) {
+        assert_eq!(self.cuckoo.items.len(), mpc_outs.len());
+        for (opt_item, in_intersection) in self.cuckoo.items.iter().zip(mpc_outs) {
             if let Some(item) = opt_item
                 && in_intersection == F2::ONE
             {
@@ -377,7 +380,8 @@ impl ReceiverState {
         }
         let dummy_payload = vec![0; payload_len];
 
-        for (opt_item, opprf_output) in self.cuckoo.items.iter().zip_eq(self.opprf_outputs.iter()) {
+        assert_eq!(self.cuckoo.items.len(), self.opprf_outputs.len());
+        for (opt_item, opprf_output) in self.cuckoo.items.iter().zip(self.opprf_outputs.iter()) {
             let mut payload = vec![0; PAD_LEN];
             if let Some(item) = opt_item {
                 if item.input_index >= payloads.len() {
@@ -414,9 +418,11 @@ fn encode_inputs(opprf_outputs: &[Block512]) -> Vec<u16> {
     opprf_outputs
         .iter()
         .flat_map(|blk| {
-            blk.prefix(HASH_SIZE)
-                .iter()
-                .flat_map(|byte| (0..8).map(|i| u16::from((byte >> i) & 1_u8)).collect_vec())
+            blk.prefix(HASH_SIZE).iter().flat_map(|byte| {
+                (0..8)
+                    .map(|i| u16::from((byte >> i) & 1_u8))
+                    .collect::<Vec<_>>()
+            })
         })
         .collect()
 }
@@ -431,7 +437,7 @@ fn fancy_compute_intersection<F: FancyBinary>(
     assert_eq!(sender_inputs.len(), receiver_inputs.len());
     sender_inputs
         .chunks(HASH_SIZE * 8)
-        .zip_eq(receiver_inputs.chunks(HASH_SIZE * 8))
+        .zip(receiver_inputs.chunks(HASH_SIZE * 8))
         .map(|(xs, ys)| {
             Eq::<{ HASH_SIZE * 8 }>::default().execute(
                 f,
@@ -456,7 +462,7 @@ fn fancy_compute_cardinality<F: FancyBinary + FancyConstant<F2>>(
 
     let eqs = sender_inputs
         .chunks(HASH_SIZE * 8)
-        .zip_eq(receiver_inputs.chunks(HASH_SIZE * 8))
+        .zip(receiver_inputs.chunks(HASH_SIZE * 8))
         .map(|(xs, ys)| {
             Eq::<{ HASH_SIZE * 8 }>::default().execute(
                 f,
@@ -535,7 +541,7 @@ mod tests {
     fn psty_test_cardinality_disjoint_sets() {
         let sender_inputs: Vec<Vec<u8>> = (0..SET_SIZE)
             .map(|i: usize| i.to_le_bytes().to_vec())
-            .collect_vec();
+            .collect();
 
         // We are assuming here that the set sizes are not too big
         // and that we can represent two disjoint sets using the
@@ -544,7 +550,7 @@ mod tests {
         // the level of the psi protocol.
         let receiver_inputs = (0..SET_SIZE)
             .map(|i: usize| (i + SET_SIZE).to_le_bytes().to_vec())
-            .collect_vec();
+            .collect();
 
         let cardinality = psty_cardinality(sender_inputs, receiver_inputs);
 

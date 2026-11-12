@@ -146,7 +146,6 @@ impl Debug for CuckooHash {
 mod tests {
     use super::*;
     use crate::utils;
-    use itertools::Itertools;
     use rand::RngExt;
     use swanky_rng::SwankyRng;
 
@@ -190,7 +189,8 @@ mod tests {
         }
 
         // each item in a cuckoo bin should also be in one of the table bins
-        for (opt_item, bin) in cuckoo.items.iter().zip_eq(&table) {
+        assert_eq!(cuckoo.items.len(), table.len());
+        for (opt_item, bin) in cuckoo.items.iter().zip(&table) {
             if let Some(item) = opt_item {
                 assert!(bin.contains(&item.entry));
             }

@@ -35,7 +35,6 @@ swanky-twopac.workspace = true
 vectoreyes.workspace = true
 
 aes-gcm.workspace = true
-itertools.workspace = true
 rand.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }

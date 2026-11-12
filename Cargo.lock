@@ -1507,7 +1507,6 @@ dependencies = [
  "fancy-circuits",
  "fancy-garbling",
  "fancy-traits",
- "itertools 0.15.0",
  "proptest",
  "rand",
  "serde",

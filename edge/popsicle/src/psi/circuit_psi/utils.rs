@@ -1,7 +1,6 @@
 //! Various utils for PSTY
 use crate::cuckoo::CuckooItem;
 use fancy_traits::FancyEncode;
-use itertools::Itertools;
 use rand::{CryptoRng, RngExt};
 use swanky_channel::Channel;
 use swanky_error::Result;
@@ -85,27 +84,28 @@ pub(crate) fn encode_binary(values: &[Block512], n: usize) -> Vec<F2> {
 
 /// Flattens bins so that all points in a bin map to the same tag
 pub(crate) fn flatten_bin_tags(bins: &[Vec<U8x16>], tags: &[Block512]) -> Vec<(U8x16, Block512)> {
+    assert_eq!(bins.len(), tags.len());
     bins.iter()
-        .zip_eq(tags.iter())
+        .zip(tags.iter())
         .flat_map(|(bin, &t)| {
             // map all the points in a bin to the same tag
             bin.iter().map(move |&item| (item, t))
         })
-        .collect_vec()
+        .collect()
 }
 /// Flattens bins so that all points in a bin map have the correct payloads
 pub(crate) fn flatten_bins_payloads(
     bins: &[Vec<U8x16>],
     elements: &[Vec<Block512>],
 ) -> Vec<(U8x16, Block512)> {
+    assert_eq!(bins.len(), elements.len());
     bins.iter()
-        .zip_eq(elements.iter())
+        .zip(elements.iter())
         .flat_map(|(bin, t)| {
-            bin.iter()
-                .zip_eq(t.iter())
-                .map(move |(&item, &p)| (item, p))
+            assert_eq!(bin.len(), t.len());
+            bin.iter().zip(t.iter()).map(move |(&item, &p)| (item, p))
         })
-        .collect_vec()
+        .collect()
 }
 
 /// Encode a slice of [`Block512`]s to a vector `Fancy` items, using only the
