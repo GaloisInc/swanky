@@ -50,18 +50,14 @@ proptest.workspace = true
 name = "psz"
 harness = false
 
-[[bench]]
-name = "psty"
-harness = false
-
-[[example]]
-name = "psty"
-
-[[example]]
-name = "psty-payload"
-
 [[example]]
 name = "circuit_psi_cardinality"
 
 [[example]]
 name = "circuit_psi_payload_sum"
+
+[[example]]
+name = "psz-payload"
+
+[[example]]
+name = "psz"
