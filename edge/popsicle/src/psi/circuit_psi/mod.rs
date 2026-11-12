@@ -123,8 +123,15 @@ pub fn intersect_with_payloads<
     // (2)
     let primary_keys =
         wires_to_bundle::<F, { PRIMARY_KEY_SIZE * 8 }>(&circuit_inputs.sender_primary_keys);
-    let (sender_payloads, receiver_payloads) =
-        BundlePayloads::default().execute(backend, &circuit_inputs, channel)?;
+    let (sender_payloads, receiver_payloads) = BundlePayloads::default().execute(
+        backend,
+        (
+            &circuit_inputs.sender_payloads_masked,
+            &circuit_inputs.masks,
+            &circuit_inputs.receiver_payloads,
+        ),
+        channel,
+    )?;
 
     // (3)
     let existence_bit_vector = IntersectionBitVector::default().execute(

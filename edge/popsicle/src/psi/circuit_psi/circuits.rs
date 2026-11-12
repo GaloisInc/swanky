@@ -1,6 +1,6 @@
 //! Various [`Fancy`] circuits used for Circuit PSI.
 
-use crate::circuit_psi::{CircuitInputs, PAYLOAD_SIZE, PRIMARY_KEY_SIZE};
+use crate::circuit_psi::{PAYLOAD_SIZE, PRIMARY_KEY_SIZE};
 use core::marker::PhantomData;
 use fancy_circuits::binary::{AddNoCarry, Eq, Mux, PairwiseXor};
 use fancy_traits::{BinaryBundle, Circuit, Fancy, FancyBinary, FancyConstant};
@@ -13,8 +13,9 @@ use swanky_field_binary::F2;
 // positive.
 const HASH_SIZE: usize = 8;
 
-/// A circuit that takes [`CircuitInputs`] as input and outputs each party's
-/// payloads.
+/// On input $`(P^1_{\textsf{masked}}, M, P^2)`$, bundle the wires into
+/// [`PAYLOAD_SIZE`] chunks and output the bundled versions of
+/// $`(P^1_{\textsf{masked}} \oplus M, P^2)`$.
 #[derive(Default)]
 pub(crate) struct BundlePayloads<'a>(PhantomData<&'a ()>);
 
@@ -22,7 +23,7 @@ impl<'a, F: FancyBinary> Circuit<F> for BundlePayloads<'a>
 where
     F::Item: 'a,
 {
-    type Input = &'a CircuitInputs<F::Item>;
+    type Input = (&'a [F::Item], &'a [F::Item], &'a [F::Item]);
     type Output = (
         Vec<BinaryBundle<F::Item, { PAYLOAD_SIZE * 8 }>>,
         Vec<BinaryBundle<F::Item, { PAYLOAD_SIZE * 8 }>>,
@@ -34,27 +35,27 @@ where
         inputs: Self::Input,
         channel: &mut Channel,
     ) -> swanky_error::Result<Self::Output> {
+        let (sender_payloads_masked, masks, receiver_payloads) = inputs;
         let sender_payloads = Unmask::default().execute(
             backend,
             (
-                &wires_to_bundle::<F, { PAYLOAD_SIZE * 8 }>(&inputs.sender_payloads_masked),
-                &wires_to_bundle::<F, { PAYLOAD_SIZE * 8 }>(&inputs.masks),
+                &wires_to_bundle::<F, { PAYLOAD_SIZE * 8 }>(sender_payloads_masked),
+                &wires_to_bundle::<F, { PAYLOAD_SIZE * 8 }>(masks),
             ),
             channel,
         )?;
-        let receiver_payloads =
-            wires_to_bundle::<F, { PAYLOAD_SIZE * 8 }>(&inputs.receiver_payloads);
+        let receiver_payloads = wires_to_bundle::<F, { PAYLOAD_SIZE * 8 }>(receiver_payloads);
 
         Ok((sender_payloads, receiver_payloads))
     }
 }
 
-/// Circuit that computes the intersection of two sets and returns a bit vector
-/// indicating the presence or absence of set elements.
+/// Compute the intersection of two sets and returns a bit vector indicating the
+/// presence or absence of set elements.
 ///
-/// The sender and receiver slices are assumed to be of the same size
-/// and ordered in such a way that if elements are shared between them
-/// then they will be in the same position.
+/// The sets are required to be of the same size and ordered in such a way that
+/// if elements are shared between them then they will be in the same position.
+/// The sets must also be chunkable into [`HASH_SIZE`] byte bundles.
 #[derive(Default)]
 pub(crate) struct IntersectionBitVector<'a>(PhantomData<&'a ()>);
 
@@ -104,7 +105,10 @@ where
 pub(crate) fn wires_to_bundle<F: Fancy, const N: usize>(
     x: &[F::Item],
 ) -> Vec<BinaryBundle<F::Item, N>> {
-    x.chunks(N)
+    assert_eq!(x.len() % N, 0);
+    x.as_chunks::<N>()
+        .0
+        .iter()
         .map(|x_chunk| {
             BinaryBundle::new(
                 x_chunk
@@ -116,10 +120,10 @@ pub(crate) fn wires_to_bundle<F: Fancy, const N: usize>(
         .collect()
 }
 
-/// Circuit to Obliviously unmask data by XORing each mask from each element.
+/// Unmask data by XORing each mask from each element.
 ///
-/// On input $`(X, M)`$, where $`X`$ is a vector of elements and $`M`$ is a
-/// vector of masks, output $`X \oplus M`$.
+/// On input $`(X, M)`$, where $`X`$ and $`M`$ are slices of
+/// [`PAYLOAD_SIZE`]-byte bundles, output $`X \oplus M`$.
 #[derive(Default)]
 pub(crate) struct Unmask<'a>(PhantomData<&'a ()>);
 
@@ -157,10 +161,9 @@ where
     }
 }
 
-/// Circuit computing the cardinality of the intersection.
+/// Compute the cardinality of a bitvector.
 ///
-/// On input $`I`$, where $`I`$ is a bitvector with ones at the indices where
-/// there is an intersection, compute the sum of $`I`$.
+/// On input $`I`$, where $`I`$ is a bitvector, compute the sum of $`I`$.
 #[derive(Default)]
 pub struct Cardinality<'a>(PhantomData<&'a ()>);
 
