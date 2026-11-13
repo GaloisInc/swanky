@@ -4,6 +4,7 @@ use crate::parameters::{
 };
 use crate::vole::commit_reconstruct::Corrections;
 use hybrid_array::Array;
+use merlin::Transcript;
 use rand::{Rng, TryRng, rand_core::Infallible};
 use sha3::digest::{ExtendableOutput, Update, XofReader};
 use swanky_serialization::CanonicalSerialize;
@@ -174,23 +175,6 @@ impl<P: Params> AsRef<Array<u8, ComBytes<P>>> for H1<P> {
     }
 }
 
-/// Hash function for the Fiat-Shamir challenges generated in the protocol.
-///
-/// This is `$H_2^j$` in FAEST spec
-#[derive(Default)]
-struct H2Hasher<P: Params>(Xof<P>);
-
-impl<P: Params> H2Hasher<P> {
-    fn update(&mut self, data: &[u8]) {
-        self.0.update(data);
-    }
-
-    fn finalize(mut self, out: &mut [u8]) {
-        self.0.update(&[2u8]);
-        self.0.finalize_xof_into(out);
-    }
-}
-
 /// First challenge
 pub(crate) type Chall1<P> = Array<u8, Chall1Bytes<P>>;
 
@@ -202,33 +186,21 @@ pub(crate) fn h2_chall1<P: Params>(
     hcom: &Com<P>,
     corrections: &Corrections<P>,
     iv: &IV,
+    transcript: &mut Transcript,
 ) -> Chall1<P> {
-    let mut hasher = H2Hasher::<P>::default();
-
-    hasher.update(&mu.0);
-    hasher.update(hcom);
-    hasher.update(&corrections.to_bytes());
-    hasher.update(iv);
+    transcript.append_message(b"mu0", &mu.0);
+    transcript.append_message(b"hcom", &hcom);
+    transcript.append_message(b"corrections", &corrections.to_bytes());
+    transcript.append_message(b"iv", iv);
 
     let mut out = Chall1::<P>::default();
-    hasher.finalize(&mut out);
+    transcript.challenge_bytes(b"chall1", &mut out);
+
     out
 }
 
 /// Second challenge
 pub(crate) type Chall2<P> = Array<u8, Chall2Bytes<P>>;
-
-/// This is `$H_2^2$` in FAEST spec.
-#[allow(unused)]
-pub(crate) fn h_chall2<P: Params>(inp: &[u8]) -> Chall2<P> {
-    let mut hasher = H2Hasher::<P>::default();
-
-    hasher.update(inp);
-
-    let mut out = Chall2::<P>::default();
-    hasher.finalize(&mut out);
-    out
-}
 
 /// Third challenge.
 pub(crate) type Chall3<P> = Array<u8, SecurityParamBytes<P>>;
@@ -241,15 +213,15 @@ pub(crate) fn h2_chall3<P: Params>(
     chall2: &Chall2<P>,
     a_tilde: &FLambda<P>,
     b_tilde: &FLambda<P>,
+    transcript: &mut Transcript,
 ) -> Chall3<P> {
-    let mut hasher = H2Hasher::<P>::default();
-
-    hasher.update(chall2);
-    hasher.update(&a_tilde.to_bytes());
-    hasher.update(&b_tilde.to_bytes());
+    transcript.append_message(b"chall2", chall2);
+    transcript.append_message(b"atilde", &a_tilde.to_bytes());
+    transcript.append_message(b"btilde", &b_tilde.to_bytes());
 
     let mut out = Chall3::<P>::default();
-    hasher.finalize(&mut out);
+    transcript.challenge_bytes(b"chall3", &mut out);
+
     out
 }
 

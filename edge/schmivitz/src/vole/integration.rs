@@ -31,7 +31,7 @@ impl<P: Params> RandomVoleP for VoleProver<P> {
         let mut statement_sig: Array<_, SecurityParam<P>> = Default::default();
         transcript.challenge_bytes(b"statement signature", &mut statement_sig);
 
-        let vole = VoleProver::create(&statement_sig, secret, extended_witness_length);
+        let vole = VoleProver::create(&statement_sig, secret, extended_witness_length, transcript);
         let chall = vole.chall1.clone();
 
         // Part of line 13.
@@ -102,7 +102,7 @@ impl<P: Params> RandomVoleV for VoleVerifier<P> {
         let mut statement_sig: Array<_, SecurityParam<P>> = Default::default();
         transcript.challenge_bytes(b"statement signature", &mut statement_sig);
 
-        let verifier = VoleVerifier::create(&statement_sig, decom, chall3);
+        let verifier = VoleVerifier::create(&statement_sig, decom, chall3, transcript);
         assert_eq!(verifier.q.len(), verifier.l + SecurityParam::<P>::USIZE);
 
         transcript.append_message(b"u_tilda", &verifier.u_tilda().as_bytes());
