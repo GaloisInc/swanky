@@ -28,6 +28,8 @@ impl Transcript<'_> {
     ///
     /// This doesn't incorporate any representation of the circuit itself.
     pub(crate) fn append_public_values<P: Params>(&mut self) {
+        self.0
+            .append_message(b"CONFIGURATION", P::CONFIGURATION.as_bytes());
         self.0.append_message(
             b"lambda: security parameter",
             &SecurityParam::<P>::USIZE.to_le_bytes(),

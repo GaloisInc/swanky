@@ -36,6 +36,13 @@ pub trait Params: Clone + Copy + core::fmt::Debug + Default + 'static {
     /// The XOF used throughout the protocol.
     type Xof: ExtendableOutput + Default;
 
+    /// CONFIGURATION should be a string which entirely specifies all configurable parameters for a
+    /// Schmivitz, such as the RNG, XOF, build version, etc. This information will be used when
+    /// generating the Fiat-Shamir transcript.
+    /// TODO(franklin): it would be nice to add some trait like "FiatShamirName" to Prng and Xof so
+    /// it is impossible to forget to name those in the configuration.
+    const CONFIGURATION: &'static str;
+
     /// Computational security parameter ($`\lambda`$ in the paper).
     type SecurityParam: ArraySize;
 
@@ -166,6 +173,7 @@ pub(crate) type Xof<P> = <P as Params>::Xof;
 macro_rules! declare_binary_extension_params {
     ( $(#[$doc:meta])*
         $name:ident {
+            configuration = $configuration:expr,
             field = $flambda:ty,
             prng = $prng:ty,
             xof = $xof:ty $(,)?
@@ -179,6 +187,8 @@ macro_rules! declare_binary_extension_params {
             type FLambda = $flambda;
             type Prng = $prng;
             type Xof = $xof;
+
+            const CONFIGURATION: &'static str = $configuration;
 
             type SecurityParam = <$flambda as FiniteField>::NumberOfBitsInBitDecomposition;
             type SecurityParamBytes = <$flambda as CanonicalSerialize>::ByteReprLen;
@@ -248,6 +258,7 @@ macro_rules! declare_binary_extension_params {
 declare_binary_extension_params! {
     /// Parameters using a binary extension field and providing 128 bits of security.
     Binary128Bit {
+        configuration = concat!("field=F128b,", "prng=Aes128Rng,", "xof=Shake128,", "SCHMIVITZ_VERSION=", env!("SCHMIVITZ_VERSION")),
         field = F128b,
         prng = Aes128Rng,
         xof = Shake128,
@@ -257,6 +268,7 @@ declare_binary_extension_params! {
 declare_binary_extension_params! {
     /// Parameters using a binary extension field and providing 256 bits of security.
     Binary256Bit {
+        configuration = concat!("field=F128b,", "prng=Aes128Rng,", "xof=Shake128,", "SCHMIVITZ_VERSION=", env!("SCHMIVITZ_VERSION")),
         field = F256b,
         prng = Aes256Rng,
         xof = Shake256,
