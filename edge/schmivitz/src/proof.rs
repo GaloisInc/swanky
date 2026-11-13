@@ -157,6 +157,8 @@ where
         // Update transcript with general public information
         transcript.append_public_values::<P>();
 
+        // TODO: serialize the circuit and add this to the transcript
+
         // Get a set of (l + mask count + SECURITY_PARAM) random VOLEs
         let (voles, _vole_challenge) = VoleP::create(
             witness.len() + mask_vole_count,
