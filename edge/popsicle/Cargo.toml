@@ -17,7 +17,6 @@ workspace = true
 
 [dependencies]
 fancy-circuits.workspace = true
-fancy-garbling = { workspace = true, features = ["serde"] }
 fancy-traits.workspace = true
 swanky-adversary.workspace = true
 swanky-channel.workspace = true
@@ -33,13 +32,13 @@ swanky-ot-iknp.workspace = true
 swanky-ot-traits.workspace = true
 vectoreyes.workspace = true
 
-aes-gcm.workspace = true
 rand.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 sha2.workspace = true
 
 [dev-dependencies]
+fancy-garbling.workspace = true
 swanky-rng.workspace = true
 swanky-twopac.workspace = true
 
