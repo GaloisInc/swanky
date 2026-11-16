@@ -1,31 +1,42 @@
 //! Testing Circuit Psi on various circuits
 #[cfg(test)]
 mod tests {
+    use fancy_garbling::WireMod2;
+    use fancy_traits::{Circuit, FancyOutput};
     use rand::{RngExt, SeedableRng};
-
-    use crate::psi::circuit_psi::{
-        circuits::*,
-        tests::{utils::*, *},
-        utils,
-        utils::*,
-        *,
-    };
     use std::collections::HashSet;
+    use swanky_block::Block512;
+    use swanky_ot_iknp::IKNP;
+    use swanky_ot_traits::{Receiver, Sender};
     use swanky_rng::SwankyRng;
+    use swanky_twopac::semihonest::{Evaluator, Garbler};
     use vectoreyes::U8x16;
 
+    use crate::circuit_psi::{
+        PAYLOAD_SIZE, PRIMARY_KEY_SIZE,
+        base_psi::{receiver::OpprfReceiver, sender::OpprfSender},
+        circuits::{Cardinality, PayloadSum},
+        intersect, intersect_with_payloads,
+        tests::{
+            PAYLOAD_MAX, SET_SIZE,
+            utils::{enum_ids, rand_u8_vec, rand_u128_vec, u8_vec_block},
+        },
+        utils::{self, int_vec_block512},
+    };
+
     // Computes the cardinality of the intersection in the clear
-    pub fn cardinality_in_clear(set_a: &[Vec<u8>], set_b: &[Vec<u8>]) -> usize {
+    fn cardinality_in_clear(set_a: &[Vec<u8>], set_b: &[Vec<u8>]) -> usize {
         let set_a: HashSet<U8x16> = HashSet::from_iter(u8_vec_block(set_a, PRIMARY_KEY_SIZE));
         let set_b: HashSet<U8x16> = HashSet::from_iter(u8_vec_block(set_b, PRIMARY_KEY_SIZE));
 
         set_a.intersection(&set_b).count()
     }
+
     // Computes the payload sum:
     //
     // If an intersection happens, then the associated payloads are summed,
     // otherwise they are discarded
-    pub fn payload_sum(
+    fn payload_sum(
         primary_keys_a: &[Vec<u8>], // Assume primary_keys are ordered for simplicity of test
         primary_keys_b: &[Vec<u8>],
         payload_a: &[u128],
@@ -43,8 +54,7 @@ mod tests {
         acc
     }
 
-    #[cfg(test)]
-    pub fn psty_cardinality(
+    fn psty_cardinality(
         set_a: &[Vec<u8>],
         set_b: &[Vec<u8>],
         seed_sx: u128,
@@ -52,13 +62,6 @@ mod tests {
     ) -> swanky_error::Result<u128> {
         let (_, result) = swanky_channel::local::local_channel_pair(
             |channel| {
-                use fancy_traits::FancyOutput;
-                use swanky_ot_iknp::IKNP;
-                use swanky_ot_traits::Sender;
-                use swanky_twopac::semihonest::Garbler;
-
-                use crate::circuit_psi::base_psi::sender::OpprfSender;
-
                 let mut rng = SwankyRng::from_seed(seed_sx.into());
                 let mut gb = Garbler::<_, IKNP<Sender>, _>::new(channel, rng.fork())?;
 
@@ -75,14 +78,6 @@ mod tests {
                 Ok(())
             },
             |channel| {
-                use fancy_garbling::WireMod2;
-                use fancy_traits::FancyOutput;
-                use swanky_ot_iknp::IKNP;
-                use swanky_ot_traits::Receiver;
-                use swanky_twopac::semihonest::Evaluator;
-
-                use crate::circuit_psi::base_psi::receiver::OpprfReceiver;
-
                 let mut rng = SwankyRng::from_seed(seed_rx.into());
                 let mut ev = Evaluator::<_, IKNP<Receiver>, WireMod2>::new(channel, rng.fork())?;
                 let intersection_results =
@@ -104,8 +99,8 @@ mod tests {
         .unwrap();
         Ok(result)
     }
-    #[cfg(test)]
-    pub fn psty_payload_sum(
+
+    fn psty_payload_sum(
         primary_keys_a: &[Vec<u8>],
         primary_keys_b: &[Vec<u8>],
         payload_a: &[Block512],
@@ -115,13 +110,6 @@ mod tests {
     ) -> swanky_error::Result<u128> {
         let (_, result) = swanky_channel::local::local_channel_pair(
             |channel| {
-                use fancy_traits::FancyOutput;
-                use swanky_ot_iknp::IKNP;
-                use swanky_ot_traits::Sender;
-                use swanky_twopac::semihonest::Garbler;
-
-                use crate::circuit_psi::base_psi::sender::OpprfSender;
-
                 let mut rng = SwankyRng::from_seed(seed_sx.into());
                 let mut gb = Garbler::<_, IKNP<Sender>, _>::new(channel, rng.fork())?;
 
@@ -148,14 +136,6 @@ mod tests {
                 Ok(())
             },
             |channel| {
-                use fancy_garbling::WireMod2;
-                use fancy_traits::FancyOutput;
-                use swanky_ot_iknp::IKNP;
-                use swanky_ot_traits::Receiver;
-                use swanky_twopac::semihonest::Evaluator;
-
-                use crate::circuit_psi::base_psi::receiver::OpprfReceiver;
-
                 let mut rng = SwankyRng::from_seed(seed_rx.into());
                 let mut ev = Evaluator::<_, IKNP<Receiver>, WireMod2>::new(channel, rng.fork())?;
                 let intersection_results = intersect_with_payloads::<_, OpprfReceiver, _>(
@@ -187,9 +167,9 @@ mod tests {
         .unwrap();
         Ok(result)
     }
+
+    // Test the fancy cardinality of the intersection circuit on the same set.
     #[test]
-    // Test the fancy cardinality of the intersection circuit
-    // on the same set
     fn test_psty_circuit_cardinality_same_sets() {
         let mut rng = SwankyRng::new();
         let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
@@ -202,9 +182,10 @@ mod tests {
             SET_SIZE
         );
     }
+
+    // Test the fancy cardinality of the intersection circuit on sets that are
+    // one item off.
     #[test]
-    // Test the fancy cardinality of the intersection circuit
-    // on sets that are one item off
     fn test_psty_circuit_cardinality_one_off_sets() {
         let mut rng = SwankyRng::new();
 
@@ -220,9 +201,9 @@ mod tests {
             SET_SIZE - 1
         );
     }
+
+    // Test the fancy cardinality of the intersection circuit on disjoints sets.
     #[test]
-    // Test the fancy cardinality of the intersection circuit
-    // on disjoints sets
     fn test_psty_circuit_cardinality_disjoint_sets() {
         let mut rng = SwankyRng::new();
 
@@ -238,9 +219,9 @@ mod tests {
             0
         );
     }
+
+    // Test the fancy cardinality of the intersection circuit on random sets.
     #[test]
-    // Test the fancy cardinality of the intersection circuit
-    // on random sets
     fn test_psty_circuit_cardinality_random_sets() {
         let mut rng = SwankyRng::new();
 
@@ -258,12 +239,13 @@ mod tests {
             cardinality_in_clear
         );
     }
+
+    // Test the fancy payload sum circuit, where if an intersection happens then
+    // the associated payloads are aggregated. This first test checks that the
+    // circuit works when we intersect a set of primary_keys with itself and sum
+    // random payloads together. The payload sum should be the summation of all
+    // payloads in this case.
     #[test]
-    // Test the fancy payload sum circuit, where if an intersection happens
-    // then the associated payloads are aggregated.
-    // This first test checks that the circuit works when we intersect a set of primary_keys with itself
-    // and sum random payloads together.
-    // The payload sum should be the summation of all payloads in this case
     fn test_psty_circuit_payload_sum_same_keys_rand_payloads() {
         let mut rng = SwankyRng::new();
         let primary_keys = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
@@ -289,11 +271,11 @@ mod tests {
         );
     }
 
+    // Test the fancy payload sum circuit, where if an intersection happens then
+    // the associated payloads are aggregated. This test checks that the circuit
+    // works when we intersect disjoint sets of primary_keys the payload sum
+    // should be 0.
     #[test]
-    // Test the fancy payload sum circuit, where if an intersection happens
-    // then the associated payloads are aggregated.
-    // This test checks that the circuit works when we intersect disjoint sets of primary_keys
-    // the payload sum should be 0.
     fn test_psty_circuit_payload_sum_disjoint_primary_keys_rand_payloads() {
         let mut rng = SwankyRng::new();
         let primary_keys_a = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
