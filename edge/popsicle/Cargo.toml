@@ -31,7 +31,6 @@ swanky-oprf-kmprt.workspace = true
 swanky-oprf-traits.workspace = true
 swanky-ot-iknp.workspace = true
 swanky-ot-traits.workspace = true
-swanky-twopac.workspace = true
 vectoreyes.workspace = true
 
 aes-gcm.workspace = true
@@ -42,6 +41,7 @@ sha2.workspace = true
 
 [dev-dependencies]
 swanky-rng.workspace = true
+swanky-twopac.workspace = true
 
 criterion.workspace = true
 proptest.workspace = true
