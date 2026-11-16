@@ -1454,7 +1454,6 @@ dependencies = [
  "proptest",
  "rand",
  "serde",
- "serde_json",
  "sha2",
  "swanky-adversary",
  "swanky-channel",
