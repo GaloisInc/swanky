@@ -5,7 +5,7 @@ mod tests {
     use fancy_traits::{Circuit, FancyOutput};
     use rand::{RngExt, SeedableRng};
     use std::collections::HashSet;
-    use swanky_block::Block512;
+    use swanky_oprf_kkrt::Block512;
     use swanky_ot_iknp::IKNP;
     use swanky_ot_traits::{Receiver, Sender};
     use swanky_rng::SwankyRng;
