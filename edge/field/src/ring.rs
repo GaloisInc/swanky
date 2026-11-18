@@ -111,7 +111,7 @@ pub trait FiniteRing:
     }
 }
 
-/// Indicates that `Self` is a sub ring of `R`.
+/// Indicates that `Self` is a subring of `R`.
 pub trait IsSubRingOf<R: FiniteRing>: FiniteRing + Mul<R, Output = R> + Into<R> {}
 impl<R: FiniteRing> IsSubRingOf<R> for R {}
 

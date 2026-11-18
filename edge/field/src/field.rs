@@ -24,39 +24,20 @@ pub trait FiniteField: FiniteRing + DivAssign<Self> + Div<Self, Output = Self> {
     /// \lceil\log_2(p)\rceil \cdot r
     /// ```
     ///
-    /// See [`Self::bit_decomposition`] for the exact meaning of bit decomposition
+    /// See [`Self::bit_decomposition`] for the exact meaning of bit decomposition.
     type NumberOfBitsInBitDecomposition: ArraySize;
+
     /// Decompose the given field element into bits.
     ///
-    /// This bit decomposition should be done according to [Weng et al., section 5](https://eprint.iacr.org/2020/925.pdf#section.5).
-    ///
-    /// Let $`p`$ be a positive prime. Let $`r`$ be a positive integer.
-    /// Let $`m=\lceil\log_2 p\rceil`$, the number of bits needed to represent $`p`$.
-    ///
-    /// Let $`F = \textsf{GF}(p^r)`$ be the current field (the field represented by `Self`).
-    ///
-    /// Let $`v`$ be a vector of $`r \cdot m`$ elements of $`F`$.
-    /// Let $`v = (v_0, v_1, \ldots, v_{rm}) \in F^{rm}`$.
-    /// We define (don't worry about $`g`$, we're just keeping the syntax of the paper)
-    /// $`\langle g,v\rangle \in F`$ using the polynomial representation of F, below:
-    /// ```math
-    /// \langle g, v \rangle(x) \coloneqq
-    /// \sum\limits_{i=0}^{r-1} \left( x^i \cdot \sum\limits_{j=1}^{m-1}
-    /// 2^j \cdot v_{i \cdot m + j}
-    /// \right )
-    /// ```
-    ///
-    /// Let $`f \in F`$.
-    /// Let $`b \in \{0,1\}^{rm} \subseteq F^{rm}`$ (that is, a 0/1 vector where 0/1 are field
-    /// elements of $`F`$), such that $`\langle g, b \rangle = f`$.
-    ///
-    /// Invoking the `bit_decomposition` function on `f` should yield the vector $`b`$ where a 0
-    /// element of $`b`$ corresponds to `false` and a 1 element corresponds to `true`.
+    /// Bit decomposition should be done according to [Weng et al., Section
+    /// 5](https://eprint.iacr.org/2020/925.pdf#section.5). That is, in
+    /// least-significant-bit-first order.
     fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition>;
+
     /// Compute the multiplicative inverse of self.
     ///
     /// # Panics
-    /// This function will panic if `*self == Self::ZERO`
+    /// This panics if `*self == Self::ZERO`
     fn inverse(&self) -> Self;
 
     /// Decompose `self` into an array of `T` elements where `T` is a subfield of `Self`.
@@ -77,15 +58,13 @@ pub trait FiniteField: FiniteRing + DivAssign<Self> + Div<Self, Output = Self> {
     }
 }
 
-/// The degree, $`r`$ of a finite field.
-///
-/// Where `Self` is $`\textsf{GF(p^r)}`$
+/// The degree, $`r`$, of a finite field, where `Self` is $`\textsf{GF(p^r)}`$.
 pub type Degree<FE> = DegreeModulo<<FE as FiniteField>::PrimeField, FE>;
 
-/// The relative degree between two Finite Fields.
+/// The relative degree between two finite fields.
 ///
-/// Let $`A`$ be a subfield of $`B`$. `DegreeModulo<A, B>` is `DegreeModulo` as defined by
-/// [`IsSubFieldOf`].
+/// Let $`A`$ be a subfield of $`B`$. `DegreeModulo<A, B>` is `DegreeModulo` as
+/// defined by [`IsSubFieldOf`].
 pub type DegreeModulo<A, B> = <A as IsSubFieldOf<B>>::DegreeModulo;
 
 /// Denotes that `Self` is a subfield of `FE`.
@@ -94,9 +73,9 @@ pub type DegreeModulo<A, B> = <A as IsSubFieldOf<B>>::DegreeModulo;
 ///
 /// Let the finite field $`A`$ denote `Self` and $`B`$ denote `FE`.
 ///
-/// If $`A`$ is a subfield of $`B`$, it's true that
+/// If $`A`$ is a subfield of $`B`$, then:
 /// 1. When $`A`$ and $`B`$ are written in the $`\textsf{GF}(p^r)`$ form, their primes are equal.
-/// 2. $`r_A \vert r_B`$
+/// 2. $`r_A \vert r_B`$.
 ///
 /// Let $`n`$ be $`\frac{r_B}{r_A}`$.
 ///
@@ -108,13 +87,14 @@ pub type DegreeModulo<A, B> = <A as IsSubFieldOf<B>>::DegreeModulo;
 /// These methods exist on the _subfield_ type, which is not a natural API. You may prefer using
 /// [`FiniteField::decompose`], [`FiniteField::from_subfield`], or the type alias [`DegreeModulo`].
 pub trait IsSubFieldOf<FE: FiniteField>: FiniteField + IsSubRingOf<FE> {
-    /// The value $`n`$ from above.
+    /// The value $`n`$ from [`IsSubFieldOf`].
     type DegreeModulo: ArraySize;
     /// Turn `FE` into an array of `Self`, a subfield of `FE`.
     fn decompose_superfield(fe: &FE) -> Array<Self, Self::DegreeModulo>;
     /// Homomorphically lift an array of `Self` into an `FE`.
     fn form_superfield(components: &Array<Self, Self::DegreeModulo>) -> FE;
 }
+
 impl<FE: FiniteField> IsSubFieldOf<FE> for FE {
     type DegreeModulo = hybrid_array::typenum::U1;
     #[inline]
@@ -127,16 +107,16 @@ impl<FE: FiniteField> IsSubFieldOf<FE> for FE {
     }
 }
 
-/// A `PrimeFiniteField` is a `FiniteField` with a prime modulus. In this case
+/// A `PrimeFiniteField` is a [`FiniteField`] with a prime modulus. In this case
 /// the field is isomorphic to integers modulo prime `p`.
 ///
-/// This trait provides methods to convert to and from the the [`Uint`] type
-/// from the [`crypto_bigint`] crate. These are large integers, parameterized
-/// over the number of limbs (i.e. machine words) used in their representation.
+/// This trait provides methods to convert to and from the [`Uint`] type from
+/// the [`crypto_bigint`] crate. These are large integers, parameterized over
+/// the number of limbs (i.e. machine words) used in their representation.
 ///
-/// The conversion methods are generic over the number of limbs for caller's
-/// convenience. The constant `MIN_LIMBS_NEEDED` is a number of limbs large
-/// enough to store the modulus of the `PrimeFiniteField`.
+/// The conversion methods are generic over the number of limbs for the caller's
+/// convenience. The constant [`PrimeFiniteField::MIN_LIMBS_NEEDED`] is the
+/// number of limbs large enough to store the modulus of the `PrimeFiniteField`.
 ///
 /// All of the methods provided by this trait should run in constant time.
 pub trait PrimeFiniteField:
@@ -149,22 +129,20 @@ pub trait PrimeFiniteField:
     const MIN_LIMBS_NEEDED: usize =
         Self::NumberOfBitsInBitDecomposition::USIZE.div_ceil(Limb::BITS as usize);
 
-    /// Return the modulus of this `PrimeFiniteField` as a `Uint`.
+    /// The modulus of this [`PrimeFiniteField`] as a [`Uint`].
     ///
     /// # Panics
-    ///
     /// This method should panic if `LIMBS` < `MIN_LIMBS_NEEDED`.
     fn modulus_int<const LIMBS: usize>() -> Uint<LIMBS>;
 
-    /// Convert a `PrimeFiniteField` value into a `Uint`.
+    /// Convert a [`PrimeFiniteField`] value into a [`Uint`].
     ///
     /// # Panics
-    ///
     /// This method should panic if `LIMBS` < `MIN_LIMBS_NEEDED`.
     fn as_int<const LIMBS: usize>(&self) -> Uint<LIMBS>;
 
-    /// Try to convert a `Uint` into a `PrimeFiniteField` value, returning
-    /// a [`CtOption`].
+    /// Try to convert a [`Uint`] into a [`PrimeFiniteField`] value, returning a
+    /// [`CtOption`].
     fn try_from_int<const LIMBS: usize>(x: Uint<LIMBS>) -> CtOption<Self>;
 }
 
@@ -180,9 +158,9 @@ impl<T: FiniteField> StatisticallySecureField for T where
 
 /// Automatically implement boilerplate field operations for the given type.
 ///
-/// This macro is used like `field_ops!(my_type)`. If `my_type` already has a [`std::iter::Sum`]
-/// implementation, this macro can be asked to not generate an implementation of `Sum` via
-/// `field_ops!(my_type, SUM_ALREADY_DEFINED)`.
+/// This macro is used like `field_ops!(my_type)`. If `my_type` already has a
+/// [`core::iter::Sum`] implementation, this macro can be asked to not generate
+/// an implementation of `Sum` via `field_ops!(my_type, SUM_ALREADY_DEFINED)`.
 #[macro_export]
 macro_rules! field_ops {
     ($f:ident $($tt:tt)*) => {
