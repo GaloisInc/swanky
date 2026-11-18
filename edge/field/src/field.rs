@@ -1,12 +1,12 @@
 //! This module defines finite fields.
 
 use crate::ring::{FiniteRing, IsSubRingOf};
+use core::ops::{Div, DivAssign};
 use crypto_bigint::{Limb, Uint};
 use hybrid_array::{
     Array, ArraySize,
     typenum::{self, Unsigned},
 };
-use std::ops::{Div, DivAssign};
 use subtle::CtOption;
 
 /// Types that implement this trait are finite fields.
@@ -164,10 +164,10 @@ macro_rules! field_ops {
     ($f:ident $($tt:tt)*) => {
         $crate::ring_ops!($f $($tt)*);
 
-        $crate::ring_ops!(@binop Div, div, std::ops::DivAssign::div_assign, $f);
+        $crate::ring_ops!(@binop Div, div, core::ops::DivAssign::div_assign, $f);
         $crate::ring_ops!(@assign_op DivAssign, div_assign, $f);
 
-        impl<'a> std::ops::DivAssign<&'a $f> for $f {
+        impl<'a> core::ops::DivAssign<&'a $f> for $f {
             // It's okay for us to implement division via multiplication.
             #[allow(clippy::suspicious_op_assign_impl)]
             fn div_assign(&mut self, rhs: &Self) {
