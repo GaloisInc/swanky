@@ -44,16 +44,14 @@ pub trait FiniteField: FiniteRing + DivAssign<Self> + Div<Self, Output = Self> {
     ///
     /// See [`IsSubFieldOf`] for more info.
     #[inline]
-    fn decompose<T: FiniteField + IsSubFieldOf<Self>>(&self) -> Array<T, DegreeModulo<T, Self>> {
+    fn decompose<T: IsSubFieldOf<Self>>(&self) -> Array<T, DegreeModulo<T, Self>> {
         T::decompose_superfield(self)
     }
     /// Create a field element from an array of subfield `T` elements.
     ///
     /// See [`IsSubFieldOf`] for more info.
     #[inline]
-    fn from_subfield<T: FiniteField + IsSubFieldOf<Self>>(
-        arr: &Array<T, DegreeModulo<T, Self>>,
-    ) -> Self {
+    fn from_subfield<T: IsSubFieldOf<Self>>(arr: &Array<T, DegreeModulo<T, Self>>) -> Self {
         T::form_superfield(arr)
     }
 }
