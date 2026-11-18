@@ -1,6 +1,6 @@
 [package]
 name = "swanky-field"
-description = "Definitions of the core `FiniteField` and `FiniteRing` traits"
+description = "Base types and traits for finite fields"
 authors.workspace = true
 edition.workspace = true
 license.workspace = true

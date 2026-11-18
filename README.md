@@ -44,7 +44,7 @@ have a lesser stability guarantee.
 - **`swanky-cr-hash`**: Correlation-robust hashing.
 - **`swanky-f-eq`**: Two-party functionality for checking equality of inputs in an oblivious manner.
 - **`swanky-f-rand`**: Two-party functionality for generating unbiased random values.
-- **`swanky-field`**: Definitions of the core `FiniteField` and `FiniteRing` traits
+- **`swanky-field`**: Base types and traits for finite fields
 - **`swanky-field-binary`**: Binary finite (extension) fields
 - **`swanky-field-f61p`**: An implementation of `GF(2^61-1)`
 - **`swanky-field-ff-primes`**: Finite field implementations for large prime fields
