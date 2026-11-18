@@ -6,9 +6,12 @@
 mod error;
 mod field;
 mod ring;
-pub use error::*;
-pub use field::*;
-pub use ring::*;
+pub use error::BiggerThanModulus;
+pub use field::{
+    Degree, DegreeModulo, FiniteField, IsSubFieldOf, PrimeFiniteField, StatisticallySecureField,
+    standard_bit_decomposition,
+};
+pub use ring::{FiniteRing, IsSubRingOf};
 
 /// Dependent crates might not neccessarily depend on `num_traits`, for example,
 /// themselves. Nonetheless, macros written in _this_ crate need to be able to
