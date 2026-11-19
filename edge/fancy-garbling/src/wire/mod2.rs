@@ -1,4 +1,4 @@
-use crate::{BinaryWireLabel, WireLabel, util::tweak2, wire::hash_wires};
+use crate::{BinaryWireLabel, WireLabel, wire::hash_wires};
 use rand::{CryptoRng, RngExt};
 use subtle::ConditionallySelectable;
 use swanky_field_binary::F2;
@@ -132,7 +132,7 @@ impl BinaryWireLabel for WireMod2 {
 
         let r = B.color(); // secret value known only to the garbler (ev knows r+b)
 
-        let g = tweak2(gate_num as u64, 0);
+        let g = tweak(gate_num as u64, 0);
 
         // X = H(A+aD) + arD such that a + A.color == 0
         let alpha = A.color(); // alpha = -A.color
@@ -172,7 +172,7 @@ impl BinaryWireLabel for WireMod2 {
         gate0: &U8x16,
         gate1: &U8x16,
     ) -> Self {
-        let g = tweak2(gate_num as u64, 0);
+        let g = tweak(gate_num as u64, 0);
 
         let [hashA, hashB] = hash_wires([A, B], g);
 
@@ -192,6 +192,11 @@ impl BinaryWireLabel for WireMod2 {
 
         L + R + *A * B.color()
     }
+}
+
+/// Tweak function for two items.
+pub(crate) fn tweak(i: u64, j: u64) -> u128 {
+    (j as u128) << 64 | (i as u128)
 }
 
 #[cfg(test)]

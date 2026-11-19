@@ -5,8 +5,7 @@
 
 pub mod classic;
 mod garble;
-pub mod util;
-mod wire;
+pub(crate) mod wire;
 
 pub use crate::garble::{Evaluator, Garbler};
 pub use crate::wire::WireMod2;

@@ -15,7 +15,7 @@ use vectoreyes::{
     array_utils::{ArrayUnrolledExt, ArrayUnrolledOps, UnrollableArraySize},
 };
 
-mod mod2;
+pub(crate) mod mod2;
 pub use mod2::WireMod2;
 
 /// Hash a batch of wires, using the same tweak for each wire.

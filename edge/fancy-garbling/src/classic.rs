@@ -4,7 +4,7 @@
 use crate::{
     WireLabel,
     garble::{Evaluator, Garbler},
-    util::output_tweak,
+    wire::mod2::tweak,
 };
 use fancy_traits::{Circuit, CircuitInputMapper, CircuitOutputMapper, FancyOutput};
 use rand::CryptoRng;
@@ -147,7 +147,7 @@ impl OutputMapping {
             .enumerate()
             .map(|(i, zero)| {
                 core::array::from_fn(|j| {
-                    (*zero + delta * (j as u16)).hash(output_tweak(i, j as u16))
+                    (*zero + delta * (j as u16)).hash(tweak(i as u64, j as u64))
                 })
             })
             .collect::<Vec<_>>();
@@ -169,7 +169,7 @@ impl OutputMapping {
             .map(|(i, wirelabel)| {
                 let mut decoded = None;
                 for k in 0..2 {
-                    let hashed = wirelabel.hash(output_tweak(i, k));
+                    let hashed = wirelabel.hash(tweak(i as u64, k));
                     if hashed == self.0[i][k as usize] {
                         decoded = Some(k);
                         break;

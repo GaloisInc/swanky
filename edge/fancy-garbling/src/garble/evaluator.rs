@@ -1,4 +1,7 @@
-use crate::{BinaryWireLabel, util::output_tweak, wire::WireLabel};
+use crate::{
+    BinaryWireLabel,
+    wire::{WireLabel, mod2::tweak},
+};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyOutput, FancyReceive};
 use swanky_channel::Channel;
 use swanky_error::ErrorKind;
@@ -114,7 +117,7 @@ impl<Wire: WireLabel<F2>> FancyOutput<F2> for Evaluator<Wire> {
         // Attempt to brute force x using the output ciphertext
         let mut decoded = None;
         for k in 0..2 {
-            let hashed_wire = x.hash(output_tweak(i, k));
+            let hashed_wire = x.hash(tweak(i as u64, k as u64));
             if hashed_wire == ct[k as usize] {
                 decoded = Some(k);
                 break;

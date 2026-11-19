@@ -1,4 +1,4 @@
-use crate::{BinaryWireLabel, WireLabel, util::output_tweak};
+use crate::{BinaryWireLabel, WireLabel, wire::mod2::tweak};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyEncode, FancyOutput};
 use rand::CryptoRng;
 use swanky_channel::Channel;
@@ -122,7 +122,7 @@ impl<RNG: CryptoRng, Wire: WireLabel<F2>> FancyOutput<F2> for Garbler<RNG, Wire>
     fn output(&mut self, X: &Wire, channel: &mut Channel) -> swanky_error::Result<Option<F2>> {
         let i = self.current_output();
         for k in 0..2 {
-            let block = (*X + self.delta() * k).hash(output_tweak(i, k));
+            let block = (*X + self.delta() * k).hash(tweak(i as u64, k as u64));
             channel.write(&block)?;
         }
         Ok(None)
