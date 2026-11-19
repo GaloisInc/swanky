@@ -52,6 +52,10 @@ impl<RNG: CryptoRng, W: WireLabel<F2>> Garbler<RNG, W> {
     }
 }
 
+impl<RNG: CryptoRng, W: WireLabel<F2>> Fancy for Garbler<RNG, W> {
+    type Item = W;
+}
+
 impl<RNG: CryptoRng, W: BinaryWireLabel> FancyBinary for Garbler<RNG, W> {
     fn and(&mut self, x: &Self::Item, y: &Self::Item, channel: &mut Channel) -> Result<Self::Item> {
         let gate_num = self.current_gate();
@@ -68,10 +72,6 @@ impl<RNG: CryptoRng, W: BinaryWireLabel> FancyBinary for Garbler<RNG, W> {
     fn negate(&mut self, x: &Self::Item) -> Self::Item {
         self.zero + *x
     }
-}
-
-impl<RNG: CryptoRng, W: WireLabel<F2>> Fancy for Garbler<RNG, W> {
-    type Item = W;
 }
 
 impl<RNG: CryptoRng, W: WireLabel<F2>> FancyConstant<F2> for Garbler<RNG, W> {
