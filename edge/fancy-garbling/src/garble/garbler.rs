@@ -10,7 +10,6 @@ pub struct Garbler<RNG, Wire> {
     // Zero wirelabel used for binary negation.
     zero: Wire,
     delta: Wire,
-    current_output: usize,
     current_gate: usize,
     rng: RNG,
 }
@@ -27,7 +26,6 @@ impl<RNG: CryptoRng, Wire: WireLabel<F2>> Garbler<RNG, Wire> {
             zero,
             delta,
             current_gate: 0,
-            current_output: 0,
             rng,
         }
     }
@@ -42,13 +40,6 @@ impl<RNG: CryptoRng, Wire: WireLabel<F2>> Garbler<RNG, Wire> {
     /// The `Δ` wirelabel.
     pub fn delta(&mut self) -> Wire {
         self.delta
-    }
-
-    /// The current output index of the garbling computation.
-    fn current_output(&mut self) -> usize {
-        let current = self.current_output;
-        self.current_output += 1;
-        current
     }
 
     /// Output a fresh zero wirelabel associated with the provided modulus.
@@ -120,7 +111,7 @@ impl<RNG: CryptoRng, Wire: WireLabel<F2>> FancyEncode<F2> for Garbler<RNG, Wire>
 
 impl<RNG: CryptoRng, Wire: WireLabel<F2>> FancyOutput<F2> for Garbler<RNG, Wire> {
     fn output(&mut self, X: &Wire, channel: &mut Channel) -> swanky_error::Result<Option<F2>> {
-        let i = self.current_output();
+        let i = self.current_gate();
         for k in 0..2 {
             let block = (*X + self.delta() * k).hash(tweak(i as u64, k as u64));
             channel.write(&block)?;

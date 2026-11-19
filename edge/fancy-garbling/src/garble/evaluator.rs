@@ -15,7 +15,6 @@ use vectoreyes::U8x16;
 pub struct Evaluator<Wire> {
     one: Wire,
     current_gate: usize,
-    current_output: usize,
 }
 
 impl<Wire: WireLabel<F2>> Evaluator<Wire> {
@@ -26,7 +25,6 @@ impl<Wire: WireLabel<F2>> Evaluator<Wire> {
         Evaluator {
             one,
             current_gate: 0,
-            current_output: 0,
         }
     }
 
@@ -34,13 +32,6 @@ impl<Wire: WireLabel<F2>> Evaluator<Wire> {
     fn current_gate(&mut self) -> usize {
         let current = self.current_gate;
         self.current_gate += 1;
-        current
-    }
-
-    /// The current output index of the garbling computation.
-    fn current_output(&mut self) -> usize {
-        let current = self.current_output;
-        self.current_output += 1;
         current
     }
 }
@@ -105,7 +96,7 @@ impl<Wire: WireLabel<F2>> FancyReceive<F2> for Evaluator<Wire> {
 
 impl<Wire: WireLabel<F2>> FancyOutput<F2> for Evaluator<Wire> {
     fn output(&mut self, x: &Wire, channel: &mut Channel) -> swanky_error::Result<Option<F2>> {
-        let i = self.current_output();
+        let i = self.current_gate();
 
         // Receive the output ciphertext from the garbler
         let mut ct = Vec::with_capacity(2);
