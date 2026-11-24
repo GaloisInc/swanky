@@ -579,6 +579,12 @@ def quick(ctx: click.Context, cache_dir: Path) -> None:
     cache_dir = _setup_cache_dir(ctx, cache_dir)
     try:
         non_rust_tests(ctx)
+        rich.get_console().rule("Release Check")
+        subprocess.check_call(
+            ["cargo", "check", "--release"],
+            cwd=ROOT,
+            env=os.environ,
+        )
         test_rust(
             ctx,
             cargo_args=["-p", "vectoreyes"],
