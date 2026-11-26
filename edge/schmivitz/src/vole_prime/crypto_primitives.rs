@@ -4,7 +4,7 @@ use crate::parameters::SECURITY_PARAM;
 // use crate::vole_prime::parameters::MAX_LIMBS_SUPPORTED;
 // use crate::vole_prime::parameters::ONE_LIMB;
 
-use crate::parameters::{MAX_LIMBS_SUPPORTED, ONE_LIMB};
+use crate::parameters::{MAX_BIT_LEN, MAX_LIMBS_SUPPORTED, ONE_LIMB};
 
 use crate::vole_prime::utils::get_vec_u8_bit;
 
@@ -165,7 +165,8 @@ pub(crate) fn prg_compact_to_fp<Fp: PrimeFiniteField>(
     // NOTE: Maximum limb set to 64 for 4096 bits (64 u64)
     assert!(Fp::MIN_LIMBS_NEEDED <= MAX_LIMBS_SUPPORTED);
     assert_eq!(bit_len % Fp_bit_len, 0);
-    assert!((bit_len + Fp_bit_len - 1) / Fp_bit_len <= MAX_LIMBS_SUPPORTED * ONE_LIMB);
+    // assert!((bit_len + Fp_bit_len - 1) / Fp_bit_len <= MAX_LIMBS_SUPPORTED * ONE_LIMB);
+    assert!(Fp_bit_len <= MAX_BIT_LEN);
 
     let prg_bytes_size = (prg_compact_vec.len() * 8) as u64;
     let prime_prg_field_vec_size = ((bit_len + (Fp_bit_len - 1)) / Fp_bit_len) as usize;
@@ -196,7 +197,7 @@ pub(crate) fn prg_compact_to_fp<Fp: PrimeFiniteField>(
 
             // The overall bit index cannot exceed the ell_hat_bit len
             if i * Fp_bit_len + j < bit_len {
-                val |= (get_vec_u8_bit(prg_u8_vec.clone(), (i * Fp_bit_len + j) / 8, j % 8) as u64)
+                val |= (get_vec_u8_bit(&prg_u8_vec, (i * Fp_bit_len + j) / 8, j % 8) as u64)
                     << u64_idx_counter % 64;
             }
 

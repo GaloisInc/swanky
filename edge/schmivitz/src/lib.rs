@@ -24,3 +24,7 @@ pub mod vole;
 
 pub use proof::Proof;
 pub mod vole_prime;
+
+#[cfg(feature = "bench")]
+#[doc(hidden)]
+pub mod bench_api;

@@ -34,8 +34,8 @@ pub(crate) fn fp_to_u64arr<Fp: PrimeFiniteField>(input: Fp) -> Vec<u64> {
     return ret_u64arr[..Fp::MIN_LIMBS_NEEDED].to_vec();
 }
 
-pub(crate) fn get_vec_u8_bit(input: Vec<u8>, byteidx: usize, bitidx: usize) -> u8 {
-    return (input[byteidx] >> bitidx) & 0x01;
+pub(crate) fn get_vec_u8_bit(input: &[u8], byteidx: usize, bitidx: usize) -> u8 {
+    (input[byteidx] >> bitidx) & 0x01
 }
 
 /*
@@ -67,7 +67,7 @@ use swanky_field::{FiniteField, PrimeFiniteField};
 
         let input = vec![0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-        assert_eq!(get_vec_u8_bit(input, 9, 1), 1);
+        assert_eq!(get_vec_u8_bit(&input, 9, 1), 1);
     }
 
     #[test]

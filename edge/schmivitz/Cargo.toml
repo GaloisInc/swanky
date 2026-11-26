@@ -56,6 +56,34 @@ swanky-sieve-ir-codegen.workspace = true
 [lints]
 workspace = true
 
+[features]
+bench = []
+
 [[bench]]
 name = "benchmark"
 harness = false
+
+[[bench]]
+name = "prime_all_but_one_vc"
+harness = false
+required-features = ["bench"]
+
+[[bench]]
+name = "prime_commit_reconstruct"
+harness = false
+required-features = ["bench"]
+
+[[bench]]
+name = "prime_consistency_check"
+harness = false
+required-features = ["bench"]
+
+[[bench]]
+name = "prime_convert_to_vole"
+harness = false
+required-features = ["bench"]
+
+[[bench]]
+name = "prime_functionality"
+harness = false
+required-features = ["bench"]
