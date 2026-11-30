@@ -1,6 +1,7 @@
 //! `KeyedArena` is a bump allocator which allows for random access to its allocations.
 //!
-//! # Rationale
+//! ## Rationale
+//!
 //! [`bumpalo`](https://docs.rs/bumpalo) is a popular Rust crate which implements a bump allocator.
 //! The function signature for allocation a slice in `bumpalo` looks something like:
 //!
@@ -24,15 +25,19 @@
 //!
 //! Since we can't do the "right" thing, we'll work around it! And that's the point of `KeyedArena`
 //!
-//! # `KeyedArena`
+//! ## `KeyedArena`
+//!
 //! To avoid the need for self-referential types, `KeyedArena` allocation outputs a key, which can
 //! be used to retrieve the allocation later.
+//!
 //! ```
 //! # use keyed_arena::{AllocationKey, KeyedArena};
+//!
 //! struct OurFunStruct {
 //!     arena: KeyedArena,
 //!     things: AllocationKey<usize>,
 //! }
+//!
 //! impl OurFunStruct {
 //!     pub fn new(n: usize) -> Self {
 //!         let arena = KeyedArena::default();
@@ -42,6 +47,7 @@
 //!         std::mem::drop(things);
 //!         Self { arena, things: key }
 //!     }
+//!
 //!     pub fn step2(&mut self) -> usize {
 //!         let things = self.arena.borrow_mut(self.things);
 //!         things.iter().copied().sum()
