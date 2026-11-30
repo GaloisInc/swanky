@@ -1,9 +1,9 @@
 //! This module defines finite rings.
 
+use core::fmt::Debug;
+use core::hash::Hash;
+use core::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 use rand::Rng;
-use std::fmt::Debug;
-use std::hash::Hash;
-use std::ops::{Add, AddAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq};
 use swanky_serialization::CanonicalSerialize;
 
@@ -111,21 +111,21 @@ pub trait FiniteRing:
     }
 }
 
-/// Indicates that `Self` is a sub ring of `R`.
+/// Indicates that `Self` is a subring of `R`.
 pub trait IsSubRingOf<R: FiniteRing>: FiniteRing + Mul<R, Output = R> + Into<R> {}
 impl<R: FiniteRing> IsSubRingOf<R> for R {}
 
 /// Automatically implement boilerplate ring operations for the given type.
 ///
-/// This macro is used like `ring_ops!(my_type)`. If `my_type` already has a [`std::iter::Sum`]
+/// This macro is used like `ring_ops!(my_type)`. If `my_type` already has a [`core::iter::Sum`]
 /// implementation, this macro can be asked to not generate an implementation of `Sum` via
 /// `ring_ops!(my_type, SUM_ALREADY_DEFINED)`.
 #[macro_export]
 macro_rules! ring_ops {
     ($f:ident) => {
-        impl std::iter::Sum for $f {
+        impl core::iter::Sum for $f {
             fn sum<I: Iterator<Item = Self>>(iter: I) -> Self {
-                iter.fold($f::ZERO, std::ops::Add::add)
+                iter.fold($f::ZERO, core::ops::Add::add)
             }
         }
 
@@ -147,14 +147,14 @@ macro_rules! ring_ops {
             }
         }
 
-        impl std::iter::Product for $f {
+        impl core::iter::Product for $f {
             fn product<I: Iterator<Item = Self>>(iter: I) -> Self {
                 iter.fold($f::ONE, std::ops::Mul::mul)
             }
         }
-        $crate::ring_ops!(@binop Add, add, std::ops::AddAssign::add_assign, $f);
-        $crate::ring_ops!(@binop Sub, sub, std::ops::SubAssign::sub_assign, $f);
-        $crate::ring_ops!(@binop Mul, mul, std::ops::MulAssign::mul_assign, $f);
+        $crate::ring_ops!(@binop Add, add, core::ops::AddAssign::add_assign, $f);
+        $crate::ring_ops!(@binop Sub, sub, core::ops::SubAssign::sub_assign, $f);
+        $crate::ring_ops!(@binop Mul, mul, core::ops::MulAssign::mul_assign, $f);
         $crate::ring_ops!(@assign_op AddAssign, add_assign, $f);
         $crate::ring_ops!(@assign_op SubAssign, sub_assign, $f);
         $crate::ring_ops!(@assign_op MulAssign, mul_assign, $f);
@@ -181,7 +181,7 @@ macro_rules! ring_ops {
             }
         }
 
-        impl std::ops::Neg for $f {
+        impl core::ops::Neg for $f {
             type Output = $f;
 
             fn neg(self) -> Self::Output {
@@ -200,7 +200,7 @@ macro_rules! ring_ops {
         $crate::__macro_export::swanky_serialization::derive_serde_via_canonical_serialize!($f);
     };
     (@assign_op $tr:ident, $op:ident, $f:ident) => {
-        impl std::ops::$tr<$f> for $f {
+        impl core::ops::$tr<$f> for $f {
             #[inline]
             #[allow(unused_imports)]
             fn $op(&mut self, rhs: $f) {
@@ -210,41 +210,41 @@ macro_rules! ring_ops {
         }
     };
     (@binop $trait:ident, $name:ident, $assign:path, $f:ident) => {
-        impl std::ops::$trait<$f> for $f {
+        impl core::ops::$trait<$f> for $f {
             type Output = $f;
 
             #[inline]
             #[allow(unused_imports)]
             fn $name(mut self, rhs: $f) -> Self::Output {
-                use std::ops::$trait;
+                use core::ops::$trait;
                 $assign(&mut self, rhs);
                 self
             }
         }
-        impl<'a> std::ops::$trait<$f> for &'a $f {
+        impl<'a> core::ops::$trait<$f> for &'a $f {
             type Output = $f;
 
             #[inline]
             #[allow(unused_imports)]
             fn $name(self, rhs: $f) -> Self::Output {
-                use std::ops::$trait;
+                use core::ops::$trait;
                 let mut this = self.clone();
                 $assign(&mut this, rhs);
                 this
             }
         }
-        impl<'a> std::ops::$trait<&'a $f> for $f {
+        impl<'a> core::ops::$trait<&'a $f> for $f {
             type Output = $f;
 
             #[inline]
             #[allow(unused_imports)]
             fn $name(mut self, rhs: &'a $f) -> Self::Output {
-                use std::ops::$trait;
+                use core::ops::$trait;
                 $assign(&mut self, rhs);
                 self
             }
         }
-        impl<'a> std::ops::$trait<&'a $f> for &'a $f {
+        impl<'a> core::ops::$trait<&'a $f> for &'a $f {
             type Output = $f;
 
             #[inline]

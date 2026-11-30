@@ -1,6 +1,6 @@
 [package]
 name = "swanky-field"
-description = "Definitions of the core `FiniteField` and `FiniteRing` traits"
+description = "Base types and traits for finite fields"
 authors.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,10 +11,10 @@ version.workspace = true
 workspace = true
 
 [dependencies]
-rand.workspace = true
-hybrid-array.workspace = true
-subtle.workspace = true
-num-traits.workspace = true
 crypto-bigint.workspace = true
+hybrid-array.workspace = true
+num-traits.workspace = true
+rand.workspace = true
+subtle.workspace = true
 
 swanky-serialization.workspace = true
