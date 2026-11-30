@@ -40,7 +40,7 @@ mod helpers {
 #[cfg(test)]
 mod nonstreaming {
     use crate::{Evaluator, Garbler, WireLabel, WireMod2, classic::GarbledCircuit};
-    use fancy_circuits::binary::TestOrMany;
+    use fancy_circuits::binary::{TestMul, TestOrMany, TestTwosComplement};
     use fancy_plaintext::Dummy;
     use fancy_traits::{CircuitInputMapper, CircuitOutputMapper};
     use swanky_field_binary::F2;
@@ -77,15 +77,17 @@ mod nonstreaming {
     }
 
     #[test]
-    fn or_many() {
+    fn non_streaming_garbled_circuits_work() {
         garble_test_helper::<WireMod2, _>(&TestOrMany(16));
+        garble_test_helper::<WireMod2, _>(&TestMul::<16, 32>::default());
+        garble_test_helper::<WireMod2, _>(&TestTwosComplement::<16>);
     }
 }
 
 #[cfg(test)]
 mod streaming {
     use crate::{Evaluator, Garbler, WireLabel, WireMod2};
-    use fancy_circuits::binary::TestOrMany;
+    use fancy_circuits::binary::{TestMul, TestOrMany, TestTwosComplement};
     use fancy_plaintext::Dummy;
     use fancy_traits::{CircuitInputMapper, CircuitOutputMapper};
     use fancy_traits::{FancyEncode, FancyOutput, FancyReceive};
@@ -148,7 +150,9 @@ mod streaming {
     }
 
     #[test]
-    fn or_many() {
+    fn streaming_garbled_circuits_work() {
         streaming_test_helper::<WireMod2, _>(&TestOrMany(16));
+        streaming_test_helper::<WireMod2, _>(&TestMul::<16, 32>::default());
+        streaming_test_helper::<WireMod2, _>(&TestTwosComplement::<16>);
     }
 }
