@@ -26,9 +26,6 @@ use sha3::digest::Update;
 use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F8b};
 
-#[cfg(test)]
-use crate::vole::crypto_primitives::Chall2;
-
 /// Compute a seed and initialization vection from secret key and hash of
 /// statement to prove.
 ///
@@ -334,150 +331,65 @@ impl<P: Params> VoleVerifier<P> {
     }
 }
 
-/// Adpation of FAEST Verify function Fig. 8.3
-#[cfg(test)]
-pub(crate) fn verify<P: Params>(
-    chall3: &Chall3<P>,
-    chall2: Chall2<P>,
-    a_tilda: FLambda<P>,
-    b_tilda: FLambda<P>,
-    transcript: &mut Transcript,
-) -> bool {
-    // Line 20
-    let chall3_prime = transcript.vole_challenge_3::<P>(&chall2, &a_tilda, &b_tilda);
-
-    chall3_prime == *chall3
-}
-
 #[cfg(test)]
 mod test {
     use crate::parameters::{Binary128Bit, Binary256Bit, Params};
 
     use std::iter::repeat_with;
-    use std::sync::Once;
 
-    use super::{VoleProver, VoleVerifier, verify};
+    use super::{VoleProver, VoleVerifier};
     use crate::Transcript;
     use crate::parameters::{FLambda, SecurityParam, SecurityParamBytes};
+    use crate::vole::crypto_primitives::Chall3;
     use hybrid_array::{Array, typenum::Unsigned};
-    use rand::rng;
-    use rayon::prelude::*;
+    use rand::Rng;
     use swanky_field::FiniteRing;
     use swanky_field_binary::{F2, F8b};
     use swanky_serialization::CanonicalSerialize;
 
-    static INIT: Once = Once::new();
-
-    fn init_logger() {
-        INIT.call_once(|| {
-            let _ =
-                env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info"))
-                    .try_init();
-        });
-    }
-
-    fn test_vole_prover_and_verifier<P: Params>(how_many: usize) {
-        let rng = &mut rng();
-
-        let statement_sig = vec![1u8];
+    fn vole_round_trip_preserves_correlations<P: Params>() {
+        let rng = &mut P::new_prng(&Array::from_fn(|_| 42));
+        let witness_length = 100;
+        let statement_sig = [1u8];
         let secret = repeat_with(|| F2::random(rng))
-            .take(1000)
-            .collect::<Vec<F2>>();
+            .take(witness_length)
+            .collect::<Vec<_>>();
 
-        let t_create_vole_prover = std::time::Instant::now();
-
-        let mut prover_transcript = Transcript::new();
-
-        let vole_prover =
-            VoleProver::create(&statement_sig, &secret, how_many, &mut prover_transcript);
-        log::info!(
-            "1: t_create_vole_prover: {:?}",
-            t_create_vole_prover.elapsed()
-        );
-
-        // Let's clone u and v so that we can test the VOLE fundamental equality at the end.
-        let t_copy_challenges = std::time::Instant::now();
-        let u = vole_prover.u.clone();
-        let v = vole_prover.v.clone();
-
-        let dummy_masked = vec![];
-        let chall2 = prover_transcript.vole_challenge_2::<P>(
-            &vole_prover.chall1,
-            &vole_prover.u_tilda,
-            &vole_prover.h_v,
-            &dummy_masked,
-        );
-        let dummy_a_tilda = FLambda::<P>::ZERO;
-        let dummy_b_tilda = FLambda::<P>::ZERO;
-        let chall3 =
-            prover_transcript.vole_challenge_3::<P>(&chall2, &dummy_a_tilda, &dummy_b_tilda);
-        log::info!("2: t_copy_challenges: {:?}", t_copy_challenges.elapsed());
-
-        let t_decommit_prover = std::time::Instant::now();
-        let decommitment_prover = vole_prover.clone().decommit(&chall3);
-        log::info!("3: t_decommit_prover: {:?}", t_decommit_prover.elapsed());
-
-        let mut verifier_transcript = Transcript::new();
-
-        let t_vole_verifier = std::time::Instant::now();
-        let vole_v = VoleVerifier::create(
+        let prover = VoleProver::<P>::create(
             &statement_sig,
-            &decommitment_prover,
-            &chall3,
-            &mut verifier_transcript,
+            &secret,
+            witness_length,
+            &mut Transcript::new(),
         );
-        log::info!("4: t_vole_verifier: {:?}", t_vole_verifier.elapsed());
+        let u = prover.u.clone();
+        let v = prover.v.clone();
+        let h_v = prover.h_v.clone();
 
-        assert_eq!(vole_v.q.len(), vole_v.l + SecurityParam::<P>::USIZE);
-
-        // this "dummy" hashing is needed due to the cumulative nature of the transcript and the
-        // nature of this test, which aims to create a proof that will trivially verify
-        let _ = verifier_transcript.vole_challenge_2::<P>(
-            &vole_prover.chall1,
-            &vole_prover.u_tilda,
-            &vole_prover.h_v,
-            &dummy_masked,
+        // This component test supplies the opening challenge directly. Full proof tests
+        // cover deriving it from the protocol transcript.
+        let mut challenge = Chall3::<P>::default();
+        rng.fill_bytes(&mut challenge);
+        let decommitment = prover.decommit(&challenge);
+        let verifier = VoleVerifier::<P>::create(
+            &statement_sig,
+            &decommitment,
+            &challenge,
+            &mut Transcript::new(),
         );
 
-        let t_verify = std::time::Instant::now();
-        let b = verify::<P>(
-            &chall3,
-            chall2,
-            dummy_a_tilda,
-            dummy_b_tilda,
-            &mut verifier_transcript,
-        );
-        log::info!("5: t_verify: {:?}", t_verify.elapsed());
+        let count = witness_length + SecurityParam::<P>::USIZE;
+        assert_eq!(u.len(), count);
+        assert_eq!(v.len(), count);
+        assert_eq!(verifier.q.len(), count);
+        assert_eq!(verifier.l, witness_length);
 
-        let t_finalcheck = std::time::Instant::now();
-        let delta_lifted: FLambda<P> = P::f8_linear_bijection(&vole_v.delta);
-        let q_lifted: Vec<FLambda<P>> = vole_v
-            .q
-            .into_par_iter()
-            .map(|qi| P::f8_linear_bijection(&qi))
-            .collect();
-        for pos in 0..how_many {
-            assert_eq!(v[pos] + P::f2_scale(u[pos], delta_lifted), q_lifted[pos]);
+        let delta = P::f8_linear_bijection(&verifier.delta);
+        // Include the trailing mask correlations as well as the witness correlations.
+        for i in 0..count {
+            let q = P::f8_linear_bijection(&verifier.q[i]);
+            assert_eq!(v[i] + P::f2_scale(u[i], delta), q, "correlation {i}");
         }
-        log::info!("6: t_finalcheck: {:?}", t_finalcheck.elapsed());
-
-        assert!(b);
-    }
-
-    fn test_vole_prover_verifier<P: Params>() {
-        let perf = false; // toggle to true for using this test for performance testing the generation of VOLEs
-        if !perf {
-            test_vole_prover_and_verifier::<P>(100);
-        } else {
-            // Same test but more voles drawn and printing the logs to monitor the timing of the different components
-
-            // if log-level `RUST_LOG` not already set, then set to info
-            init_logger();
-
-            let t = std::time::Instant::now();
-            test_vole_prover_and_verifier::<P>(10_000_000);
-            log::info!("VOLE-it-Head completed in: {:?}", t.elapsed());
-        }
+        assert_eq!(h_v.as_ref(), verifier.h_v.as_ref());
     }
 
     fn test_form<P: Params>() {
@@ -497,8 +409,8 @@ mod test {
             mod $name {
                 use super::*;
                 #[test]
-                fn test_vole_prover_verifier() {
-                    super::test_vole_prover_verifier::<$params>();
+                fn vole_round_trip_preserves_correlations() {
+                    super::vole_round_trip_preserves_correlations::<$params>();
                 }
                 #[test]
                 fn test_form() {

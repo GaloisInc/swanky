@@ -10,7 +10,7 @@ use crate::parameters::{
 };
 use crate::vole::commit_reconstruct::Corrections;
 use crate::vole::consistency_check::HashConsistency;
-use crate::vole::crypto_primitives::{Chall1, Chall2, Chall3, Com, H1, IV};
+use crate::vole::crypto_primitives::{Chall1, Com, H1, IV};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 
@@ -87,52 +87,6 @@ impl Transcript {
     ) {
         self.0.append_message(b"u_tilda", &u_tilda.as_bytes());
         self.0.append_message(b"h_V", h_v.as_ref());
-    }
-
-    /// Derive the second FAEST challenge for the standalone VOLE tests.
-    #[cfg(test)]
-    pub(crate) fn vole_challenge_2<P: Params>(
-        &mut self,
-        chall1: &Chall1<P>,
-        u_tilda: &HashConsistency<P>,
-        h_v: &H1<P>,
-        masked_witnesses: &[F2],
-    ) -> Chall2<P> {
-        self.0.append_message(b"chall1", chall1);
-        self.0.append_message(b"u_tilda", &u_tilda.pack_to_bytes());
-        self.0.append_message(b"h_v", h_v.as_ref());
-
-        for chunk in masked_witnesses.chunks(8) {
-            let mut byte = 0u8;
-            for (i, &bit) in chunk.iter().enumerate() {
-                if bit == F2::ONE {
-                    byte |= 1 << i;
-                }
-            }
-            self.0.append_message(b"bytes", &[byte]);
-        }
-        self.0.append_message(b"unknown", &[2u8]);
-
-        let mut challenge = Chall2::<P>::default();
-        self.0.challenge_bytes(b"chall2", &mut challenge);
-        challenge
-    }
-
-    /// Derive the third FAEST challenge.
-    #[allow(dead_code)]
-    pub(crate) fn vole_challenge_3<P: Params>(
-        &mut self,
-        chall2: &Chall2<P>,
-        a_tilde: &FLambda<P>,
-        b_tilde: &FLambda<P>,
-    ) -> Chall3<P> {
-        self.0.append_message(b"chall2", chall2);
-        self.0.append_message(b"atilde", &a_tilde.to_bytes());
-        self.0.append_message(b"btilde", &b_tilde.to_bytes());
-
-        let mut challenge = Chall3::<P>::default();
-        self.0.challenge_bytes(b"chall3", &mut challenge);
-        challenge
     }
 
     /// Adds a public input from the public input stream to the transcript.

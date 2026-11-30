@@ -10,7 +10,7 @@
 //! The documentation references the shorthand names used in the paper; all these references are
 //! to [Baum et al.](https://eprint.iacr.org/2023/996.pdf).
 
-use hybrid_array::typenum::{PartialQuot, Prod, Sub1, Sum, U2, U3, U6, U8, U16, Unsigned};
+use hybrid_array::typenum::{PartialQuot, Prod, Sub1, Sum, U2, U6, U8, U16, Unsigned};
 use hybrid_array::{Array, ArraySize};
 use rand::{CryptoRng, SeedableRng};
 use shake::{ExtendableOutput, Shake128, Shake256};
@@ -65,9 +65,6 @@ pub trait Params: Clone + Copy + core::fmt::Debug + Default + 'static {
 
     /// The size of a `Chall1` in bytes.
     type Chall1Bytes: ArraySize;
-
-    /// The size of a `Chall2` in bytes.
-    type Chall2Bytes: ArraySize;
 
     /// The size of an `H3` digest in bytes.
     type H3Bytes: ArraySize;
@@ -146,9 +143,6 @@ pub(crate) type ComBytes<P> = <P as Params>::ComBytes;
 /// Convenience type to access [`Params::Chall1Bytes`].
 pub(crate) type Chall1Bytes<P> = <P as Params>::Chall1Bytes;
 
-/// Convenience type to access [`Params::Chall2Bytes`].
-pub(crate) type Chall2Bytes<P> = <P as Params>::Chall2Bytes;
-
 /// Convenience type to access [`Params::H3Bytes`].
 pub(crate) type H3Bytes<P> = <P as Params>::H3Bytes;
 
@@ -199,7 +193,6 @@ macro_rules! declare_binary_extension_params {
 
             type ComBytes = Prod<Self::SecurityParamBytes, U2>;
             type Chall1Bytes = Prod<Self::SecurityParamBytes, U6>;
-            type Chall2Bytes = Sum<Prod<Self::SecurityParamBytes, U3>, U8>;
             type H3Bytes = Sum<Self::SecurityParamBytes, U16>;
             type CorrectionsCount = Sub1<Self::RepetitionParam>;
             type SecurityParamPadded = Sum<Self::SecurityParam, B>;

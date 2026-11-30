@@ -1,7 +1,5 @@
 /*! Cryptographic primitives used for VOLE-it-HEAD */
-use crate::parameters::{
-    Chall1Bytes, Chall2Bytes, ComBytes, H3Bytes, Params, Prng, SecurityParamBytes, Xof,
-};
+use crate::parameters::{Chall1Bytes, ComBytes, H3Bytes, Params, Prng, SecurityParamBytes, Xof};
 use hybrid_array::Array;
 use rand::{Rng, TryRng, rand_core::Infallible};
 use sha3::digest::{ExtendableOutput, Update, XofReader};
@@ -174,9 +172,6 @@ impl<P: Params> AsRef<Array<u8, ComBytes<P>>> for H1<P> {
 
 /// First challenge
 pub(crate) type Chall1<P> = Array<u8, Chall1Bytes<P>>;
-
-/// Second challenge
-pub(crate) type Chall2<P> = Array<u8, Chall2Bytes<P>>;
 
 /// Third challenge.
 pub(crate) type Chall3<P> = Array<u8, SecurityParamBytes<P>>;
