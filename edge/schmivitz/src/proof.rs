@@ -452,10 +452,7 @@ mod tests {
     fn create_proof<P: Params>(
         circuit_bytes: &'static str,
         private_input_bytes: &'static str,
-    ) -> Result<(
-        Result<Proof<P>>,
-        Circuit,
-    )>
+    ) -> Result<(Result<Proof<P>>, Circuit)>
     where
         F2: IsSubFieldOf<FLambda<P>>,
     {
@@ -666,12 +663,7 @@ mod tests {
 
         let circuit = HigherDegreeCircuit;
 
-        let proof = Proof::<P>::prove(
-            &circuit,
-            &private_input,
-            Some(5),
-            rng,
-        )?;
+        let proof = Proof::<P>::prove(&circuit, &private_input, Some(5), rng)?;
 
         // The maximum constraint degree is 4, so pi(t) has degree at most 3 and is sent as 4
         // coefficients.
@@ -720,12 +712,7 @@ mod tests {
         let rng = &mut rng();
 
         let circuit = HigherDegreeCircuit;
-        let proof = Proof::<P>::prove(
-            &circuit,
-            &private_input,
-            Some(5),
-            rng,
-        )?;
+        let proof = Proof::<P>::prove(&circuit, &private_input, Some(5), rng)?;
 
         let circuit = WrongHigherDegreeCircuit;
         // The wrong circuit has the same transcript footprint, so only the higher degree

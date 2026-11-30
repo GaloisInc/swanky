@@ -359,11 +359,11 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Transcript;
     use crate::{
         parameters::Binary128Bit,
         proof::tests::{add_degree_four_constraint, add_degree_two_constraint},
     };
-    use crate::Transcript;
     use rand::rng;
 
     use swanky_field_binary::F128b;

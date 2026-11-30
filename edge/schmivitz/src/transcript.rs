@@ -4,7 +4,6 @@ use rand::{CryptoRng, Rng};
 use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
 use swanky_serialization::CanonicalSerialize;
-use swanky_sieve_ir_parser::WireId;
 
 use crate::parameters::{
     FLambda, FieldSize, Params, RepetitionParam, SecurityParam, SecurityParamBytes, SmallVoleSize,
@@ -23,6 +22,27 @@ use hybrid_array::typenum::Unsigned;
 pub(crate) struct Transcript(merlin::Transcript);
 
 const DOM_NAME: &[u8] = b"SCHMIVITZ";
+const CONFIGURATION_LABEL: &[u8] = b"CONFIGURATION";
+const SECURITY_PARAMETER_LABEL: &[u8] = b"lambda: security parameter";
+const FIELD_SIZE_LABEL: &[u8] = b"p: field size";
+const VOLE_SIZE_LABEL: &[u8] = b"r: VOLE size parameter";
+const REPETITION_PARAMETER_LABEL: &[u8] = b"tau: repetition parameter";
+const STATEMENT_SIGNATURE_LABEL: &[u8] = b"statement signature";
+const VOLE_WITNESS_LABEL: &[u8] = b"vole witness";
+const STATEMENT_HASH_LABEL: &[u8] = b"mu0";
+const VOLE_COMMITMENT_LABEL: &[u8] = b"hcom";
+const VOLE_CORRECTIONS_LABEL: &[u8] = b"corrections";
+const VOLE_IV_LABEL: &[u8] = b"iv";
+const VOLE_CHALLENGE_1_LABEL: &[u8] = b"chall1";
+const VOLE_U_CONSISTENCY_LABEL: &[u8] = b"u_tilda";
+const VOLE_V_CONSISTENCY_LABEL: &[u8] = b"h_V";
+const WITNESS_COMMITMENT_LABEL: &[u8] = b"d: commitment to witness";
+const WITNESS_CHALLENGE_LABEL: &[u8] = b"chi_i: witness challenge";
+const DEGREE_0_COMMITMENT_LABEL: &[u8] = b"b~: degree 0 commitment";
+const DEGREE_1_COMMITMENT_LABEL: &[u8] = b"a~: degree 1 commitment";
+const HIGHER_DEGREE_COMMITMENT_LABEL: &[u8] = b"pi: higher degree commitment";
+const ASSERT_ZERO_COMMITMENT_LABEL: &[u8] = b"assert_zero commitment";
+const DECOMMITMENT_CHALLENGE_LABEL: &[u8] = b"decommitment challenge";
 
 impl Transcript {
     pub(crate) fn new() -> Self {
@@ -34,19 +54,17 @@ impl Transcript {
     /// This doesn't incorporate any representation of the circuit itself.
     pub(crate) fn append_public_values<P: Params>(&mut self) {
         self.0
-            .append_message(b"CONFIGURATION", P::CONFIGURATION.as_bytes());
+            .append_message(CONFIGURATION_LABEL, P::CONFIGURATION.as_bytes());
         self.0.append_message(
-            b"lambda: security parameter",
+            SECURITY_PARAMETER_LABEL,
             &SecurityParam::<P>::USIZE.to_le_bytes(),
         );
         self.0
-            .append_message(b"p: field size", &FieldSize::USIZE.to_le_bytes());
+            .append_message(FIELD_SIZE_LABEL, &FieldSize::USIZE.to_le_bytes());
+        self.0
+            .append_message(VOLE_SIZE_LABEL, &SmallVoleSize::USIZE.to_le_bytes());
         self.0.append_message(
-            b"r: VOLE size parameter",
-            &SmallVoleSize::USIZE.to_le_bytes(),
-        );
-        self.0.append_message(
-            b"tau: repetition parameter",
+            REPETITION_PARAMETER_LABEL,
             &RepetitionParam::<P>::USIZE.to_le_bytes(),
         );
     }
@@ -57,7 +75,7 @@ impl Transcript {
         // Clarify the intended statement signature length.
         let mut signature = Array::default();
         self.0
-            .challenge_bytes(b"statement signature", &mut signature);
+            .challenge_bytes(STATEMENT_SIGNATURE_LABEL, &mut signature);
         signature
     }
 
@@ -72,7 +90,7 @@ impl Transcript {
         let mut rng = self
             .0
             .build_rng()
-            .rekey_with_witness_bytes(b"vole witness", &secret.as_bytes())
+            .rekey_with_witness_bytes(VOLE_WITNESS_LABEL, &secret.as_bytes())
             .finalize(external_rng);
         let mut seed = Seed::<P>::default();
         let mut iv = IV::default();
@@ -89,14 +107,16 @@ impl Transcript {
         corrections: &Corrections<P>,
         iv: &IV,
     ) -> Chall1<P> {
-        self.0.append_message(b"mu0", statement_hash.as_ref());
-        self.0.append_message(b"hcom", commitment);
         self.0
-            .append_message(b"corrections", &corrections.to_bytes());
-        self.0.append_message(b"iv", iv);
+            .append_message(STATEMENT_HASH_LABEL, statement_hash.as_ref());
+        self.0.append_message(VOLE_COMMITMENT_LABEL, commitment);
+        self.0
+            .append_message(VOLE_CORRECTIONS_LABEL, &corrections.to_bytes());
+        self.0.append_message(VOLE_IV_LABEL, iv);
 
         let mut challenge = Chall1::<P>::default();
-        self.0.challenge_bytes(b"chall1", &mut challenge);
+        self.0
+            .challenge_bytes(VOLE_CHALLENGE_1_LABEL, &mut challenge);
         challenge
     }
 
@@ -106,22 +126,10 @@ impl Transcript {
         u_tilda: &HashConsistency<P>,
         h_v: &H1<P>,
     ) {
-        self.0.append_message(b"u_tilda", &u_tilda.as_bytes());
-        self.0.append_message(b"h_V", h_v.as_ref());
-    }
-
-    /// Adds a public input from the public input stream to the transcript.
-    ///
-    /// At time of defining, we don't actually support public inputs. If we do add support, we
-    /// should call this method for every public input as we traverse the circuit.
-    /// This may require a new preprocessing pass for the verifier, in order to incorporate these
-    /// before the initial witness commitment is generated.
-    #[allow(unused)]
-    pub(crate) fn append_public_input(&mut self, wid: WireId, public_input: &F2) {
         self.0
-            .append_message(b"public input on wire id: wid", &wid.to_le_bytes());
+            .append_message(VOLE_U_CONSISTENCY_LABEL, &u_tilda.as_bytes());
         self.0
-            .append_message(b"public input on wire id: value", &public_input.to_bytes());
+            .append_message(VOLE_V_CONSISTENCY_LABEL, h_v.as_ref());
     }
 
     /// Adds the commitment to the witness to the transcript.
@@ -131,7 +139,7 @@ impl Transcript {
             .flat_map(|f2| f2.to_bytes())
             .collect::<Vec<_>>();
         self.0
-            .append_message(b"d: commitment to witness", bytes.as_slice());
+            .append_message(WITNESS_COMMITMENT_LABEL, bytes.as_slice());
     }
 
     /// Extracts a challenge for each polynomial and assert zero from the transcript.
@@ -143,8 +151,7 @@ impl Transcript {
         // because [`FiniteField::from_random_bytes`] always takes 16 bytes of entropy. In the
         // 256-bit case, this is internally passed through a PRNG to get a full field element.
         let mut bytes = [0u8; 16];
-        self.0
-            .challenge_bytes(b"chi_i: witness challenge", &mut bytes);
+        self.0.challenge_bytes(WITNESS_CHALLENGE_LABEL, &mut bytes);
         let seed = FLambda::<P>::from_uniform_bytes(&bytes);
         ChiGenerator::new(seed)
     }
@@ -157,11 +164,11 @@ impl Transcript {
         assert_zero_commitment: &FLambda<P>,
     ) {
         self.0
-            .append_message(b"b~: degree 0 commitment", &degree_0_commitment.to_bytes());
+            .append_message(DEGREE_0_COMMITMENT_LABEL, &degree_0_commitment.to_bytes());
         self.0
-            .append_message(b"a~: degree 1 commitment", &degree_1_commitment.to_bytes());
+            .append_message(DEGREE_1_COMMITMENT_LABEL, &degree_1_commitment.to_bytes());
         self.0.append_message(
-            b"assert_zero commitment",
+            ASSERT_ZERO_COMMITMENT_LABEL,
             &assert_zero_commitment.to_bytes(),
         );
     }
@@ -176,7 +183,7 @@ impl Transcript {
             .flat_map(|coefficient| coefficient.to_bytes())
             .collect::<Vec<_>>();
         self.0
-            .append_message(b"pi: higher degree commitment", bytes.as_slice());
+            .append_message(HIGHER_DEGREE_COMMITMENT_LABEL, bytes.as_slice());
     }
 
     pub(crate) fn extract_decommitment_challenge<P: Params>(
@@ -184,7 +191,7 @@ impl Transcript {
     ) -> Array<u8, SecurityParamBytes<P>> {
         let mut challenge = Array::default();
         self.0
-            .challenge_bytes(b"decommitment challenge", &mut challenge);
+            .challenge_bytes(DECOMMITMENT_CHALLENGE_LABEL, &mut challenge);
         challenge
     }
 }
