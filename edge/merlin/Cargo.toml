@@ -1,0 +1,32 @@
+[package]
+name = "merlin"
+authors.workspace = true
+license.workspace = true
+edition.workspace = true
+publish.workspace = true
+version.workspace = true
+
+[package.metadata.docs.rs]
+# We need nightly to build docs
+features = ["nightly"]
+
+[dependencies]
+byteorder = { version = "1.5.0", default-features = false }
+hex = { version = "0.4.3", default-features = false, optional = true }
+keccak = { version = "0.2.2", default-features = false }
+rand_core.workspace = true
+zeroize = { version = "1.9.2", default-features = false, features = ["zeroize_derive"] }
+
+[lints]
+workspace = true
+
+[features]
+default = ["std"]
+nightly = []
+debug-transcript = ["hex"]
+std = ["byteorder/std"]
+
+[dev-dependencies]
+curve25519-dalek.workspace = true
+rand_chacha.workspace = true
+strobe-rs = "0.13.0"
