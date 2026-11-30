@@ -12,10 +12,10 @@ use crate::higher_degree_commitment::CommitmentPolynomialProver;
 use crate::higher_degree_commitment::batch_verification::BatchProverAccumulator;
 use crate::parameters::{FLambda, Params};
 use crate::transcript::ChiGenerator;
-use crate::vole::RandomVoleP;
+use crate::vole::functionality::VoleProver;
 
 /// Values produced by a completed prover circuit traversal.
-pub(crate) struct ProverTraverserParts<Vole, P: Params>
+pub(crate) struct ProverTraverserParts<P: Params>
 where
     F2: IsSubFieldOf<FLambda<P>>,
 {
@@ -28,7 +28,7 @@ where
     /// Accumulator for the higher-degree constraint polynomials.
     pub(crate) higher_degree_accumulator: BatchProverAccumulator<F2, FLambda<P>>,
     /// Random VOLE values supplied to the traverser.
-    pub(crate) voles: Vole,
+    pub(crate) voles: VoleProver<P>,
 }
 
 /// A [`ProverTraverser`] allows the prover to execute the gate-by-gate evaluation portion of the
@@ -36,7 +36,7 @@ where
 ///
 /// The primary steps in circuit traversal include assigning VOLEs to each wire and
 /// computing the two aggregated values used in the proof.
-pub struct ProverTraverser<Vole, P: Params>
+pub struct ProverTraverser<P: Params>
 where
     F2: IsSubFieldOf<FLambda<P>>,
 {
@@ -50,7 +50,7 @@ where
     chi_challenge: ChiGenerator<P>,
 
     /// Random VOLE values. There should be one for each extended witness value.
-    voles: Vole,
+    voles: VoleProver<P>,
     /// Count of how many of the custom VOLEs have been assigned.
     vole_assignment_count: usize,
 
@@ -71,7 +71,7 @@ where
     higher_degree_accumulator: BatchProverAccumulator<F2, FLambda<P>>,
 }
 
-impl<Vole: RandomVoleP<Params = P>, P: Params> ProverTraverser<Vole, P>
+impl<P: Params> ProverTraverser<P>
 where
     F2: IsSubFieldOf<FLambda<P>>,
 {
@@ -81,8 +81,8 @@ where
     /// - The `extended_witness` must contain a corresponding value for the input and output wires on
     ///   every non-linear gate;
     /// - The challenges must correspond to the number of polynomials. In this setting, that must
-    ///   be no greater than the length of the extended witness (as defined by the [`RandomVole`]);
-    /// - The [`RandomVole::extended_witness_length()`] must be large enough to have a VOLE
+    ///   be no greater than the length of the extended witness (as defined by the [`VoleProver`]);
+    /// - The [`VoleProver::extended_witness_length()`] must be large enough to have a VOLE
     ///   corresponding to every gate in the extended witness;
     /// - The `max_higher_degree` must be the maximum degree among the circuit's higher degree
     ///   constraint polynomials (0 if there are none), as computed by
@@ -90,7 +90,7 @@ where
     pub(crate) fn new(
         extended_witness: Vec<F2>,
         chi_challenge: ChiGenerator<P>,
-        voles: Vole,
+        voles: VoleProver<P>,
         max_higher_degree: usize,
     ) -> Result<Self> {
         // TODO: debug_assert!(extended_witness.len() == voles.extended_witness_length())
@@ -153,7 +153,7 @@ where
     pub(crate) fn execute<C: Circuit<Self, Input = ()>>(
         mut self,
         circuit: &C,
-    ) -> Result<ProverTraverserParts<Vole, P>> {
+    ) -> Result<ProverTraverserParts<P>> {
         Channel::with(std::io::empty(), |channel| {
             circuit.execute(&mut self, (), channel)
         })?;
@@ -181,7 +181,7 @@ pub struct Wire<P: Params>(F2, FLambda<P>);
 
 // TODO: Remove! This API has been replaced with the `fancy-traits::Circuit`
 // API. We're keeping this around for now for backwards compatibility.
-impl<VOLE: RandomVoleP<Params = P>, P: Params> FieldBackend<F2> for ProverTraverser<VOLE, P>
+impl<P: Params> FieldBackend<F2> for ProverTraverser<P>
 where
     F2: IsSubFieldOf<FLambda<P>>,
 {
@@ -240,14 +240,14 @@ where
     }
 }
 
-impl<VOLE: RandomVoleP<Params = P>, P: Params> Fancy for ProverTraverser<VOLE, P>
+impl<P: Params> Fancy for ProverTraverser<P>
 where
     F2: IsSubFieldOf<FLambda<P>>,
 {
     type Item = Wire<P>;
 }
 
-impl<VOLE: RandomVoleP<Params = P>, P: Params> FancyConstant<F2> for ProverTraverser<VOLE, P>
+impl<P: Params> FancyConstant<F2> for ProverTraverser<P>
 where
     F2: IsSubFieldOf<FLambda<P>>,
 {
@@ -256,7 +256,7 @@ where
     }
 }
 
-impl<VOLE: RandomVoleP<Params = P>, P: Params> FancyBinary for ProverTraverser<VOLE, P>
+impl<P: Params> FancyBinary for ProverTraverser<P>
 where
     F2: IsSubFieldOf<FLambda<P>>,
 {
@@ -293,7 +293,7 @@ where
     }
 }
 
-impl<VOLE: RandomVoleP<Params = P>, P: Params> FancyZeroKnowledge<F2> for ProverTraverser<VOLE, P>
+impl<P: Params> FancyZeroKnowledge<F2> for ProverTraverser<P>
 where
     F2: IsSubFieldOf<FLambda<P>>,
 {
@@ -313,7 +313,7 @@ where
     }
 }
 
-impl<Vole: RandomVoleP<Params = P>, P: Params> FancyHigherDegree<F2> for ProverTraverser<Vole, P>
+impl<P: Params> FancyHigherDegree<F2> for ProverTraverser<P>
 where
     F2: IsSubFieldOf<P::FLambda>,
 {
@@ -363,19 +363,17 @@ mod tests {
         parameters::Binary128Bit,
         proof::tests::{add_degree_four_constraint, add_degree_two_constraint},
     };
-    use merlin::Transcript;
+    use crate::Transcript;
     use rand::rng;
 
-    use crate::vole::insecure::InsecureVole;
     use swanky_field_binary::F128b;
 
-    type Traverser = ProverTraverser<InsecureVole<Binary128Bit>, Binary128Bit>;
+    type Traverser = ProverTraverser<Binary128Bit>;
 
     fn test_traverser(chi: F128b, max_higher_degree: usize) -> Traverser {
-        let mut rng = rng();
-        let mut transcript = Transcript::new(b"higher degree tests");
+        let mut transcript = Transcript::new();
         let secret: Vec<F2> = Vec::new();
-        let (voles, _) = InsecureVole::create(0, &mut transcript, &secret, &mut rng);
+        let voles = VoleProver::create_for_proof(0, &mut transcript, &secret);
 
         ProverTraverser::new(Vec::new(), ChiGenerator::new(chi), voles, max_higher_degree).unwrap()
     }

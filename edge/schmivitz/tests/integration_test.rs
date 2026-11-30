@@ -16,7 +16,6 @@ mod test {
         Proof,
         circuit::{Circuit, load_circuit_from_strings_prover},
         proof::{test_circuit, test_sieveir},
-        vole::functionality::{VoleProver, VoleVerifier},
     };
     use std::{sync::Once, time::Instant};
     use swanky_channel::Channel;
@@ -40,7 +39,7 @@ mod test {
     fn create_proof<P: Params>(
         circuit_bytes: &'static str,
         private_input_bytes: &'static str,
-    ) -> (Result<Proof<VoleProver<P>, VoleVerifier<P>>>, Circuit)
+    ) -> (Result<Proof<P>>, Circuit)
     where
         F2: IsSubFieldOf<FLambda<P>>,
     {
@@ -123,13 +122,8 @@ mod test {
 
         // Verify the compiled circuit with the dynamic circuit.
         let rng = &mut rng();
-        let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
-            &DoesntExplode,
-            &mini_circuit.private_inputs,
-            None,
-            rng,
-        )
-        .unwrap();
+        let proof =
+            Proof::<P>::prove(&DoesntExplode, &mini_circuit.private_inputs, None, rng).unwrap();
         let verif = proof.verify_with_circuit(&mini_circuit);
         assert!(verif.is_ok());
 
@@ -180,13 +174,8 @@ mod test {
         assert!(verif.is_ok());
 
         let rng = &mut rng();
-        let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
-            &AssertZero,
-            &mini_circuit.private_inputs,
-            None,
-            rng,
-        )
-        .unwrap();
+        let proof =
+            Proof::<P>::prove(&AssertZero, &mini_circuit.private_inputs, None, rng).unwrap();
         let verif = proof.verify_with_circuit(&mini_circuit);
         assert!(verif.is_ok());
 

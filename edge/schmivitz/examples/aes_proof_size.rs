@@ -14,7 +14,6 @@ use schmivitz::{
     parameters::{
         Binary128Bit, Binary256Bit, FLambda, Params, RepetitionParam, SecurityParam, SmallVoleSize,
     },
-    vole::functionality::{VoleProver, VoleVerifier},
 };
 use swanky_field::IsSubFieldOf;
 use swanky_field_binary::F2;
@@ -45,8 +44,7 @@ where
     println!("parsed and validated circuit in {:?}", t.elapsed());
 
     let t = Instant::now();
-    let proof =
-        Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit(&circuit, &mut rand::rng())?;
+    let proof = Proof::<P>::prove_with_circuit(&circuit, &mut rand::rng())?;
     println!("proved in {:?}", t.elapsed());
 
     // Verify before reporting a size, so we're describing a proof that actually checks out.

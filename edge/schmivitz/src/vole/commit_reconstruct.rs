@@ -29,7 +29,7 @@ pub(crate) fn bools_to_u8(d: &[bool]) -> u8 {
 }
 
 /// VOLE correction values.
-#[derive(Clone, Default)]
+#[derive(Clone, Debug, Default)]
 pub(crate) struct Corrections<P: Params>(Array<Vec<F2>, CorrectionsCount<P>>);
 
 impl<P: Params> Corrections<P> {

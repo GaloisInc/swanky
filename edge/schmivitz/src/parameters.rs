@@ -96,7 +96,7 @@ pub trait Params: Clone + Copy + core::fmt::Debug + Default + 'static {
     /// Lift a $`\tau`$-length vector of [`F8b`] VOLE tags into a single [`FLambda`] element.
     ///
     /// Each of the $`\tau`$ small-field VOLE instances contributes one [`F8b`] tag per correlation
-    /// (see [`crate::vole::RandomVoleV::witness_voles()`]), but the degree-2 proof of Baum et al.
+    /// to the verifier, but the degree-2 proof of Baum et al.
     /// Figure 7 works over $`\mathbb F_{2^\lambda}`$ and needs them as single elements.
     ///
     /// Note that this does *not* require an [`F8b`] ring homomorphism. Any $`\mathbb F_2`$-linear

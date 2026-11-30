@@ -16,10 +16,9 @@ use hybrid_array::typenum::Unsigned;
 
 /// The shared transcript for a Schmivitz proof and its VOLE operations.
 ///
-/// Proof generation and verification manage this transcript internally. VOLE
-/// implementations receive it through [`crate::vole::RandomVoleP`] and
-/// [`crate::vole::RandomVoleV`]. Its underlying transcript is not exposed.
-pub struct Transcript(merlin::Transcript);
+/// Proof generation, verification, and VOLE operations manage this transcript
+/// internally. Its underlying transcript is not exposed.
+pub(crate) struct Transcript(merlin::Transcript);
 
 const DOM_NAME: &[u8] = b"SCHMIVITZ";
 

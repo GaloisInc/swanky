@@ -6,10 +6,7 @@ use criterion::{Criterion, criterion_group, criterion_main};
 use rand::rng as thread_rng;
 use schmivitz::parameters::{Binary128Bit, Binary256Bit, FLambda, Params};
 use schmivitz::{
-    Proof,
-    circuit::load_circuit_from_strings_prover,
-    circuit_validator::validate_circuit,
-    vole::functionality::{VoleProver, VoleVerifier},
+    Proof, circuit::load_circuit_from_strings_prover, circuit_validator::validate_circuit,
 };
 use std::hint::black_box;
 use swanky_field::IsSubFieldOf;
@@ -39,16 +36,13 @@ where
     c.bench_function(&format!("{prefix}/aes256_prove_interp"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof =
-                Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng)
-                    .unwrap();
+            let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof =
-        Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+    let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/aes256_verify_interp"), |b| {
         b.iter(|| {
@@ -61,7 +55,7 @@ where
     // c.bench_function(concat!($prefix, "aes256_prove"), |b| {
     //     b.iter(|| {
     //         let rng = &mut thread_rng();
-    //         let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
+    //         let proof = Proof::<P>::prove(
     //             AES256,
     //             &circuit.private_inputs,
     //             circuit.max_wire_id,
@@ -101,16 +95,13 @@ where
     c.bench_function(&format!("{prefix}/example_prove_interp"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof =
-                Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng)
-                    .unwrap();
+            let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof =
-        Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+    let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/example_verify_interp"), |b| {
         b.iter(|| {
@@ -123,7 +114,7 @@ where
     c.bench_function(&format!("{prefix}/example_prove"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
+            let proof = Proof::<P>::prove(
                 &ExampleCircuit::<10000>,
                 &circuit.private_inputs,
                 Some(circuit.max_wire_id as usize),
@@ -163,16 +154,13 @@ where
     c.bench_function(&format!("{prefix}/example_100000_prove_interp"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof =
-                Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng)
-                    .unwrap();
+            let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof =
-        Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+    let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/example_100000_verify_interp"), |b| {
         b.iter(|| {
@@ -185,7 +173,7 @@ where
     c.bench_function(&format!("{prefix}/example_100000_prove"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
+            let proof = Proof::<P>::prove(
                 &ExampleCircuit::<100000>,
                 &circuit.private_inputs,
                 Some(circuit.max_wire_id as usize),
@@ -196,7 +184,7 @@ where
         })
     });
 
-    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
+    let proof = Proof::<P>::prove(
         &ExampleCircuit::<100000>,
         &circuit.private_inputs,
         Some(circuit.max_wire_id as usize),
@@ -234,16 +222,13 @@ where
     c.bench_function(&format!("{prefix}/sha256_prove"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof =
-                Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng)
-                    .unwrap();
+            let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof =
-        Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+    let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/sha256_verify"), |b| {
         b.iter(|| {

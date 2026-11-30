@@ -18,7 +18,7 @@ use crate::vole::commit_reconstruct::{
     vole_open, vole_reconstruct,
 };
 use crate::vole::consistency_check::{HashConsistency, VoleHasher};
-use crate::vole::crypto_primitives::{Chall1, Chall3, H1, H3, IV, Seed};
+use crate::vole::crypto_primitives::{Chall3, H1, H3, IV, Seed};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 use rayon::prelude::*;
@@ -84,8 +84,6 @@ pub struct VoleProver<P: Params> {
     pub(crate) u: Vec<F2>,
     /// VOLE `v` values.
     pub(crate) v: Vec<FLambda<P>>,
-    /// First challenge.
-    pub(crate) chall1: Chall1<P>,
     /// Consistency hash of `u`.
     pub(crate) u_tilda: HashConsistency<P>,
     /// Hash of the consistency hash of `V`.
@@ -132,7 +130,7 @@ impl<P: Params> VoleProver<P> {
         log::info!("compute_chall_1 running time: {:?}", t.elapsed());
 
         let t = Instant::now();
-        let hasher = VoleHasher::<P>::from_seed(chall1.clone(), extended_witness_len);
+        let hasher = VoleHasher::<P>::from_seed(chall1, extended_witness_len);
         log::info!("VoleHasher::from_seed running time: {:?}", t.elapsed());
 
         // Line 8: Hash `u` --> `u~`.
@@ -172,14 +170,25 @@ impl<P: Params> VoleProver<P> {
             corrections,
             u: u_mut,
             v: v_lifted,
-            chall1,
             u_tilda,
             h_v,
             extended_witness_len,
         }
     }
 
-    /// Implements get for the functionality on the prover side
+    /// Compute a partial decommitment to this set of random VOLEs.
+    ///
+    /// This method simulates the verifier revealing their choice bits and receiving the
+    /// decommitments to the VOLEs. This consumes the VOLEs because
+    /// it would be insecure for the prover to make any further computations based on the random
+    /// VOLEs after the verifier "reveals" their choice bits.
+    ///
+    /// In the paper, this is implicit in Figure 7, Verification, step 1. However, the paper is
+    /// written interactively; in this implementation, this will be called by the prover and the
+    /// output incorporated into the proof.
+    ///
+    /// The challenge must incorporate all public information, including the degree 0 and 1
+    /// commitments and all previous challenges.
     pub(crate) fn decommit(self, chall3: &Chall3<P>) -> PartialDecommitment<P> {
         let t = std::time::Instant::now();
         let pdecom = vole_open(chall3, &self.decom);
@@ -196,6 +205,7 @@ impl<P: Params> VoleProver<P> {
 }
 
 /// Partial decommitment produced by the prover.
+#[derive(Clone, Debug)]
 pub struct PartialDecommitment<P: Params> {
     pdecom: Array<Pdecom<P>, RepetitionParam<P>>,
     corrections: Corrections<P>,

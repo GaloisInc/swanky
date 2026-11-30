@@ -25,4 +25,4 @@ mod transcript;
 pub mod vole;
 
 pub use proof::Proof;
-pub use transcript::Transcript;
+pub(crate) use transcript::Transcript;
