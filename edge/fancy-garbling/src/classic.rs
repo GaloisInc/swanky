@@ -206,14 +206,14 @@ impl<W: WireLabel<F2>> OutputMapping<W> {
 /// Note that a [`GarbledChannel`] cannot be both a writer and a reader. For
 /// example, calling [`GarbledChannel::finish_writing`] on a [`GarbledChannel`]
 /// reader results in a panic.
-pub struct GarbledChannel {
+struct GarbledChannel {
     reader: Option<GarbledReader>,
     writer: Option<GarbledWriter>,
 }
 
 impl GarbledChannel {
     /// Construct a new [`GarbledChannel`] for writing a garbled circuit.
-    pub fn new_writer(ngates: Option<usize>) -> Self {
+    fn new_writer(ngates: Option<usize>) -> Self {
         Self {
             reader: None,
             writer: Some(GarbledWriter::new(ngates)),
@@ -224,7 +224,7 @@ impl GarbledChannel {
     ///
     /// # Panics
     /// Panics if there is no valid writer for the [`GarbledChannel`].
-    pub fn finish_writing(self) -> Vec<U8x16> {
+    fn finish_writing(self) -> Vec<U8x16> {
         self.writer.unwrap().finish()
     }
 }
