@@ -14,11 +14,11 @@ use fancy_traits::{
 use itertools::Itertools;
 use rand::{CryptoRng, RngExt, SeedableRng};
 use swanky_adversary::SemiHonest;
-use swanky_block::Block512;
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, WrapErr};
 use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_oprf_kkrt::Block512;
 use swanky_oprf_kmprt::{Receiver as KmprtReceiver, Sender as KmprtSender};
 use swanky_ot_iknp::IKNP;
 use swanky_ot_traits::{Receiver as OtReceiver, Sender as OtSender};

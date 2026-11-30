@@ -10,7 +10,7 @@ mod tests {
         *,
     };
     use std::collections::HashSet;
-    use swanky_block::Block512;
+    use swanky_oprf_kkrt::Block512;
     use swanky_rng::SwankyRng;
 
     // Run the base psi up to hashing

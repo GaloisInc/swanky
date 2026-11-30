@@ -1,8 +1,8 @@
 use rand::RngExt;
 use std::time::SystemTime;
-use swanky_block::Block512;
 use swanky_channel::{Channel, local::LocalSocket};
 use swanky_channel_tracking::TrackChannel;
+use swanky_oprf_kkrt::Block512;
 use swanky_rng::SwankyRng;
 use vectoreyes::U8x16;
 

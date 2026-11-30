@@ -3,7 +3,7 @@
 use rand::RngExt;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use crate::Block;
+use vectoreyes::U8x16;
 
 /// A 512-bit block of data.
 #[derive(
@@ -19,7 +19,7 @@ use crate::Block;
     bytemuck::TransparentWrapper,
 )]
 #[repr(transparent)]
-pub struct Block512([Block; 4]);
+pub struct Block512([U8x16; 4]);
 
 impl Block512 {
     /// Return the first `n` bytes, where `n` must be `<= 64`.
@@ -79,10 +79,10 @@ impl std::fmt::Display for Block512 {
 impl rand::distr::Distribution<Block512> for rand::distr::StandardUniform {
     #[inline]
     fn sample<R: rand::Rng + ?Sized>(&self, rng: &mut R) -> Block512 {
-        let b1 = rng.random::<Block>();
-        let b2 = rng.random::<Block>();
-        let b3 = rng.random::<Block>();
-        let b4 = rng.random::<Block>();
+        let b1 = rng.random::<U8x16>();
+        let b2 = rng.random::<U8x16>();
+        let b3 = rng.random::<U8x16>();
+        let b4 = rng.random::<U8x16>();
         Block512([b1, b2, b3, b4])
     }
 }
@@ -94,23 +94,23 @@ impl From<Block512> for [u32; 16] {
     }
 }
 
-impl From<Block512> for [Block; 4] {
+impl From<Block512> for [U8x16; 4] {
     #[inline]
-    fn from(m: Block512) -> [Block; 4] {
+    fn from(m: Block512) -> [U8x16; 4] {
         m.0
     }
 }
 
-impl<'a> From<&'a Block512> for &'a [Block; 4] {
+impl<'a> From<&'a Block512> for &'a [U8x16; 4] {
     #[inline]
-    fn from(m: &Block512) -> &[Block; 4] {
+    fn from(m: &Block512) -> &[U8x16; 4] {
         &m.0
     }
 }
 
-impl<'a> From<&'a mut Block512> for &'a mut [Block; 4] {
+impl<'a> From<&'a mut Block512> for &'a mut [U8x16; 4] {
     #[inline]
-    fn from(m: &mut Block512) -> &mut [Block; 4] {
+    fn from(m: &mut Block512) -> &mut [U8x16; 4] {
         &mut m.0
     }
 }
@@ -122,9 +122,9 @@ impl<'a> From<&'a mut Block512> for &'a mut [u8; 64] {
     }
 }
 
-impl From<[Block; 4]> for Block512 {
+impl From<[U8x16; 4]> for Block512 {
     #[inline]
-    fn from(m: [Block; 4]) -> Block512 {
+    fn from(m: [U8x16; 4]) -> Block512 {
         Block512(m)
     }
 }
@@ -147,7 +147,7 @@ impl TryFrom<&[u8]> for Block512 {
 
 #[derive(Serialize, Deserialize)]
 struct Helper {
-    pub blocks: [Block; 4],
+    pub blocks: [U8x16; 4],
 }
 
 impl Serialize for Block512 {

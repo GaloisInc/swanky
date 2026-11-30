@@ -39,7 +39,6 @@ have a lesser stability guarantee.
 - **`swanky-authenticated-bits`**: Authenticated bits, shares, and AND triples
 - **`swanky-authenticated-garbling`**: Authenticated malicious garbling in the presence of a malicious garbler and evaluator
 - **`swanky-bit-matrix-transpose`**: Transpose a bit matrix
-- **`swanky-block`**: 128-, 256-, and  512-bit data blocks.
 - **`swanky-cointoss`**: A simple coin-tossing protocol.
 - **`swanky-cr-hash`**: Correlation-robust hashing.
 - **`swanky-f-eq`**: Two-party functionality for checking equality of inputs in an oblivious manner.

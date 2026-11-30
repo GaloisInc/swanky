@@ -1522,7 +1522,6 @@ dependencies = [
  "serde_json",
  "sha2",
  "swanky-adversary",
- "swanky-block",
  "swanky-channel",
  "swanky-cointoss",
  "swanky-cr-hash",
@@ -2154,18 +2153,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "swanky-block"
-version = "0.6.0"
-dependencies = [
- "bytemuck",
- "criterion",
- "rand",
- "serde",
- "swanky-rng",
- "vectoreyes",
-]
-
-[[package]]
 name = "swanky-channel"
 version = "0.6.0"
 dependencies = [
@@ -2352,10 +2339,11 @@ version = "0.6.0"
 name = "swanky-oprf-kkrt"
 version = "0.6.0"
 dependencies = [
+ "bytemuck",
  "rand",
+ "serde",
  "swanky-adversary",
  "swanky-bit-matrix-transpose",
- "swanky-block",
  "swanky-channel",
  "swanky-channel-tracking",
  "swanky-cointoss",
@@ -2377,7 +2365,6 @@ dependencies = [
  "criterion",
  "rand",
  "swanky-adversary",
- "swanky-block",
  "swanky-channel",
  "swanky-channel-tracking",
  "swanky-error",

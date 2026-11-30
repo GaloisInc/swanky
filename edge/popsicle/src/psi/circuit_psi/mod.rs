@@ -9,10 +9,10 @@ use crate::{
 };
 use fancy_traits::{BinaryBundle, Circuit, FancyBinary, FancyEncode, FancyReceive};
 use rand::{CryptoRng, SeedableRng};
-use swanky_block::Block512;
 use swanky_channel::Channel;
 use swanky_error::ErrorKind;
 use swanky_field_binary::F2;
+use swanky_oprf_kkrt::Block512;
 
 pub mod base_psi;
 pub mod circuits;

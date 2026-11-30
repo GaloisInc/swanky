@@ -11,10 +11,10 @@ use crate::{
 };
 
 use fancy_traits::{FancyEncode, FancyReceive};
-use swanky_block::Block512;
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr};
 use swanky_field_binary::F2;
+use swanky_oprf_kkrt::Block512;
 use swanky_oprf_kmprt::Sender as KmprtSender;
 use vectoreyes::U8x16;
 

@@ -12,10 +12,10 @@ use itertools::Itertools;
 use rand::{CryptoRng, RngExt, seq::SliceRandom};
 use std::collections::{HashMap, HashSet};
 use swanky_adversary::SemiHonest;
-use swanky_block::Block512;
 use swanky_channel::Channel;
 use swanky_cointoss;
 use swanky_error::{ErrorKind, Result, WrapErr};
+use swanky_oprf_kkrt::Block512;
 use swanky_oprf_traits::{Receiver as OprfReceiver, Sender as OprfSender};
 use vectoreyes::U8x16;
 

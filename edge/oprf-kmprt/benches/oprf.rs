@@ -2,8 +2,8 @@
 
 use criterion::{Criterion, criterion_group, criterion_main};
 use std::time::Duration;
-use swanky_block::Block512;
 use swanky_channel::local::local_channel_pair;
+use swanky_oprf_kkrt::Block512;
 use swanky_oprf_traits::{Receiver as OprfReceiver, Sender as OprfSender};
 use swanky_rng::SwankyRng;
 use vectoreyes::U8x16;

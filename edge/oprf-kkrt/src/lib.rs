@@ -5,13 +5,15 @@
 
 #![allow(non_upper_case_globals)]
 
+mod block512;
+pub use block512::Block512;
+
 mod prc;
 
 use prc::PseudorandomCode;
 use rand::{CryptoRng, Rng, RngExt, SeedableRng};
 use std::marker::PhantomData;
 use swanky_adversary::SemiHonest;
-use swanky_block::Block512;
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr};
 use swanky_field_binary::{F2, F2BitDeserializer};
