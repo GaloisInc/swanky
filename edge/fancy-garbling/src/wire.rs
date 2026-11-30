@@ -62,9 +62,6 @@ pub trait WireLabel<FF: FiniteField>:
     /// A random [`WireLabel`].
     fn rand<R: CryptoRng>(rng: &mut R) -> Self;
 
-    /// Converts a hashed block into a valid [`WireLabel`].
-    fn hash_to_mod(hash: U8x16) -> Self;
-
     /// Computes the hash of the [`WireLabel`].
     fn hash(&self, tweak: u128) -> U8x16 {
         TweakableCircularCorrelationRobustHash::fixed_key().hash(self.to_repr(), tweak)

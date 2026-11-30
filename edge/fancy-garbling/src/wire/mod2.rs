@@ -112,10 +112,6 @@ impl WireLabel<F2> for WireMod2 {
         Self { val: rng.random() }
     }
 
-    fn hash_to_mod(hash: U8x16) -> Self {
-        Self::from_repr(hash)
-    }
-
     fn constant<RNG: CryptoRng>(x: F2, delta: &Self, rng: &mut RNG) -> (Self, Self) {
         let zero = Self::rand(rng);
         let wire = zero + *delta * x.into();
