@@ -1,6 +1,6 @@
 [package]
 name = "swanky-merlin"
-description = "Composable transcripts for public-coin arguments of knowledge"
+description = "Composable transcripts for public-coin arguments of knowledge. Forked from dalek-cryptography/merlin."
 authors.workspace = true
 license.workspace = true
 edition.workspace = true
