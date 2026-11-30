@@ -147,7 +147,10 @@ impl BinaryWireLabel for WireMod2 {
     }
 }
 
-/// Tweak function for two items.
+/// Compute a hash tweak from two counters.
+///
+/// We use `u64` for the counters here (instead of `u128`) to make it clear that
+/// we only support up to $`2^{64}`$ values for each counter.
 pub(crate) fn tweak(i: u64, j: u64) -> u128 {
     (j as u128) << 64 | (i as u128)
 }
