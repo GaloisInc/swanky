@@ -5,7 +5,7 @@ fn main() {
         Some(v) => String::from(v),
         None => {
             let git_output = Command::new("git")
-                .args(["rev-parse", "--short", "HEAD"])
+                .args(["rev-parse", "HEAD"])
                 .output();
 
             match git_output {
