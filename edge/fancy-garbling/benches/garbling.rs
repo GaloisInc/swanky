@@ -36,14 +36,14 @@ fn bench_eval_binary<
 ) {
     c.bench_function(&format!("eval::{name} (2)"), move |bench| {
         let mut rng = rand::rng();
-        let (encoder, gc, _) = GarbledCircuit::garble(circuit, SwankyRng::new()).unwrap();
+        let (encoder, gc) = GarbledCircuit::garble(circuit, SwankyRng::new()).unwrap();
         let inputs = (0..<C as CircuitInputMapper<Garbler<_, _>>>::ninputs(circuit))
             .map(|_| rng.random())
             .collect::<Vec<_>>();
         let xs = encoder.encode_inputs(&inputs);
         bench.iter(|| {
             let ys = gc
-                .eval_to_wirelabels(
+                .eval(
                     circuit,
                     <C as CircuitInputMapper<Evaluator<_>>>::map(circuit, xs.clone()),
                 )

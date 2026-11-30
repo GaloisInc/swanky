@@ -85,7 +85,7 @@ where
 
     println!("=== Classic Garbling ===");
     let t = Instant::now();
-    let (encoder, gc, _) = GarbledCircuit::<WireMod2>::garble(circuit, SwankyRng::new())?;
+    let (encoder, gc) = GarbledCircuit::<WireMod2>::garble(circuit, SwankyRng::new())?;
     let time = t.elapsed();
     println!("Garbler: {:?}", time);
     println!(
@@ -95,9 +95,9 @@ where
 
     let xs = encoder.encode_inputs(&inputs);
     let t = Instant::now();
-    let ys = gc.eval_to_wirelabels(
+    let ys = gc.eval(
         circuit,
-        <C as CircuitInputMapper<SemiHonestEvaluator<_>>>::map(circuit, xs.clone()),
+        <C as CircuitInputMapper<SemiHonestEvaluator<_>>>::map(circuit, xs),
     )?;
     black_box(ys);
     let time = t.elapsed();

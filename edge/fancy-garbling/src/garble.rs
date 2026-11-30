@@ -62,20 +62,14 @@ mod nonstreaming {
         for _ in 0..16 {
             let (inputs, expected) = super::helpers::plaintext(circuit);
 
-            let (en, ev, output_mapping) =
-                GarbledCircuit::garble(circuit, SwankyRng::new()).unwrap();
+            let (en, ev) = GarbledCircuit::garble(circuit, SwankyRng::new()).unwrap();
 
             let xs = en.encode_inputs(&inputs);
-            let wirelabels = ev
-                .eval_to_wirelabels(
+            let decoded = ev
+                .eval(
                     circuit,
                     <Ex as CircuitInputMapper<Evaluator<W>>>::map(circuit, xs),
                 )
-                .unwrap();
-            let decoded = output_mapping
-                .to_outputs(&<Ex as CircuitOutputMapper<Evaluator<W>>>::flatten(
-                    wirelabels,
-                ))
                 .unwrap();
             assert_eq!(decoded, expected);
         }
