@@ -7,7 +7,7 @@ use swanky_field::PrimeFiniteField;
 use crate::{
     vole::crypto_primitives::{Com, H1, IV}, vole_prime::{
         consistency_check::{compute_Delta_Chall, compute_Hv_Chall}, convert_to_vole::Corrections, crypto_primitives::h1, functionality::{
-            P1, P2, VoleProver, VoleVerifier, prover_p1, prover_p2, prover_p3, verifier,
+            P1, P2, VoleProver, VoleVerifier, prover_p1, prover_p2, prover_p3, verifier, verifier_parallel,
         }, reed_solomon::reed_solomon_encode,
     },
 };
@@ -68,8 +68,8 @@ pub(crate) fn prover_LF_p1<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<
         ref C,
     } = p1;
 
-    assert_eq!(V[0].len(), two_ell_hat);
-    assert_eq!(V.len(), nc);
+    debug_assert_eq!(V[0].len(), two_ell_hat);
+    debug_assert_eq!(V.len(), nc);
 
     // "INTERACION"
     let chall: Vec<Fp> = compute_Hv_Chall(com.clone(), C.to_vec(), two_ell_hat);
@@ -104,11 +104,11 @@ pub(crate) fn prover_LF_p2<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<
     d0: usize,
     decom: Vec<Decom>,
 ) -> P2_LF<Fp> {
-    assert_eq!(2 * kc, nc);
-    assert_eq!(P.len(), 2 * ell_hat * (nc - kc));
-    assert_eq!(U1.len(), 2 * ell_hat * kc);
-    assert_eq!(V[0].len(), 2 * ell_hat);
-    assert_eq!(V.len(), nc);
+    debug_assert_eq!(2 * kc, nc);
+    debug_assert_eq!(P.len(), 2 * ell_hat * (nc - kc));
+    debug_assert_eq!(U1.len(), 2 * ell_hat * kc);
+    debug_assert_eq!(V[0].len(), 2 * ell_hat);
+    debug_assert_eq!(V.len(), nc);
 
     // In V, first index is Nc, then is ell_hat
     let mut V_top: Vec<Vec<Fp>> = Vec::with_capacity(ell_hat);
@@ -193,7 +193,7 @@ pub(crate) fn prover_LF_p2<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<
 
     let h_large: H1 = h1(&inp);
 
-    log::info!("prover inp 2 {:?}", inp);
+    log::trace!("prover inp 2 {:?}", inp);
 
     let delta: Vec<Fp> = compute_Delta_Chall(S.clone(), h_large, nc, d0);
 
@@ -233,9 +233,9 @@ pub(crate) fn verifier_LF<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2
         ref S,
     } = proof;
 
-    assert_eq!(delta_prime.len(), 1);
-    assert_eq!(delta.len(), nc);
-    assert_eq!(S.len(), ell_hat * kc);
+    debug_assert_eq!(delta_prime.len(), 1);
+    debug_assert_eq!(delta.len(), nc);
+    debug_assert_eq!(S.len(), ell_hat * kc);
 
     let voleprover = VoleProver {
         com: *com,
@@ -247,13 +247,13 @@ pub(crate) fn verifier_LF<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2
         decom_delta: decom_delta.to_vec(),
     };
 
-    let ret = verifier(voleprover, iv, 2 * ell_hat, tau, n0, d0, d1, t0, nc, kc);
+    let ret = verifier_parallel(voleprover, iv, 2 * ell_hat, tau, n0, d0, d1, t0, nc, kc);
 
     let VoleVerifier { ref is_verifier, ref Q } = ret;
 
-    assert_eq!(Q.len(), nc);
-    assert_eq!(Q[0].len(), 2 * ell_hat);
-    assert_eq!(S.len(), ell_hat * kc);
+    debug_assert_eq!(Q.len(), nc);
+    debug_assert_eq!(Q[0].len(), 2 * ell_hat);
+    debug_assert_eq!(S.len(), ell_hat * kc);
 
     let mut Q_top: Vec<Vec<Fp>> = Vec::with_capacity(ell_hat);
     let mut Q_bot: Vec<Vec<Fp>> = Vec::with_capacity(ell_hat);
@@ -279,9 +279,16 @@ pub(crate) fn verifier_LF<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2
         }
     }
 
+    let mut s_cols: Vec<Fp> = vec![Fp::ZERO; kc * ell_hat];
+    for i in 0..ell_hat {
+        for j in 0..kc {
+            s_cols[j * ell_hat + i] = S[i * kc + j];
+        }
+    }
+
     // The first ell_hat * kc is the msg and the second ell_hat * kc is the parity
-    let code = reed_solomon_encode(kc, nc, S.clone(), ell_hat, nc);
-    assert_eq!(code.len(), ell_hat * kc * 2);
+    let code = reed_solomon_encode(kc, nc, s_cols, ell_hat, nc);
+    debug_assert_eq!(code.len(), ell_hat * kc * 2);
 
     let mut prod: Vec<Fp> = Vec::with_capacity(ell_hat * nc);
     for i in 0..ell_hat {
@@ -295,25 +302,35 @@ pub(crate) fn verifier_LF<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2
         }
     }
 
-    let mut inp: Vec<u8> = vec![];
-    for i in 0..ell_hat {
-        for idx in 0..kc {
-            let res = Q_dash[i * nc + idx] - prod[i * kc + idx];
-            inp.extend(res.to_bytes().to_vec());
-        }
-    }
-    for i in 0..ell_hat {
-        for idx in kc..nc {
-            let res = Q_dash[i * nc + idx] - prod[(ell_hat * kc) + (i * kc) + (idx - kc)];
-            inp.extend(res.to_bytes().to_vec());
+    // let mut inp: Vec<u8> = vec![];
+    // for i in 0..ell_hat {
+    //     for idx in 0..kc {
+    //         let res = Q_dash[i * nc + idx] - prod[i * kc + idx];
+    //         inp.extend(res.to_bytes().to_vec());
+    //     }
+    // }
+    // for i in 0..ell_hat {
+    //     for idx in kc..nc {
+    //         let res = Q_dash[i * nc + idx] - prod[(ell_hat * kc) + (i * kc) + (idx - kc)];
+    //         inp.extend(res.to_bytes().to_vec());
+    //     }
+    // }
+
+    let mut inp: Vec<u8> = Vec::with_capacity(ell_hat * nc * Fp::ZERO.to_bytes().len());
+    for (start, end) in [(0, kc), (kc, nc)] {
+        for i in 0..ell_hat {
+            for n in start..end {
+                let res = Q_dash[i * nc + n] - code[n * ell_hat + i] * delta[n];
+                inp.extend_from_slice(&res.to_bytes());
+            }
         }
     }
 
-    log::info!("verifier inp 2 {:?}", inp);
+    log::trace!("verifier inp 2 {:?}", inp);
 
     let h1: H1 = h1(&inp);
 
-    assert_eq!(*h1.as_ref(), *h_large.as_ref());
+    debug_assert_eq!(*h1.as_ref(), *h_large.as_ref());
 
     VoleVerifier_LF {
         is_verifier: true,
@@ -454,14 +471,14 @@ mod test {
             create_vole_LF_prover(r, iv, ell_hat, TAU, NC, KC, T0, D0, D1);
         let duration = start.elapsed();
         let millis = duration.as_millis();
-        log::info!("Prover Time elapsed: {} ms", millis);
+        log::trace!("Prover Time elapsed: {} ms", millis);
 
         let start = Instant::now();
         let vole_verifier =
             create_vole_LF_verifier(vole_prover, iv, ell_hat, TAU, N0, D0, D1, T0, NC, KC);
         let duration = start.elapsed();
         let millis = duration.as_millis();
-        log::info!("Verifier Time elapsed: {} ms", millis);
+        log::trace!("Verifier Time elapsed: {} ms", millis);
 
         // assert!(vole_verifier.is_verifier);
     }

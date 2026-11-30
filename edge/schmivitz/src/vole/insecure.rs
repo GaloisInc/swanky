@@ -288,8 +288,8 @@ mod tests {
         let witness = 100;
         let (voles, _challenge) = InsecureVole::create(witness, transcript, &secret, rng);
 
-        assert_eq!(voles.count(), witness + REPETITION_PARAM * VOLE_SIZE_PARAM);
-        assert_eq!(voles.witness_mask().len(), witness);
+        debug_assert_eq!(voles.count(), witness + REPETITION_PARAM * VOLE_SIZE_PARAM);
+        debug_assert_eq!(voles.witness_mask().len(), witness);
         // These will panic if there's a length problem:
         voles.aggregate_commitment_masks();
         voles.aggregate_commitment_values();
@@ -305,8 +305,8 @@ mod tests {
         // Note: the challenge passed here is invalid because it's not drawn from transcript.
         let decom = voles.decommit(&[0; SECURITY_PARAM / 8]);
 
-        assert_eq!(decom.extended_witness_length(), witness);
-        assert_eq!(decom.witness_voles().len(), witness);
+        debug_assert_eq!(decom.extended_witness_length(), witness);
+        debug_assert_eq!(decom.witness_voles().len(), witness);
         // This will panic if there's a length problem:
         decom.mask_voles();
     }

@@ -6,14 +6,15 @@ use crate::vole_prime::{
     crypto_primitives::{h1, prg_compact_to_fp, pPRG},
 };
 use rand::{rngs::StdRng, Rng, SeedableRng};
+use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
 use swanky_field::PrimeFiniteField;
 
 // line VOLE.P2::2-3
-// The dim is either KC or NC
+/* // The dim is either KC or NC
 #[inline(never)]
 pub(crate) fn vole_hash<Fp: PrimeFiniteField>(
-    H: Vec<Fp>,
-    inp: Vec<Vec<Fp>>, // can be U1, V or Q
+    H: &Vec<Fp>,
+    inp: &Vec<Vec<Fp>>, // can be U1, V or Q
     ell_hat: usize,    // ell_hat or 2
     dim: usize,        // can be KC or NC
 ) -> Vec<Fp> {
@@ -28,6 +29,63 @@ pub(crate) fn vole_hash<Fp: PrimeFiniteField>(
         }
     }
     out
+} */
+
+// #[inline(never)]
+// pub(crate) fn vole_hash<Fp: PrimeFiniteField>(
+//     H: &Vec<Fp>,
+//     inp: &Vec<Vec<Fp>>, // can be U1, V or Q
+//     ell_hat: usize,     // ell_hat or 2
+//     dim: usize,         // can be KC or NC
+// ) -> Vec<Fp> {
+//     assert!(H.len() >= 2 * ell_hat);
+//     let hash_0 = &H[..ell_hat];
+//     let hash_1 = &H[ell_hat..2 * ell_hat];
+ 
+//     // One task per row; each row is read once and feeds both hash outputs.
+//     let per_row: Vec<(Fp, Fp)> = inp[..dim]
+//         .par_iter()
+//         .map(|row| {
+//             let mut a = Fp::ZERO;
+//             let mut b = Fp::ZERO;
+//             for l_hat_i in 0..ell_hat {
+//                 a += hash_0[l_hat_i] * row[l_hat_i];
+//                 b += hash_1[l_hat_i] * row[l_hat_i];
+//             }
+//             (a, b)
+//         })
+//         .collect();
+ 
+//     let mut out: Vec<Fp> = Vec::with_capacity(dim * 2);
+//     out.extend(per_row.iter().map(|pair| pair.0));
+//     out.extend(per_row.iter().map(|pair| pair.1));
+//     out
+// }
+
+
+#[inline(never)]
+pub(crate) fn vole_hash<Fp: PrimeFiniteField>(
+    H: &Vec<Fp>,
+    inp: &Vec<Vec<Fp>>, // can be U1, V or Q
+    ell_hat: usize,     // ell_hat or 2
+    dim: usize,         // can be KC or NC
+) -> Vec<Fp> {
+    assert!(H.len() >= 2 * ell_hat);
+    let hash_0 = &H[..ell_hat];
+    let hash_1 = &H[ell_hat..2 * ell_hat];
+
+    let mut out: Vec<Fp> = vec![Fp::ZERO; dim * 2];
+    for (dim_i, row) in inp[..dim].iter().enumerate() {
+        let mut a = Fp::ZERO;
+        let mut b = Fp::ZERO;
+        for l_hat_i in 0..ell_hat {
+            a += hash_0[l_hat_i] * row[l_hat_i];
+            b += hash_1[l_hat_i] * row[l_hat_i];
+        }
+        out[dim_i] = a;
+        out[dim_i + dim] = b;
+    }
+    out
 }
 
 // line exchnage between VOLE.P1 and VOLE.P2
@@ -36,11 +94,19 @@ pub(crate) fn compute_Hv_Chall<Fp: PrimeFiniteField>(
     C: Corrections<Fp>,
     ell_hat: usize,
 ) -> Vec<Fp> {
-    let mut C_bytes = chall_fp_vec_to_bytes_vec(&C.to_vec());
+    /* let mut C_bytes = chall_fp_vec_to_bytes_vec(&C.to_vec());
     let mut hcom_plus_c_bytes = Vec::with_capacity(hcom.len() + C_bytes.len());
 
     hcom_plus_c_bytes.append(&mut hcom.to_vec());
     hcom_plus_c_bytes.append(&mut C_bytes);
+    let hv = *h1(&hcom_plus_c_bytes).as_ref(); */
+    
+    let byte_len = Fp::ZERO.to_bytes().len();
+    let mut hcom_plus_c_bytes = Vec::with_capacity(hcom.len() + C.len() * byte_len);
+    hcom_plus_c_bytes.extend_from_slice(&hcom);
+    for c in &C {
+        hcom_plus_c_bytes.extend_from_slice(&c.to_bytes());
+    }
     let hv = *h1(&hcom_plus_c_bytes).as_ref();
 
     let Fp_bit_len = Fp::ZERO.bit_decomposition().len();
@@ -140,9 +206,9 @@ use swanky_field::{FiniteField, FiniteRing, PrimeFiniteField};
             all_zero_out.push(Fp::ZERO);
         }
 
-        let out = vole_hash(H, inp, l_hat, NC);
+        let out = vole_hash(&H, &inp, l_hat, NC);
 
-        assert_eq!(out, all_zero_out);
+        debug_assert_eq!(out, all_zero_out);
     }
 
     #[test]
@@ -181,9 +247,9 @@ use swanky_field::{FiniteField, FiniteRing, PrimeFiniteField};
             all_zero_out.push(Fp::ZERO);
         }
 
-        let out = vole_hash(H, inp, l_hat, NC);
+        let out = vole_hash(&H, &inp, l_hat, NC);
 
-        assert_eq!(out, all_zero_out);
+        debug_assert_eq!(out, all_zero_out);
     }
 
     #[test]
@@ -206,7 +272,7 @@ use swanky_field::{FiniteField, FiniteRing, PrimeFiniteField};
 
         let out = compute_Hv_Chall(hcom, C, ell_hat);
 
-        assert_eq!(8 * 2, out.len()); // Just checking if the number of Fp element are as expected
+        debug_assert_eq!(8 * 2, out.len()); // Just checking if the number of Fp element are as expected
     }
 
     #[test]
@@ -229,7 +295,7 @@ use swanky_field::{FiniteField, FiniteRing, PrimeFiniteField};
 
         let out = compute_Delta_Chall(U_tilde, h_small, nc, tree_depth);
 
-        assert_eq!(8, out.len()); // Just checking if the number of Fp element are as expected
+        debug_assert_eq!(8, out.len()); // Just checking if the number of Fp element are as expected
     }
 
     #[test]

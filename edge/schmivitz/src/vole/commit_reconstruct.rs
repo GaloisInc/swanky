@@ -39,7 +39,7 @@ impl Corrections {
     pub(crate) fn length(&self) -> usize {
         let s = self.0[0].len();
         for v in self.0.iter() {
-            assert_eq!(v.len(), s)
+            debug_assert_eq!(v.len(), s)
         }
         s
     }
@@ -47,7 +47,7 @@ impl Corrections {
 
 /// hash the commitments coming from the small-domain VOLE
 fn hash_commitments(com: &[Com]) -> Com {
-    assert_eq!(com.len(), REPETITION_PARAM);
+    debug_assert_eq!(com.len(), REPETITION_PARAM);
     let mut com_bytes = Vec::with_capacity(H1_LENGTH * REPETITION_PARAM);
     for i in 0..REPETITION_PARAM {
         com_bytes.extend::<&[u8]>(com[i].as_ref());
@@ -200,8 +200,8 @@ pub(crate) fn vole_reconstruct(
     iv: IV,
     l_hat: usize,
 ) -> (Com, Vec<Vec<F8b>>) {
-    assert_eq!(pdecom.len(), REPETITION_PARAM);
-    assert_eq!(chal.len(), REPETITION_PARAM);
+    debug_assert_eq!(pdecom.len(), REPETITION_PARAM);
+    debug_assert_eq!(chal.len(), REPETITION_PARAM);
     let mut qs = Vec::with_capacity(REPETITION_PARAM);
     let mut com = Vec::with_capacity(REPETITION_PARAM);
 
@@ -331,7 +331,7 @@ pub(crate) fn apply_corrections_to_q(
 /// This function implements lines 8-11 in Fig 8.3 in the FAEST spec.
 #[inline(never)]
 pub(crate) fn recompose_d(chall3: &Chall3, u_tilda: &HashConsistency) -> Vec<F2> {
-    assert_eq!(u_tilda.len(), SECURITY_PARAM + B);
+    debug_assert_eq!(u_tilda.len(), SECURITY_PARAM + B);
     let how_many = u_tilda.len();
     let mut qs = Vec::with_capacity(how_many * REPETITION_PARAM * 8);
 
@@ -345,7 +345,7 @@ pub(crate) fn recompose_d(chall3: &Chall3, u_tilda: &HashConsistency) -> Vec<F2>
             }
         }
     }
-    assert_eq!(qs.len(), how_many * REPETITION_PARAM * 8);
+    debug_assert_eq!(qs.len(), how_many * REPETITION_PARAM * 8);
 
     qs
 }
@@ -435,7 +435,7 @@ mod test {
 
         for pos in 0..how_many {
             let v_f128b: F128b = F8b::form_superfield(&v[pos].into());
-            assert_eq!(
+            debug_assert_eq!(
                 v_f128b + u[pos] * big_delta_f128b,
                 F8b::form_superfield(&q_f128b[pos].into())
             );

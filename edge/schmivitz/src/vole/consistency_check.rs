@@ -105,7 +105,7 @@ fn to_field_f128_and_pad_lockstep(x: &[F128b]) -> Vec<[F128b; SECURITY_PARAM]> {
         out.push(arr);
     }
 
-    assert_eq!(out.len(), how_many);
+    debug_assert_eq!(out.len(), how_many);
     out
 }
 
@@ -300,7 +300,7 @@ impl VoleHasher {
     }
 
     pub(crate) fn hash(&self, x: &[F2]) -> HashConsistency {
-        assert_eq!(x.len(), self.ell + 2 * SECURITY_PARAM + B);
+        debug_assert_eq!(x.len(), self.ell + 2 * SECURITY_PARAM + B);
         let (x0, x1) = x.split_at(self.ell + SECURITY_PARAM);
 
         // Line 7. This pads and converts to a field -- it is called `y_hat` in the spec.
@@ -356,7 +356,7 @@ impl VoleHasher {
         x_padded
             .chunks(SECURITY_PARAM)
             .map(|xi| {
-                assert_eq!(SECURITY_PARAM, xi.len());
+                debug_assert_eq!(SECURITY_PARAM, xi.len());
                 F2::form_superfield(xi.try_into().unwrap())
             })
             .collect()
@@ -369,7 +369,7 @@ impl VoleHasher {
         &self,
         xs: &[[F8b; REPETITION_PARAM]],
     ) -> [HashConsistency; SECURITY_PARAM] {
-        assert_eq!(xs.len(), self.ell + 2 * SECURITY_PARAM + B);
+        debug_assert_eq!(xs.len(), self.ell + 2 * SECURITY_PARAM + B);
         let (x0, x1) = xs.split_at(self.ell + SECURITY_PARAM);
 
         // There are different **options** to hashing the elements. The most runtime effective option is option #2, and the
@@ -573,17 +573,17 @@ mod test {
         let v = vec![F2::ZERO; 1000];
         let hasher = VoleHasher::from_seed([0; CHALL1_LENGTH], 1000);
         let t = hasher.to_field_128(&v);
-        assert_eq!(t.len(), 1000 / 128 + 1);
+        debug_assert_eq!(t.len(), 1000 / 128 + 1);
 
         let v = vec![F2::ZERO; 128];
         let hasher = VoleHasher::from_seed([0; CHALL1_LENGTH], 128);
         let t = hasher.to_field_128(&v);
-        assert_eq!(t.len(), 1);
+        debug_assert_eq!(t.len(), 1);
 
         let v = vec![F2::ZERO; 129];
         let hasher = VoleHasher::from_seed([0; CHALL1_LENGTH], 129);
         let t = hasher.to_field_128(&v);
-        assert_eq!(t.len(), 2);
+        debug_assert_eq!(t.len(), 2);
 
         let mut v = vec![F2::ZERO; 130];
         v[0] = F2::ONE;
@@ -592,10 +592,10 @@ mod test {
         let t = hasher.to_field_128(&v);
         let mut res1 = [0u8; 16];
         res1[0] = 1u8;
-        assert_eq!(t[0], F128b::from_bytes(&res1.into()).unwrap());
+        debug_assert_eq!(t[0], F128b::from_bytes(&res1.into()).unwrap());
         let mut res2 = [0u8; 16];
         res2[0] = 2u8;
-        assert_eq!(t[1], F128b::from_bytes(&res2.into()).unwrap());
+        debug_assert_eq!(t[1], F128b::from_bytes(&res2.into()).unwrap());
         // TODO: Could generate random values and decompose the generated F128b and check the equivalence
     }
 
@@ -611,7 +611,7 @@ mod test {
         let v = hasher.hash(&x);
 
         for b in v.0.iter() {
-            assert_eq!(*b, F2::ZERO);
+            debug_assert_eq!(*b, F2::ZERO);
         }
     }
 
@@ -630,9 +630,9 @@ mod test {
 
         for (i, b) in v.0.iter().enumerate() {
             if i == pos {
-                assert_eq!(*b, F2::ONE);
+                debug_assert_eq!(*b, F2::ONE);
             } else {
-                assert_eq!(*b, F2::ZERO);
+                debug_assert_eq!(*b, F2::ZERO);
             }
         }
     }
@@ -659,7 +659,7 @@ mod test {
         let v2 = hasher.hash(&x2);
 
         for ((a, b), c) in v0.0.iter().zip(v1.0.iter()).zip(v2.0.iter()) {
-            assert_eq!(*a + *b, *c);
+            debug_assert_eq!(*a + *b, *c);
         }
     }
 
@@ -699,7 +699,7 @@ mod test {
             let via_lockstep = to_field_f128_and_pad_lockstep(&packed);
             let via_enum: Vec<[F128b; SECURITY_PARAM]> = ColumnEnumState::new(&rows).collect();
 
-            assert_eq!(
+            debug_assert_eq!(
                 via_lockstep.len(),
                 via_enum.len(),
                 "mismatched chunk count for len={}",
@@ -707,7 +707,7 @@ mod test {
             );
             for (i, (a, b)) in via_lockstep.iter().zip(via_enum.iter()).enumerate() {
                 for j in 0..SECURITY_PARAM {
-                    assert_eq!(
+                    debug_assert_eq!(
                         a[j], b[j],
                         "mismatch at len={}, chunk={}, col={} ",
                         len, i, j

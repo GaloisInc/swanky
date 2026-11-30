@@ -49,12 +49,12 @@ pub const TAU: usize = 16;
 /// Number of instances of small-∆ VOLE
 pub const NC: usize = TAU;
 /// Dimension of linear code C
-pub const KC: usize = 8; // Kc should be power of 2, such that Nc <= 2*Kc (comes from the 2*k^th root of unity thingy in the RS encoding)
+pub const KC: usize = NC / 2; // Kc should be power of 2, such that Nc <= 2*Kc (comes from the 2*k^th root of unity thingy in the RS encoding)
 
 /// Larger bit length for small-∆ VOLE
-pub const D0: usize = 8;
+pub const D0: usize = (SECURITY_PARAM + TAU - 1) / TAU;
 /// Smaller bit length for small-∆ VOLE
-pub const D1: usize = 8;
+pub const D1: usize = SECURITY_PARAM / TAU;
 
 /// Larger GGM tree repetition
 pub const T0: usize = (SECURITY_PARAM + (TAU - 1)) / TAU;

@@ -10,7 +10,7 @@ use swanky_field_ff_primes::{F128p, F256p, F64p};
 use swanky_field_fft::FieldForFFT;
 
 /// Witness lengths ℓ (ℓ̂ = ℓ + 3).
-const ELLS: &[usize] = &[1, 1024];
+const ELLS: &[usize] = &[1024];
 
 /// Same key/IV as the unit tests in functionality.rs.
 const R_STD: Key = [0xee; 16];

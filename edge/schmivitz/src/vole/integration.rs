@@ -98,7 +98,7 @@ impl RandomVoleV for VoleVerifier {
         transcript.challenge_bytes(b"statement signature", &mut statement_sig);
 
         let verifier = create_vole_verifier(&statement_sig, decom, chall3);
-        assert_eq!(verifier.q.len(), verifier.l + SECURITY_PARAM);
+        debug_assert_eq!(verifier.q.len(), verifier.l + SECURITY_PARAM);
 
         transcript.append_message(b"u_tilda", &verifier.u_tilda().as_bytes());
         transcript.append_message(b"h_V", verifier.h_v().as_ref());

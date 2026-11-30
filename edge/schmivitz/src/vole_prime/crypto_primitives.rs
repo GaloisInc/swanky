@@ -99,6 +99,25 @@ impl pPRG {
         res
     }
 
+    pub(crate) fn fill_bytes(mut self, out: &mut [u8]) {
+        const BLOCKS: usize = 16;
+        let block = GenericArray::from([0u8; 16]);
+        let mut blocks = [block; BLOCKS];
+ 
+        for chunk in out.chunks_mut(BLOCKS * 16) {
+            for block in blocks.iter_mut() {
+                *block = GenericArray::from(self.counter_to_bytes());
+                self.incr();
+            }
+            self.aes0.encrypt_blocks(&mut blocks);
+ 
+            // The last AES block of the last chunk may be only partly needed.
+            for (dst, block) in chunk.chunks_mut(16).zip(blocks.iter()) {
+                dst.copy_from_slice(&block[..dst.len()]);
+            }
+        }
+    }
+
     pub(crate) fn prg_compact(mut self, bit_len: usize) -> Vec<u64> {
         let mut res = Vec::with_capacity(bit_len / 64 + 1);
 
@@ -155,6 +174,41 @@ impl pPRG {
     }
 }
 
+pub(crate) fn prg_expand_to_fp<Fp: PrimeFiniteField>(
+    prg: pPRG,
+    n: usize,
+    bytes: &mut Vec<u8>,
+    out: &mut Vec<Fp>,
+) {
+    let Fp_bit_len = Fp::ZERO.bit_decomposition().len();
+    let bit_len = n * Fp_bit_len;
+ 
+    // Other field sizes (for example 127 bits): keep the existing generic path.
+    if Fp_bit_len % 64 != 0 {
+        *out = prg_compact_to_fp(prg.prg_compact(bit_len), bit_len);
+        return;
+    }
+ 
+    let byte_len = Fp_bit_len / 8;
+ 
+    bytes.resize(n * byte_len, 0);
+    prg.fill_bytes(bytes);
+ 
+    // A correctly typed, correctly sized byte array for `from_bytes`.
+    let mut repr = Fp::ZERO.to_bytes();
+    assert_eq!(repr.len(), byte_len);
+ 
+    out.clear();
+    for chunk in bytes.chunks_exact(byte_len) {
+        repr.copy_from_slice(chunk);
+        out.push(
+            Fp::from_bytes(&repr)
+                .ok()
+                .expect("PRG output is not below the field modulus"),
+        );
+    }
+}
+
 /// Use this function for the prime vole, calls the binary PRG as usual, convert the binary PRG output to prime field "PRG output"
 pub(crate) fn prg_compact_to_fp<Fp: PrimeFiniteField>(
     prg_compact_vec: Vec<u64>,
@@ -164,18 +218,36 @@ pub(crate) fn prg_compact_to_fp<Fp: PrimeFiniteField>(
 
     // NOTE: Maximum limb set to 64 for 4096 bits (64 u64)
     assert!(Fp::MIN_LIMBS_NEEDED <= MAX_LIMBS_SUPPORTED);
-    assert_eq!(bit_len % Fp_bit_len, 0);
+    debug_assert_eq!(bit_len % Fp_bit_len, 0);
     // assert!((bit_len + Fp_bit_len - 1) / Fp_bit_len <= MAX_LIMBS_SUPPORTED * ONE_LIMB);
     assert!(Fp_bit_len <= MAX_BIT_LEN);
 
     let prg_bytes_size = (prg_compact_vec.len() * 8) as u64;
     let prime_prg_field_vec_size = ((bit_len + (Fp_bit_len - 1)) / Fp_bit_len) as usize;
 
+    if Fp_bit_len % 64 == 0 {
+        let limbs = Fp_bit_len / 64;
+        debug_assert_eq!(limbs, Fp::MIN_LIMBS_NEEDED);
+        assert!(prg_compact_vec.len() >= prime_prg_field_vec_size * limbs);
+
+        let mut ret = Vec::with_capacity(prime_prg_field_vec_size);
+        let mut prg_u64_arr = [0u64; MAX_LIMBS_SUPPORTED];
+        for words in prg_compact_vec
+            .chunks_exact(limbs)
+            .take(prime_prg_field_vec_size)
+        {
+            // Only the low `limbs` words change; the rest of the array stays zero.
+            prg_u64_arr[..limbs].copy_from_slice(words);
+            ret.push(Fp::try_from_int(prg_u64_arr.into()).unwrap());
+        }
+        return ret;
+    }
+
     let prg_u8_vec: Vec<u8> = prg_compact_vec
         .iter()
         .flat_map(|&x| x.to_le_bytes()) // convert each u64 to [u8; 8]
         .collect();
-    assert_eq!(prg_u8_vec.len(), prg_bytes_size as usize);
+    debug_assert_eq!(prg_u8_vec.len(), prg_bytes_size as usize);
 
     let prg_u64_vec_size = prime_prg_field_vec_size * Fp::MIN_LIMBS_NEEDED;
     let mut prg_u64_vec = vec![0u64; prg_u64_vec_size];
@@ -287,4 +359,26 @@ pub(crate) fn h1(inp: &[u8]) -> H1 {
     let mut out = H1::default();
     h1_internal(inp, out.0.as_mut_slice());
     out
+}
+
+
+#[test]
+fn prg_expand_to_fp_matches_prg_compact_to_fp() {
+    use swanky_field_ff_primes::{F128p, F256p, F64p};
+
+    fn check<Fp: PrimeFiniteField>() {
+        let seed = [7u8; 16];
+        let iv = [9u8; 16];
+        let (mut bytes, mut new) = (Vec::new(), Vec::new());
+        for n in [1usize, 2, 33, 1027] {
+            let bit_len = n * Fp::ZERO.bit_decomposition().len();
+            let old: Vec<Fp> =
+                prg_compact_to_fp(pPRG::new(seed, iv).prg_compact(bit_len), bit_len);
+            prg_expand_to_fp::<Fp>(pPRG::new(seed, iv), n, &mut bytes, &mut new);
+            assert!(old == new, "mismatch for n = {n}");
+        }
+    }
+    check::<F64p>();
+    check::<F128p>();
+    check::<F256p>();
 }

@@ -1,6 +1,6 @@
 #![allow(clippy::needless_range_loop)]
 
-use crate::vole_prime::crypto_primitives::{pPRG, prg_compact_to_fp};
+use crate::vole_prime::crypto_primitives::{pPRG, prg_compact_to_fp, prg_expand_to_fp};
 
 use crate::vole::crypto_primitives::{Seed, IV};
 
@@ -8,13 +8,51 @@ use swanky_field::PrimeFiniteField;
 
 pub type Corrections<Fp> = Vec<Fp>;
 
+// pub(crate) fn convert_to_vole<Fp: PrimeFiniteField>(
+//     seeds: Vec<Seed>,
+//     iv: IV,
+//     ell_hat: usize,
+//     tree_depth: usize,
+// ) -> (Vec<Fp>, Vec<Fp>) {
+//     debug_assert_eq!(seeds.len().trailing_zeros() as usize, tree_depth); // Calling training zeros should be fine as seeds.len() is always 1 << some_n
+//     let N_i = 1 << tree_depth;
+
+//     assert!(N_i <= 1 << 32); // NOTE: Let's limit us to max tree depth of 32, I guess that's alright
+
+//     let Fp_bit_len = Fp::ZERO.bit_decomposition().len();
+//     assert_ne!(Fp_bit_len, 0);
+
+//     let mut u: Vec<Fp> = vec![Fp::ZERO; ell_hat];
+//     let mut v: Vec<Fp> = vec![Fp::ZERO; ell_hat];
+//     let prg_bit_out_len = ell_hat * Fp_bit_len;
+
+//     // line VOLE.P1::4-5
+//     for j in 0..N_i {
+//         let prg_out = pPRG::new(seeds[j], iv);
+//         let out = prg_compact_to_fp(prg_out.prg_compact(prg_bit_out_len), prg_bit_out_len); // vec of size ell_hat returned
+
+//         // if j == 0 {
+//         //     log::info!("OUT: {:?}, {:?}", out, seeds[j]);
+//         // }
+
+//         let Fp_j = Fp::try_from(j as u128).unwrap_or_default();
+//         for Fp_elem_idx in 0..ell_hat {
+//             u[Fp_elem_idx] += out[Fp_elem_idx];
+//             v[Fp_elem_idx] -= Fp_j * out[Fp_elem_idx];
+//         }
+//     }
+
+//     (u, v)
+// }
+
+
 pub(crate) fn convert_to_vole<Fp: PrimeFiniteField>(
     seeds: Vec<Seed>,
     iv: IV,
     ell_hat: usize,
     tree_depth: usize,
 ) -> (Vec<Fp>, Vec<Fp>) {
-    assert_eq!(seeds.len().trailing_zeros() as usize, tree_depth); // Calling training zeros should be fine as seeds.len() is always 1 << some_n
+    debug_assert_eq!(seeds.len().trailing_zeros() as usize, tree_depth); // Calling training zeros should be fine as seeds.len() is always 1 << some_n
     let N_i = 1 << tree_depth;
 
     assert!(N_i <= 1 << 32); // NOTE: Let's limit us to max tree depth of 32, I guess that's alright
@@ -22,27 +60,64 @@ pub(crate) fn convert_to_vole<Fp: PrimeFiniteField>(
     let Fp_bit_len = Fp::ZERO.bit_decomposition().len();
     assert_ne!(Fp_bit_len, 0);
 
-    let mut u: Vec<Fp> = vec![Fp::ZERO; ell_hat];
-    let mut v: Vec<Fp> = vec![Fp::ZERO; ell_hat];
     let prg_bit_out_len = ell_hat * Fp_bit_len;
 
-    // line VOLE.P1::4-5
-    for j in 0..N_i {
+/*     // Expands leaf j into its ell_hat field elements r_j.
+    let expand = |j: usize| -> Vec<Fp> {
         let prg_out = pPRG::new(seeds[j], iv);
-        let out = prg_compact_to_fp(prg_out.prg_compact(prg_bit_out_len), prg_bit_out_len); // vec of size ell_hat returned
+        prg_compact_to_fp(prg_out.prg_compact(prg_bit_out_len), prg_bit_out_len) // vec of size ell_hat returned
+    };
 
-        // if j == 0 {
-        //     log::info!("OUT: {:?}, {:?}", out, seeds[j]);
-        // }
+    // line VOLE.P1::4-5
+    // We need  u = sum_j r_j  and  v = -sum_j j * r_j.
+    // Walking the leaves from last to first, `acc` holds the suffix sum
+    // r_j + r_{j+1} + ... + r_{N-1}. Subtracting `acc` from v once per step j >= 1
+    // subtracts r_j exactly j times in total, so no multiplication is needed.
+    let mut acc: Vec<Fp> = vec![Fp::ZERO; ell_hat];
+    let mut v: Vec<Fp> = vec![Fp::ZERO; ell_hat];
 
-        let Fp_j = Fp::try_from(j as u128).unwrap_or_default();
+    for j in (1..N_i).rev() {
+        let out = expand(j);
         for Fp_elem_idx in 0..ell_hat {
-            u[Fp_elem_idx] += out[Fp_elem_idx];
-            v[Fp_elem_idx] -= Fp_j * out[Fp_elem_idx];
+            acc[Fp_elem_idx] += out[Fp_elem_idx];
+            v[Fp_elem_idx] -= acc[Fp_elem_idx];
         }
     }
 
-    (u, v)
+    // Leaf 0 contributes to u only (its coefficient in v is zero).
+    let out = expand(0);
+    for Fp_elem_idx in 0..ell_hat {
+        acc[Fp_elem_idx] += out[Fp_elem_idx];
+    }
+
+    // `acc` is now the sum over all leaves, which is u.
+    (acc, v)
+} */
+
+    // Two buffers reused for every leaf of this tree.
+    let mut bytes: Vec<u8> = Vec::new();
+    let mut out: Vec<Fp> = Vec::with_capacity(ell_hat);
+ 
+    // line VOLE.P1::4-5
+    // u = sum_j r_j  and  v = -sum_j j * r_j, using suffix sums (no multiplications).
+    let mut acc: Vec<Fp> = vec![Fp::ZERO; ell_hat];
+    let mut v: Vec<Fp> = vec![Fp::ZERO; ell_hat];
+ 
+    for j in (1..N_i).rev() {
+        prg_expand_to_fp(pPRG::new(seeds[j], iv), ell_hat, &mut bytes, &mut out);
+        for Fp_elem_idx in 0..ell_hat {
+            acc[Fp_elem_idx] += out[Fp_elem_idx];
+            v[Fp_elem_idx] -= acc[Fp_elem_idx];
+        }
+    }
+ 
+    // Leaf 0 contributes to u only.
+    prg_expand_to_fp(pPRG::new(seeds[0], iv), ell_hat, &mut bytes, &mut out);
+    for Fp_elem_idx in 0..ell_hat {
+        acc[Fp_elem_idx] += out[Fp_elem_idx];
+    }
+ 
+    (acc, v)
 }
 
 #[cfg(test)]
@@ -93,8 +168,8 @@ use super::convert_to_vole;
 
                 let (u, v) = convert_to_vole::<Fp>(seeds, iv, ell_hat, depth);
 
-                assert_eq!(u.len(), ell_hat);
-                assert_eq!(v.len(), ell_hat);
+                debug_assert_eq!(u.len(), ell_hat);
+                debug_assert_eq!(v.len(), ell_hat);
             }
         }
     }

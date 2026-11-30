@@ -335,7 +335,7 @@ impl<'a> CircuitExecuter<F2> for CircuitInterpreter<'a> {
             match g {
                 GateM::Add(ty, dst, left, right) => {
                     // Assumption: There is exactly one type ID for these circuits and it is F2.
-                    assert_eq!(*ty, 0);
+                    debug_assert_eq!(*ty, 0);
 
                     let left = memory.get(left);
                     let right = memory.get(right);
@@ -346,7 +346,7 @@ impl<'a> CircuitExecuter<F2> for CircuitInterpreter<'a> {
                 }
                 GateM::Mul(ty, dst, left, right) => {
                     // Assumption: There is exactly one type ID for these circuits and it is F2.
-                    assert_eq!(*ty, 0);
+                    debug_assert_eq!(*ty, 0);
 
                     let left = memory.get(left);
                     let right = memory.get(right);
@@ -357,7 +357,7 @@ impl<'a> CircuitExecuter<F2> for CircuitInterpreter<'a> {
                 }
                 GateM::AddConstant(ty, dst, left, right) => {
                     // Assumption: There is exactly one type ID for these circuits and it is F2.
-                    assert_eq!(*ty, 0);
+                    debug_assert_eq!(*ty, 0);
 
                     let left = memory.get(left);
                     let right = F2::from_number(right)?;
@@ -368,7 +368,7 @@ impl<'a> CircuitExecuter<F2> for CircuitInterpreter<'a> {
                 }
                 GateM::Witness(ty, dst) => {
                     // Assumption: There is exactly one type ID for these circuits and it is F2.
-                    assert_eq!(*ty, 0);
+                    debug_assert_eq!(*ty, 0);
 
                     for wid in dst.start..=dst.end {
                         let res = backend.input_private()?;
@@ -378,7 +378,7 @@ impl<'a> CircuitExecuter<F2> for CircuitInterpreter<'a> {
                 }
                 GateM::AssertZero(ty, src) => {
                     // Assumption: There is exactly one type ID for these circuits and it is F2.
-                    assert_eq!(*ty, 0);
+                    debug_assert_eq!(*ty, 0);
 
                     let src = memory.get(src);
                     backend.assert_zero(&src)?;

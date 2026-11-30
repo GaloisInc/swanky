@@ -133,7 +133,7 @@ pub fn vole_verify<Fp: PrimeFiniteField>(
     tree_idx: usize,
 ) -> VoleVerified {
     let depth = if tree_idx < T0 { D0 } else { D1 };
-    let (h, seeds) = vc_vole_verify(tree.0, delta, iv, depth, tree_idx);
+    let (h, seeds) = vc_vole_verify(&tree.0, &delta, iv, depth, tree_idx);
     VoleVerified { h, seeds }
 }
 
@@ -152,7 +152,7 @@ pub fn vole_roundtrip_ok<Fp: PrimeFiniteField + FieldForFFT<2>>(
         .enumerate()
         .map(|(i, p)| {
             let depth = if i < T0 { D0 } else { D1 };
-            vc_vole_verify(p, chall.clone(), iv, depth, i).0.into_com()
+            vc_vole_verify(&p, &chall, iv, depth, i).0.into_com()
         })
         .collect();
     *h1_on_coms(&coms).as_ref() == c.com
@@ -179,7 +179,7 @@ pub fn vole_hash<Fp: PrimeFiniteField>(
     ell_hat: usize,
     dim: usize,
 ) -> Vec<Fp> {
-    vc_vole_hash(h, inp, ell_hat, dim)
+    vc_vole_hash(&h, &inp, ell_hat, dim)
 }
 
 /// Wraps `vole_prime::consistency_check::compute_Hv_Chall`.

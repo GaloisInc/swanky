@@ -14,7 +14,7 @@ use crate::vole::all_but_one_vc::Decom;
 use crate::vole::all_but_one_vc::Pdecom;
 
 /// Converts chall Fp to u8 vector accoridng to the bit len of chall Fp.
-pub(crate) fn chall_fp_vec_to_bytes_vec<Fp: PrimeFiniteField>(chall_fp: &Vec<Fp>) -> Vec<u8> {
+/* pub(crate) fn chall_fp_vec_to_bytes_vec<Fp: PrimeFiniteField>(chall_fp: &Vec<Fp>) -> Vec<u8> {
     assert!(Fp::ZERO.bit_decomposition().len() >= 32);
 
     chall_fp.iter().flat_map(|fp| fp.to_bytes().to_vec()).collect()
@@ -28,9 +28,21 @@ pub(crate) fn chall_fp_vec_to_bytes_vec<Fp: PrimeFiniteField>(chall_fp: &Vec<Fp>
     //     chall_bytes.extend(chall_i.to_bytes().to_vec());
     // }
     // return chall_bytes;
+} */
+
+pub(crate) fn chall_fp_vec_to_bytes_vec<Fp: PrimeFiniteField>(chall_fp: &Vec<Fp>) -> Vec<u8> {
+    assert!(Fp::ZERO.bit_decomposition().len() >= 32);
+ 
+    let byte_len = Fp::ZERO.to_bytes().len();
+    let mut out = Vec::with_capacity(chall_fp.len() * byte_len);
+    for fp in chall_fp {
+        out.extend_from_slice(&fp.to_bytes());
+    }
+    out
 }
 
-/// Pass the u8 vector of the Fp chall. Returns the correct u8 chall for the ith tree.
+
+/* /// Pass the u8 vector of the Fp chall. Returns the correct u8 chall for the ith tree.
 pub(crate) fn get_chall_for_ith_tree(
     chall_bytes: Vec<u8>,
     tree_idx: usize,
@@ -48,7 +60,24 @@ pub(crate) fn get_chall_for_ith_tree(
     }
 
     return ret_chall_bytes;
+} */
+
+
+/// Pass the u8 vector of the Fp chall. Returns the correct u8 chall for the ith tree.
+pub(crate) fn get_chall_for_ith_tree(
+    chall_bytes: &[u8],
+    tree_idx: usize,
+    t0: usize,
+    Fp_bit_len: usize,
+) -> Vec<u8> {
+    // NOTE: So for example if we have 127 bits, we will take 128 bits, else the chall goes crazy!
+    let byte_len = (Fp_bit_len + 7) / 8;
+    let start = tree_idx * byte_len;
+
+    chall_bytes[start..start + byte_len].to_vec()
 }
+
+
 
 /// Takes the BAVC comms and returns H1
 // pub(crate) fn h1_on_coms(coms: &[Com]) -> H1 {
@@ -138,7 +167,7 @@ pub(crate) fn num_rec(chall_bytes: &Vec<u8>, tree_depth: usize) -> usize {
 }
 
 pub(crate) fn open(decom: &Decom, chall_as_bytes: Vec<u8>, tree_depth: usize) -> Pdecom {
-    assert_eq!(
+    debug_assert_eq!(
         decom.1.len(),
         1 << tree_depth,
         "Open function from all-but-one vector commitment scheme failed because of incompatible lengths of decommitment and index to open."
@@ -245,7 +274,7 @@ use super::{open, reconstruct, Key, Pdecom, IV};
         let mut chall_as_bytes = chall_fp_vec_to_bytes_vec(&chall_fp);
 
         let mut a = num_rec(&chall_as_bytes, depth);
-        assert_eq!(a, chall as usize);
+        debug_assert_eq!(a, chall as usize);
 
         depth = 4;
         chall = 15;
@@ -254,7 +283,7 @@ use super::{open, reconstruct, Key, Pdecom, IV};
         chall_as_bytes = chall_fp_vec_to_bytes_vec(&chall_fp);
 
         a = num_rec(&chall_as_bytes, depth);
-        assert_eq!(a, chall as usize);
+        debug_assert_eq!(a, chall as usize);
 
         depth = 8;
         chall = (1 << 8) - 1;
@@ -263,7 +292,7 @@ use super::{open, reconstruct, Key, Pdecom, IV};
         chall_as_bytes = chall_fp_vec_to_bytes_vec(&chall_fp);
 
         a = num_rec(&chall_as_bytes, depth);
-        assert_eq!(a, chall as usize);
+        debug_assert_eq!(a, chall as usize);
     }
 
     #[test]
@@ -293,13 +322,13 @@ use super::{open, reconstruct, Key, Pdecom, IV};
         let (h, decom, _) = commit(r, iv, tree_depth);
         let chall_bytes: Vec<u8> = chall_fp_vec_to_bytes_vec(&chall_fp);
         let Fp_bit_len = Fp::ZERO.bit_decomposition().len();
-        assert_eq!(chall_bytes.len(), chall_byte_len);
-        let n_tree_chall_bytes = get_chall_for_ith_tree(chall_bytes, tree_idx, t0, Fp_bit_len);
+        debug_assert_eq!(chall_bytes.len(), chall_byte_len);
+        let n_tree_chall_bytes = get_chall_for_ith_tree(&chall_bytes, tree_idx, t0, Fp_bit_len);
         let pdecom: Pdecom = open(&decom, n_tree_chall_bytes.clone(), tree_depth);
 
         // verifier side
         let (h1, _) = reconstruct(pdecom, n_tree_chall_bytes, iv, tree_depth);
-        assert_eq!(h, *h1.as_ref());
+        debug_assert_eq!(h, *h1.as_ref());
         log::info!(
             "Passed: tree_count:{} tree_idx:{} tree_depth:{}",
             t0 * 2,
@@ -377,7 +406,7 @@ use super::{open, reconstruct, Key, Pdecom, IV};
 
         // verifier side
         let (h1, _) = reconstruct(pdecom, chall_bytes, iv, tree_depth);
-        assert_eq!(h, *h1.as_ref());
+        debug_assert_eq!(h, *h1.as_ref());
 
         Ok(())
     }

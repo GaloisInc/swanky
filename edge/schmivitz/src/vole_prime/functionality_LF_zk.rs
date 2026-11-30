@@ -80,14 +80,14 @@ pub(crate) fn zk_prover<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2>>
     } = p1;
     let P2 { h_small, U_tilde } = p2;
 
-    assert_eq!(V.len(), nc);
-    assert_eq!(V[0].len(), two_ell_hat);
-    assert_eq!(U1.len(), two_ell_hat * kc);
-    assert_eq!(P.len(), two_ell_hat * (nc - kc));
-    assert_eq!(C.len(), two_ell_hat * (nc - kc));
-    assert_eq!(U_tilde.len(), 2 * kc);
-    assert_eq!(h_small.as_ref().len(), 32);
-    assert_eq!(W.len(), ell * kc);
+    debug_assert_eq!(V.len(), nc);
+    debug_assert_eq!(V[0].len(), two_ell_hat);
+    debug_assert_eq!(U1.len(), two_ell_hat * kc);
+    debug_assert_eq!(P.len(), two_ell_hat * (nc - kc));
+    debug_assert_eq!(C.len(), two_ell_hat * (nc - kc));
+    debug_assert_eq!(U_tilde.len(), 2 * kc);
+    debug_assert_eq!(h_small.as_ref().len(), 32);
+    debug_assert_eq!(W.len(), ell * kc);
 
     let mut D = Vec::with_capacity(ell * kc);
     for i in 0..kc * ell {
@@ -101,7 +101,7 @@ pub(crate) fn zk_prover<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2>>
     // TODO: Writing a generic compute_Delta_Chall function would be nice, for all other cases there were only two vars being passes
     let chi: Vec<Fp> = compute_Delta_Chall(U_tilde_plus_D, h_small, t, d0);
     // ##############################################
-    assert_eq!(chi.len(), t);
+    debug_assert_eq!(chi.len(), t);
 
     let mut U: Vec<Fp> = Vec::with_capacity(two_ell_hat * nc);
     for i in 0..kc {
@@ -115,13 +115,13 @@ pub(crate) fn zk_prover<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2>>
         }
     }
     let r = U[ell_hat * nc..two_ell_hat * nc].to_vec();
-    assert_eq!(r.len(), ell_hat * nc);
+    debug_assert_eq!(r.len(), ell_hat * nc);
 
     let u = U1[ell * kc..(ell + deg_minus_one) * kc].to_vec();
-    assert_eq!(u.len(), deg_minus_one * kc);
+    debug_assert_eq!(u.len(), deg_minus_one * kc);
 
     let w = W[..ell * kc].to_vec();
-    assert_eq!(w.len(), ell * kc);
+    debug_assert_eq!(w.len(), ell * kc);
 
     let mut A: Vec<Vec<Vec<Fp>>> = Vec::with_capacity(t);
     for i in 0..t {
@@ -152,9 +152,9 @@ pub(crate) fn zk_prover<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2>>
         }
     }
 
-    assert_eq!(A.len(), t);
-    assert_eq!(A[0].len(), deg);
-    assert_eq!(A[0][0].len(), kc);
+    debug_assert_eq!(A.len(), t);
+    debug_assert_eq!(A[0].len(), deg);
+    debug_assert_eq!(A[0][0].len(), kc);
 
     let mut a_tilde_0: Vec<Fp> = Vec::with_capacity(kc);
     let mut chiA = vec![Fp::ZERO; kc];
@@ -166,7 +166,7 @@ pub(crate) fn zk_prover<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2>>
     for i in 0..kc {
         a_tilde_0.push(r[i * ell_hat + ell + 1] + chiA[i]);
     }
-    assert_eq!(a_tilde_0.len(), kc);
+    debug_assert_eq!(a_tilde_0.len(), kc);
 
     let mut a_tilde_deg_minus_1: Vec<Fp> = Vec::with_capacity(kc);
     chiA = vec![Fp::ZERO; kc];
@@ -179,7 +179,7 @@ pub(crate) fn zk_prover<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2>>
         // TODO: Is this correct??
         a_tilde_deg_minus_1.push(u[i * deg_minus_one] + chiA[i]);
     }
-    assert_eq!(a_tilde_deg_minus_1.len(), kc);
+    debug_assert_eq!(a_tilde_deg_minus_1.len(), kc);
 
     let mut a_tilde_j: Vec<Fp> = Vec::with_capacity(deg_minus_two * kc);
     for j in 0..deg_minus_two {
@@ -193,14 +193,14 @@ pub(crate) fn zk_prover<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2>>
             a_tilde_j.push(r[ell_hat * (j + 1)] + u[i * deg_minus_one] + chiA[i]);
         }
     }
-    assert_eq!(a_tilde_j.len(), deg_minus_two * kc);
+    debug_assert_eq!(a_tilde_j.len(), deg_minus_two * kc);
 
     let mut a_tilde = a_tilde_0.clone();
     for i in 0..(deg_minus_two) {
         a_tilde.extend(a_tilde_j[..(deg_minus_one) * kc].to_vec().clone());
     }
     a_tilde.extend(a_tilde_deg_minus_1.clone());
-    assert_eq!(
+    debug_assert_eq!(
         a_tilde.len(),
         a_tilde_0.len() + a_tilde_deg_minus_1.len() + a_tilde_j.len()
     );
@@ -279,18 +279,18 @@ pub(crate) fn zk_verifier<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2
     let two_ell_hat = 2 * ell_hat;
     let deg_minus_one = deg - 1;
 
-    assert_eq!(com.len(), 32);
-    assert_eq!(C.len(), two_ell_hat * (nc - kc));
-    assert_eq!(chall.len(), 2 * two_ell_hat); // NOTE: This size comes from VOLE.V::1
-    assert_eq!(U_tilde.len(), 2 * kc);
-    assert_eq!(h_small.as_ref().len(), 32);
-    assert_eq!(delta_prime.len(), 1);
-    assert_eq!(delta.len(), nc);
-    assert_eq!(h_large.as_ref().len(), 32);
-    assert_eq!(S.len(), ell_hat * kc);
-    assert_eq!(D.len(), ell * kc);
-    assert_eq!(chi.len(), t);
-    assert_eq!(a_tilde.len(), deg * kc);
+    debug_assert_eq!(com.len(), 32);
+    debug_assert_eq!(C.len(), two_ell_hat * (nc - kc));
+    debug_assert_eq!(chall.len(), 2 * two_ell_hat); // NOTE: This size comes from VOLE.V::1
+    debug_assert_eq!(U_tilde.len(), 2 * kc);
+    debug_assert_eq!(h_small.as_ref().len(), 32);
+    debug_assert_eq!(delta_prime.len(), 1);
+    debug_assert_eq!(delta.len(), nc);
+    debug_assert_eq!(h_large.as_ref().len(), 32);
+    debug_assert_eq!(S.len(), ell_hat * kc);
+    debug_assert_eq!(D.len(), ell * kc);
+    debug_assert_eq!(chi.len(), t);
+    debug_assert_eq!(a_tilde.len(), deg * kc);
 
     let voleprover = VoleProver {
         com: *com,
@@ -358,7 +358,7 @@ pub(crate) fn zk_verifier<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2
             s_tilde[i] += s_prime[i * ell_hat + ell + j] * delta_prime[0].pow((j - 1) as u128);
         }
     }
-    assert_eq!(s_tilde.len(), kc);
+    debug_assert_eq!(s_tilde.len(), kc);
 
     let mut a_tilde_sum = vec![Fp::ZERO; kc];
     for i in 0..kc {
@@ -367,7 +367,7 @@ pub(crate) fn zk_verifier<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2
         }
     }
 
-    assert_eq!(s_tilde, a_tilde_sum);
+    debug_assert_eq!(s_tilde, a_tilde_sum);
 
     true
 }

@@ -154,7 +154,7 @@ mod tests {
             @end ";
         let circuit = load_circuit(private_input_only)?;
         let counter = prepare_circuit(&circuit)?;
-        assert_eq!(counter.count(), 3);
+        debug_assert_eq!(counter.count(), 3);
 
         let private_input_range = "version 2.0.0;
             circuit;
@@ -164,7 +164,7 @@ mod tests {
             @end";
         let circuit = load_circuit(private_input_range)?;
         let counter = prepare_circuit(&circuit)?;
-        assert_eq!(counter.count(), 4);
+        debug_assert_eq!(counter.count(), 4);
         Ok(())
     }
 
@@ -179,7 +179,7 @@ mod tests {
             @end ";
         let circuit = load_circuit(one_mul)?;
         let counter = prepare_circuit(&circuit)?;
-        assert_eq!(counter.count(), 2);
+        debug_assert_eq!(counter.count(), 2);
 
         let many_mul = "version 2.0.0;
             circuit;
@@ -195,7 +195,7 @@ mod tests {
             @end ";
         let circuit = load_circuit(many_mul)?;
         let counter = prepare_circuit(&circuit)?;
-        assert_eq!(counter.count(), 7);
+        debug_assert_eq!(counter.count(), 7);
         Ok(())
     }
 
@@ -213,7 +213,7 @@ mod tests {
             @end ";
         let circuit = load_circuit(one_mul)?;
         let counter = prepare_circuit(&circuit)?;
-        assert_eq!(counter.count(), 2);
+        debug_assert_eq!(counter.count(), 2);
 
         let many_mul = "version 2.0.0;
             circuit;
@@ -230,7 +230,7 @@ mod tests {
             @end ";
         let circuit = load_circuit(many_mul)?;
         let counter = prepare_circuit(&circuit)?;
-        assert_eq!(counter.count(), 7);
+        debug_assert_eq!(counter.count(), 7);
         Ok(())
     }
 
@@ -248,7 +248,7 @@ mod tests {
         // This evaluates on a random input; over time we'll check them all
         let circuit = load_circuit(one_mul)?;
         let counter = prepare_circuit(&circuit)?;
-        assert_eq!(
+        debug_assert_eq!(
             counter.witness.first().unwrap() * counter.witness.get(1).unwrap(),
             *counter.witness.get(2).unwrap()
         );

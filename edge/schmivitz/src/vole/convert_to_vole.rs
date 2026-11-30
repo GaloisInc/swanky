@@ -173,7 +173,7 @@ fn convert_to_vole_verifier_naive(seeds: [Seed; 256], iv: IV, l_hat: usize, delt
                 v_res[j] += *r * (delta_f8b - i_f8b);
             }
         } else {
-            assert_eq!(seed, Seed::default());
+            debug_assert_eq!(seed, Seed::default());
         }
         i = i.wrapping_add(1);
     }
@@ -209,7 +209,7 @@ mod test {
 
         for ((u, v), q) in u.iter().zip(vs.iter()).zip(qs.iter()) {
             let delta_f8b = F8b::from(delta);
-            assert_eq!(*q, (*u * delta_f8b) - *v);
+            debug_assert_eq!(*q, (*u * delta_f8b) - *v);
         }
     }
 
@@ -226,8 +226,8 @@ mod test {
 
         /* This test checks the equivalence between convert_to_vole and its naive version */
         let (u_xor, v_xor) = convert_to_vole(seeds, iv, how_many, true);
-        assert_eq!(u_xor, u);
-        assert_eq!(v_xor, vs);
+        debug_assert_eq!(u_xor, u);
+        debug_assert_eq!(v_xor, vs);
 
         let mut seeds_verifier = [Seed::default(); 256];
         for i in 0..256 {
@@ -239,11 +239,11 @@ mod test {
 
         /* This test was to test the correspondance between the two functions */
         let qs_xor = super::convert_to_vole_verifier(seeds, iv, how_many, delta);
-        assert_eq!(qs, qs_xor);
+        debug_assert_eq!(qs, qs_xor);
 
         for ((u, v), q) in u.iter().zip(vs.iter()).zip(qs.iter()) {
             let delta_f8b = F8b::from(delta);
-            assert_eq!(*q, (*u * delta_f8b) - *v);
+            debug_assert_eq!(*q, (*u * delta_f8b) - *v);
         }
     }
 }

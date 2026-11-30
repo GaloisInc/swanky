@@ -6,7 +6,7 @@ use crate::parameters::MAX_LIMBS_SUPPORTED;
 pub(crate) fn fp_a_gt_fp_b<Fp: PrimeFiniteField>(a: Fp, b: Fp) -> bool {
     let a_bit_vec = a.bit_decomposition().to_vec();
     let b_bit_vec = b.bit_decomposition().to_vec();
-    assert_eq!(a_bit_vec.len(), b_bit_vec.len());
+    debug_assert_eq!(a_bit_vec.len(), b_bit_vec.len());
 
     // TODO: Make this constant time!!
     for i in (0..a_bit_vec.len()).rev() {
@@ -67,7 +67,7 @@ use swanky_field::{FiniteField, PrimeFiniteField};
 
         let input = vec![0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-        assert_eq!(get_vec_u8_bit(&input, 9, 1), 1);
+        debug_assert_eq!(get_vec_u8_bit(&input, 9, 1), 1);
     }
 
     #[test]
@@ -81,7 +81,7 @@ use swanky_field::{FiniteField, PrimeFiniteField};
         let b = F128p::GENERATOR * F128p::try_from(200 as u128).expect("err");
         let c = vec![GEN * 100 + GEN * 200 as u64, 0];
 
-        assert_eq!(fp_to_u64arr(a + b), c);
+        debug_assert_eq!(fp_to_u64arr(a + b), c);
     }
 
     /// The a > b tests
@@ -96,15 +96,15 @@ use swanky_field::{FiniteField, PrimeFiniteField};
 
         let fp_a = Fp::try_from(6).unwrap_or_default();
         let fp_b = Fp::try_from(10).unwrap_or_default();
-        assert_eq!(fp_a_gt_fp_b(fp_a, fp_b), false);
+        debug_assert_eq!(fp_a_gt_fp_b(fp_a, fp_b), false);
 
         let fp_a = Fp::try_from(10).unwrap_or_default();
         let fp_b = Fp::try_from(6).unwrap_or_default();
-        assert_eq!(fp_a_gt_fp_b(fp_a, fp_b), true);
+        debug_assert_eq!(fp_a_gt_fp_b(fp_a, fp_b), true);
 
         let fp_a = Fp::try_from(6).unwrap_or_default();
         let fp_b = Fp::try_from(6).unwrap_or_default();
-        assert_eq!(fp_a_gt_fp_b(fp_a, fp_b), false);
+        debug_assert_eq!(fp_a_gt_fp_b(fp_a, fp_b), false);
     }
 
     #[test]

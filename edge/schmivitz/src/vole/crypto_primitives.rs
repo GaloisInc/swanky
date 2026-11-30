@@ -98,7 +98,7 @@ mod tests {
                     stream_bits.push(F2::from(bit));
                 }
             }
-            assert_eq!(expected_bits, stream_bits, "bit mismatch for l={}", l);
+            debug_assert_eq!(expected_bits, stream_bits, "bit mismatch for l={}", l);
         }
     }
 }

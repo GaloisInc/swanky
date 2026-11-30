@@ -143,7 +143,7 @@ pub(crate) fn create_vole_prover<Secret: AsSecretBytes>(
     for newt in tmp {
         v_tilda.extend(&newt);
     }
-    assert_eq!(v_tilda.len(), (SECURITY_PARAM + B) * SECURITY_PARAM);
+    debug_assert_eq!(v_tilda.len(), (SECURITY_PARAM + B) * SECURITY_PARAM);
     log::info!("vole_hash(V) running time: {:?}", t.elapsed());
 
     // line 10
@@ -283,7 +283,7 @@ pub(crate) fn create_vole_verifier(
     for newt in tmp {
         q_tilda.extend(&newt);
     }
-    assert_eq!(q_tilda.len(), (SECURITY_PARAM + B) * SECURITY_PARAM);
+    debug_assert_eq!(q_tilda.len(), (SECURITY_PARAM + B) * SECURITY_PARAM);
 
     log::info!("vole_hash(Q) running time: {:?}", t.elapsed());
 
@@ -429,7 +429,7 @@ mod test {
         let vole_v = create_vole_verifier(&statement_sig, &decommitment_prover, &chall3);
         log::info!("4: t_vole_verifier: {:?}", t_vole_verifier.elapsed());
 
-        assert_eq!(vole_v.q.len(), vole_v.l + SECURITY_PARAM);
+        debug_assert_eq!(vole_v.q.len(), vole_v.l + SECURITY_PARAM);
 
         let t_verify = std::time::Instant::now();
         let b = verify(&chall3, chall2, dummy_a_tilda, dummy_b_tilda);
@@ -443,7 +443,7 @@ mod test {
             .map(|qi| F8b::form_superfield(&qi.into()))
             .collect();
         for pos in 0..how_many {
-            assert_eq!(v[pos] + u[pos] * delta_lifted, q_lifted[pos]);
+            debug_assert_eq!(v[pos] + u[pos] * delta_lifted, q_lifted[pos]);
         }
         log::info!("6: t_finalcheck: {:?}", t_finalcheck.elapsed());
 
@@ -471,12 +471,12 @@ mod test {
     fn test_form() {
         let v = [27u8; 16];
         let t: F128b = F128b::from_bytes(&v.into()).unwrap();
-        assert_eq!(t.to_bytes()[0], 27u8);
-        assert_eq!(t.to_bytes()[1], 27u8);
+        debug_assert_eq!(t.to_bytes()[0], 27u8);
+        debug_assert_eq!(t.to_bytes()[1], 27u8);
 
         let v = 43u8;
         let v_f8b: F8b = F8b::from_bytes(&[v].into()).unwrap();
         let v_back: u8 = v_f8b.to_bytes()[0];
-        assert_eq!(v_back, 43u8);
+        debug_assert_eq!(v_back, 43u8);
     }
 }

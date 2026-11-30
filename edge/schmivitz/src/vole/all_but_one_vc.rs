@@ -153,7 +153,7 @@ pub(crate) fn num_rec(j: &[bool]) -> usize {
 /// partial decommitment is produced by the prover and will be sent to the verifier to reconstruct
 /// all but one seeds using [`reconstruct`] and verify the commitment using [`verify`].
 pub(crate) fn open(decom: &Decom, j: Vec<bool>) -> Pdecom {
-    assert_eq!(
+    debug_assert_eq!(
         decom.1.len(),
         1 << j.len(),
         "Open function from all-but-one vector commitment scheme failed because of incompatible lengths of decommitment and index to open."
@@ -188,7 +188,7 @@ pub(crate) fn open(decom: &Decom, j: Vec<bool>) -> Pdecom {
 /// an initial vector `iv`. The seeds are used later in the VOLE-it-HEAD protocol to generate VOLEs.
 /// This function is used by the verifier after receiving the [`Pdecom`] from the prover.
 pub(crate) fn reconstruct(pdecom: Pdecom, j: Vec<bool>, iv: IV) -> (Com, Vec<Seed>) {
-    assert_eq!(
+    debug_assert_eq!(
         pdecom.0.len(),
         j.len(),
         "Incompatible partial decommitment length with index binary decomposition length"
@@ -234,7 +234,7 @@ pub(crate) fn reconstruct(pdecom: Pdecom, j: Vec<bool>, iv: IV) -> (Com, Vec<See
 /// [`reconstruct`] for its internal computation.
 #[allow(unused)]
 pub(crate) fn verify(h_com: Com, pdecom: Pdecom, j: Vec<bool>, iv: IV) -> Result<()> {
-    assert_eq!(
+    debug_assert_eq!(
         pdecom.0.len(),
         j.len(),
         "Incompatible length of partial decommitment with index binary decomposition length"
@@ -258,31 +258,31 @@ mod test {
     #[test]
     fn test_num_rec_at_len_4() {
         let v = num_rec(&[false, false, false, false]);
-        assert_eq!(v, 0);
+        debug_assert_eq!(v, 0);
         let v = num_rec(&[true, false, false, false]);
-        assert_eq!(v, 1);
+        debug_assert_eq!(v, 1);
         let v = num_rec(&[true, true, true, true]);
-        assert_eq!(v, 15);
+        debug_assert_eq!(v, 15);
         let v = num_rec(&[false, true, true, true]);
-        assert_eq!(v, 14);
+        debug_assert_eq!(v, 14);
         let v = num_rec(&[true, false, true, true]);
-        assert_eq!(v, 13);
+        debug_assert_eq!(v, 13);
     }
 
     #[test]
     fn test_num_rec_at_len_8() {
         let v = num_rec(&[false, false, false, false, false, false, false, false]);
-        assert_eq!(v, 0);
+        debug_assert_eq!(v, 0);
         let v = num_rec(&[true, false, false, false, false, false, false, false]);
-        assert_eq!(v, 1);
+        debug_assert_eq!(v, 1);
         let v = num_rec(&[true, true, true, true, true, true, true, true]);
-        assert_eq!(v, 255);
+        debug_assert_eq!(v, 255);
         let v = num_rec(&[false, true, true, true, true, true, true, true]);
-        assert_eq!(v, 254);
+        debug_assert_eq!(v, 254);
         let v = num_rec(&[true, false, true, true, false, false, false, false]);
-        assert_eq!(v, 13);
+        debug_assert_eq!(v, 13);
         let v = num_rec(&[true, false, true, true, false, true, false, true]);
-        assert_eq!(v, 173);
+        debug_assert_eq!(v, 173);
     }
 
     // Test the correctness of values computed by commit/open/verify/reconstruct

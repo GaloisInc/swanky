@@ -2,6 +2,7 @@ use std::ops::Div;
 
 use crypto_bigint::{ArrayEncoding, Limb, NonZero, Uint, U2048};
 use proptest::{bits::u64};
+use rayon::iter::{IntoParallelIterator, ParallelIterator};
 use swanky_field::PrimeFiniteField;
 use swanky_field_fft::{self, fft2, fft2_in_place, fft2_inverse};
 
@@ -13,8 +14,12 @@ pub(crate) fn compute_nth_root_of_unity<Fp: PrimeFiniteField>(N: usize) -> Fp {
 
     let order_uint: crypto_bigint::Uint<MAX_LIMBS_SUPPORTED> = order.as_int();
     let N_uint: NonZero<Uint<MAX_LIMBS_SUPPORTED>> = NonZero::new(U2048::from_u64(N as u64)).expect("N must be non-zero");
-    let exponent_uint = order_uint.rem(&N_uint); // should divide with 0 rem
-    assert_eq!(exponent_uint, U2048::from_u64(0));
+    
+    // let exponent_uint = order_uint.rem(&N_uint); // should divide with 0 rem
+    // debug_assert_eq!(exponent_uint, U2048::from_u64(0));
+
+    let (exponent_uint, remainder) = order_uint.div_rem(&N_uint);
+    debug_assert_eq!(remainder, U2048::from_u64(0), "N must divide p - 1");
 
     let exponent = Fp::try_from_int(exponent_uint).expect("failed from U2048 to Fp");
 
@@ -47,25 +52,29 @@ pub(crate) fn compute_nth_root_of_unity<Fp: PrimeFiniteField>(N: usize) -> Fp {
         base *= base;
     }
 
-    assert_eq!(Nth_root_of_unity_tmp, Fp::ONE);
+    debug_assert_eq!(Nth_root_of_unity_tmp, Fp::ONE);
+
+    // A primitive N-th root (N a power of two) satisfies w^(N/2) = -1, not 1.
+    debug_assert_eq!(Nth_root_of_unity.pow((N / 2) as u128), Fp::ZERO - Fp::ONE);
 
     Nth_root_of_unity
+    
 }
 
-pub(crate) fn reed_solomon_encode<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2>>(
+pub(crate) fn reed_solomon_encode_fft<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2>>(
     Kc: usize,
     Nc: usize,
     x: Vec<Fp>,
     ell_hat: usize,
     N: usize,
 ) -> Vec<Fp> {
-    assert!(Kc <= Nc);
-    assert!(N >= Nc);
-    assert!(N % Kc == 0);
+    debug_assert!(Kc <= Nc);
+    debug_assert!(N >= Nc);
+    debug_assert!(N % Kc == 0);
     let stride = N / Kc;
 
     let omega: Fp = compute_nth_root_of_unity(N);
-    assert!(omega.pow(N as u128) == Fp::ONE);
+    debug_assert!(omega.pow(N as u128) == Fp::ONE);
     let omega_0 = omega.pow((N / Kc) as u128);
 
     // The IFFT
@@ -79,7 +88,7 @@ pub(crate) fn reed_solomon_encode<Fp: PrimeFiniteField + swanky_field_fft::Field
 
         let mut check = coeff[ell_hat_i].clone();
         check.resize(Kc, Fp::ZERO);
-        assert_eq!(fft2(&check, omega_0), x_kc_elem);
+        debug_assert_eq!(fft2(&check, omega_0), x_kc_elem);
     }
 
     // The FFT
@@ -92,14 +101,14 @@ pub(crate) fn reed_solomon_encode<Fp: PrimeFiniteField + swanky_field_fft::Field
 
         coeffeval.push(fft2(&coeff[ell_hat_i], omega));
 
-        assert_eq!(coeffeval[ell_hat_i].len(), N);
-        assert_eq!(fft2_inverse(&coeffeval[ell_hat_i], omega), coeff[ell_hat_i]);
+        debug_assert_eq!(coeffeval[ell_hat_i].len(), N);
+        debug_assert_eq!(fft2_inverse(&coeffeval[ell_hat_i], omega), coeff[ell_hat_i]);
     }
 
     for i in 0..Kc {
         let idx = i * stride;
         for ell_hat_i in 0..ell_hat {
-            assert_eq!(coeffeval[ell_hat_i][idx], x[i * ell_hat + ell_hat_i]);
+            debug_assert_eq!(coeffeval[ell_hat_i][idx], x[i * ell_hat + ell_hat_i]);
         }
     }
 
@@ -123,6 +132,59 @@ pub(crate) fn reed_solomon_encode<Fp: PrimeFiniteField + swanky_field_fft::Field
 
     C
 }
+
+pub(crate) fn reed_solomon_encode<Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2>>(
+    Kc: usize,
+    Nc: usize,
+    x: Vec<Fp>,
+    ell_hat: usize,
+    N: usize,
+) -> Vec<Fp> {
+    // With only a few columns (the verifier encodes 2), building the parity matrix
+    // costs more than it saves, so use the per-column FFT path.
+    if ell_hat <= 2 * Kc {
+        return reed_solomon_encode_fft(Kc, Nc, x, ell_hat, N);
+    }
+ 
+    assert!(x.len() >= Kc * ell_hat);
+    let n_parity = N - Kc;
+ 
+    // Parity matrix. Encoding the Kc x Kc identity (column `k` is the unit vector e_k)
+    // gives, in its parity rows, parity_matrix[r * Kc + k] = parity symbol r of e_k.
+    let mut identity = vec![Fp::ZERO; Kc * Kc];
+    for k in 0..Kc {
+        identity[k * Kc + k] = Fp::ONE;
+    }
+    let unit_code = reed_solomon_encode_fft(Kc, Nc, identity, Kc, N);
+    assert_eq!(unit_code.len(), Kc * N);
+    let parity_matrix = &unit_code[Kc * Kc..];
+ 
+    // Parity row r = sum_k parity_matrix[r][k] * (message row k).
+    // Each task streams through contiguous message rows.
+    let parity_rows: Vec<Vec<Fp>> = (0..n_parity)
+        .into_par_iter()
+        .map(|r| {
+            let mut row = vec![Fp::ZERO; ell_hat];
+            for k in 0..Kc {
+                let m = parity_matrix[r * Kc + k];
+                let src = &x[k * ell_hat..(k + 1) * ell_hat];
+                for (dst, s) in row.iter_mut().zip(src) {
+                    *dst += m * *s;
+                }
+            }
+            row
+        })
+        .collect();
+ 
+    // The code is systematic: the first Kc output rows are the input itself.
+    let mut out: Vec<Fp> = Vec::with_capacity(ell_hat * N);
+    out.extend_from_slice(&x[..Kc * ell_hat]);
+    for row in parity_rows {
+        out.extend(row);
+    }
+    out
+}
+
 
 #[cfg(test)]
 mod test {
@@ -157,7 +219,32 @@ use swanky_field::{FiniteField, FiniteRing, PrimeFiniteField};
         let omega: Fp = compute_nth_root_of_unity(n);
         // alpha ^ (prime_mod-1 / k) = omega, for any k that divides prime_mod-1, and omega is the root of unity
         // and omega ^ n = 1, is the n^th root of unity
-        assert_eq!(omega.pow(n as u128), Fp::ONE);
+        debug_assert_eq!(omega.pow(n as u128), Fp::ONE);
+    }
+
+    #[test]
+    fn reed_solomon_matrix_path_matches_fft_path() {
+        use super::{reed_solomon_encode, reed_solomon_encode_fft};
+        use crate::parameters::{KC, NC};
+        use rand::Rng;
+ 
+        fn check<Fp>()
+        where
+            Fp: PrimeFiniteField + swanky_field_fft::FieldForFFT<2>,
+            <Fp as TryFrom<u128>>::Error: std::fmt::Debug,
+        {
+            let ell_hat = 100; // > 2 * KC, so the matrix path is taken
+            let mut rng = rand::thread_rng();
+            let x: Vec<Fp> = (0..KC * ell_hat)
+                .map(|_| Fp::try_from(rng.gen_range(0..1u128 << 31)).unwrap())
+                .collect();
+            let a = reed_solomon_encode(KC, NC, x.clone(), ell_hat, NC);
+            let b = reed_solomon_encode_fft(KC, NC, x, ell_hat, NC);
+            assert!(a == b);
+        }
+        check::<F64p>();
+        check::<F128p>();
+        check::<F256p>();
     }
 
     #[test]
