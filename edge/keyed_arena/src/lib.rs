@@ -3,14 +3,14 @@
 //! ## Rationale
 //!
 //! [`bumpalo`](https://docs.rs/bumpalo) is a popular Rust crate which implements a bump allocator.
-//! The function signature for allocation a slice in `bumpalo` looks something like:
+//! The function signature for allocating a slice in `bumpalo` looks something like:
 //!
 //! ```text
 //! fn alloc_slice_default<'a, T: Default>(&'a self, n: usize) -> &'a [T]
 //! ```
 //!
-//! But, now if we want to store the arena alongside references to values allocated into it,
-//! we have a problem
+//! But now, if we want to store the arena alongside references to values allocated into it,
+//! we have a problem:
 //!
 //! ```text
 //! struct OurFunStruct {
@@ -19,16 +19,16 @@
 //! }
 //! ```
 //!
-//! The "right" solution to this problem would be to have a self-referential type: a type which
+//! The "right" solution to this problem would be to have a self-referential type: A type which
 //! would expose the lifetime of the arena to be used for its own fields. Unfortunately, this
 //! isn't possible in Rust (except through the use of `async`/`await`).
 //!
-//! Since we can't do the "right" thing, we'll work around it! And that's the point of `KeyedArena`
+//! Since we can't do the "right" thing, we'll work around it! And that's the point of `KeyedArena`.
 //!
 //! ## `KeyedArena`
 //!
 //! To avoid the need for self-referential types, `KeyedArena` allocation outputs a key, which can
-//! be used to retrieve the allocation later.
+//! be used to retrieve the allocation later:
 //!
 //! ```
 //! # use keyed_arena::{AllocationKey, KeyedArena};
