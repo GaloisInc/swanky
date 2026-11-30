@@ -12,7 +12,6 @@ workspace = true
 
 [dependencies]
 swanky-adversary.workspace = true
-swanky-block.workspace = true
 swanky-channel.workspace = true
 swanky-error.workspace = true
 swanky-oprf-kkrt.workspace = true

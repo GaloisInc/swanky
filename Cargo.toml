@@ -85,7 +85,6 @@ simple-arith-circuit = { path = "edge/simple-arith-circuit" }
 swanky-adversary = { path = "core/adversary" }
 swanky-authenticated-bits = { path = "edge/authenticated-bits" }
 swanky-bit-matrix-transpose = { path = "edge/bit-matrix-transpose" }
-swanky-block = { path = "edge/block" }
 swanky-channel = { path = "core/channel" }
 swanky-channel-tracking = { path = "core/channel-tracking" }
 swanky-cointoss = { path = "edge/cointoss" }

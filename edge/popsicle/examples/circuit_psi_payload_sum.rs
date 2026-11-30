@@ -7,7 +7,7 @@ use popsicle::circuit_psi::{
     utils::{binary_to_u128, int_vec_block512},
 };
 use rand::SeedableRng;
-use swanky_block::Block512;
+use swanky_oprf_kkrt::Block512;
 use swanky_ot_iknp::IKNP;
 use swanky_ot_traits::{Receiver, Sender};
 use swanky_rng::SwankyRng;

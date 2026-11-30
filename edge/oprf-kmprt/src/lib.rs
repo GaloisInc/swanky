@@ -5,9 +5,9 @@
 use rand::{CryptoRng, RngExt};
 use std::collections::HashSet;
 use swanky_adversary::SemiHonest;
-use swanky_block::Block512;
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr, bail};
+use swanky_oprf_kkrt::Block512;
 use swanky_oprf_traits::{Receiver as OprfReceiver, Sender as OprfSender};
 use vectoreyes::{Aes128EncryptOnly, AesBlockCipher, U8x16};
 

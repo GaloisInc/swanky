@@ -20,7 +20,6 @@ fancy-circuits.workspace = true
 fancy-garbling = { workspace = true, features = ["serde"] }
 fancy-traits.workspace = true
 swanky-adversary.workspace = true
-swanky-block.workspace = true
 swanky-channel.workspace = true
 swanky-cointoss.workspace = true
 swanky-cr-hash.workspace = true

@@ -3,10 +3,10 @@ use crate::cuckoo::CuckooItem;
 use fancy_traits::FancyEncode;
 use itertools::Itertools;
 use rand::{CryptoRng, RngExt};
-use swanky_block::Block512;
 use swanky_channel::Channel;
 use swanky_error::Result;
 use swanky_field_binary::F2;
+use swanky_oprf_kkrt::Block512;
 use vectoreyes::U8x16;
 
 /// Turn a vector of [`F2`] elements into a [`u128`].
