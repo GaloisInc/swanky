@@ -3,7 +3,6 @@ mod example;
 
 use criterion::{Criterion, criterion_group, criterion_main};
 
-use merlin::Transcript;
 use rand::rng as thread_rng;
 use schmivitz::parameters::{Binary128Bit, Binary256Bit, FLambda, Params};
 use schmivitz::{
@@ -18,11 +17,6 @@ use swanky_field_binary::F2;
 
 // use crate::aes::AES256;
 use crate::example::ExampleCircuit;
-
-// Get a fresh transcript
-fn transcript() -> Transcript {
-    Transcript::new(b"basic happy test transcript")
-}
 
 pub fn benchmark_aes256<P: Params>(prefix: &str, c: &mut Criterion)
 where
@@ -45,27 +39,20 @@ where
     c.bench_function(&format!("{prefix}/aes256_prove_interp"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(
-                &circuit,
-                &mut transcript(),
-                rng,
-            )
-            .unwrap();
+            let proof =
+                Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng)
+                    .unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(
-        &circuit,
-        &mut transcript(),
-        rng,
-    )
-    .unwrap();
+    let proof =
+        Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/aes256_verify_interp"), |b| {
         b.iter(|| {
-            let verif = proof.verify_with_circuit(&circuit, &mut transcript());
+            let verif = proof.verify_with_circuit(&circuit);
             assert!(verif.is_ok());
             std::hint::black_box(verif.is_ok())
         })
@@ -78,7 +65,6 @@ where
     //             AES256,
     //             &circuit.private_inputs,
     //             circuit.max_wire_id,
-    //             &mut transcript(),
     //             rng,
     //         )
     //         .unwrap();
@@ -88,7 +74,7 @@ where
 
     // c.bench_function(concat!($prefix, "aes256_verify"), |b| {
     //     b.iter(|| {
-    //         let verif = proof.verify(AES256, &mut transcript());
+    //         let verif = proof.verify(AES256);
     //         assert!(verif.is_ok());
     //         black_box(verif.is_ok())
     //     })
@@ -115,27 +101,20 @@ where
     c.bench_function(&format!("{prefix}/example_prove_interp"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(
-                &circuit,
-                &mut transcript(),
-                rng,
-            )
-            .unwrap();
+            let proof =
+                Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng)
+                    .unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(
-        &circuit,
-        &mut transcript(),
-        rng,
-    )
-    .unwrap();
+    let proof =
+        Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/example_verify_interp"), |b| {
         b.iter(|| {
-            let verif = proof.verify_with_circuit(&circuit, &mut transcript());
+            let verif = proof.verify_with_circuit(&circuit);
             assert!(verif.is_ok());
             black_box(verif.is_ok())
         })
@@ -148,7 +127,6 @@ where
                 &ExampleCircuit::<10000>,
                 &circuit.private_inputs,
                 Some(circuit.max_wire_id as usize),
-                &mut transcript(),
                 rng,
             )
             .unwrap();
@@ -158,7 +136,7 @@ where
 
     c.bench_function(&format!("{prefix}/example_verify"), |b| {
         b.iter(|| {
-            let verif = proof.verify(&ExampleCircuit::<10000>, &mut transcript());
+            let verif = proof.verify(&ExampleCircuit::<10000>);
             assert!(verif.is_ok());
             black_box(verif.is_ok())
         })
@@ -185,27 +163,20 @@ where
     c.bench_function(&format!("{prefix}/example_100000_prove_interp"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(
-                &circuit,
-                &mut transcript(),
-                rng,
-            )
-            .unwrap();
+            let proof =
+                Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng)
+                    .unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(
-        &circuit,
-        &mut transcript(),
-        rng,
-    )
-    .unwrap();
+    let proof =
+        Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/example_100000_verify_interp"), |b| {
         b.iter(|| {
-            let verif = proof.verify_with_circuit(&circuit, &mut transcript());
+            let verif = proof.verify_with_circuit(&circuit);
             assert!(verif.is_ok());
             black_box(verif.is_ok())
         })
@@ -218,7 +189,6 @@ where
                 &ExampleCircuit::<100000>,
                 &circuit.private_inputs,
                 Some(circuit.max_wire_id as usize),
-                &mut transcript(),
                 rng,
             )
             .unwrap();
@@ -230,14 +200,13 @@ where
         &ExampleCircuit::<100000>,
         &circuit.private_inputs,
         Some(circuit.max_wire_id as usize),
-        &mut transcript(),
         rng,
     )
     .unwrap();
 
     c.bench_function(&format!("{prefix}/example_100000_verify"), |b| {
         b.iter(|| {
-            let verif = proof.verify(&ExampleCircuit::<100000>, &mut transcript());
+            let verif = proof.verify(&ExampleCircuit::<100000>);
             assert!(verif.is_ok());
             black_box(verif.is_ok())
         })
@@ -265,27 +234,20 @@ where
     c.bench_function(&format!("{prefix}/sha256_prove"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(
-                &circuit,
-                &mut transcript(),
-                rng,
-            )
-            .unwrap();
+            let proof =
+                Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng)
+                    .unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(
-        &circuit,
-        &mut transcript(),
-        rng,
-    )
-    .unwrap();
+    let proof =
+        Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/sha256_verify"), |b| {
         b.iter(|| {
-            let verif = proof.verify_with_circuit(&circuit, &mut transcript());
+            let verif = proof.verify_with_circuit(&circuit);
             assert!(verif.is_ok());
             std::hint::black_box(verif.is_ok())
         })

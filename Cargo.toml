@@ -35,7 +35,7 @@ members = [
   "edge/humidor",
   "edge/inferno",
   "edge/keyed_arena",
-  "edge/malicious-hooks",
+  "edge/malicious-hooks", "edge/merlin",
   "edge/oprf-kkrt",
   "edge/oprf-kmprt",
   "edge/oprf-traits",
@@ -157,7 +157,7 @@ jemallocator = "0.5.4"
 log = "0.4.35"
 memchr = "2.8.3"
 merkle-cbt = "0.3.2"
-merlin = "3.0.0"
+merlin = { path = "edge/merlin" }
 ndarray = "0.17.2"
 # Rather than enabling nix features on a per-crate basis (which could lead to issues where
 # compiling the whole workspace might succeed, but compiling an individual crate might fail),

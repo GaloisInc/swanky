@@ -6,7 +6,7 @@
 //! ```
 
 use hybrid_array::typenum::Unsigned;
-use merlin::Transcript;
+
 use schmivitz::{
     Proof,
     circuit::load_circuit_from_strings_prover,
@@ -28,11 +28,6 @@ use std::time::Instant;
 const CIRCUIT: &str = include_str!("../circuits/aes_256_conv.sieve");
 const PRIVATE_INPUT: &str = include_str!("../circuits/aes_256_conv_private.sieve");
 
-/// A fresh transcript. The prover and the verifier must start from identical transcripts.
-fn transcript() -> Transcript {
-    Transcript::new(b"schmivitz aes_proof_size example")
-}
-
 fn run<P: Params>() -> swanky_error::Result<()>
 where
     F2: IsSubFieldOf<FLambda<P>>,
@@ -50,16 +45,13 @@ where
     println!("parsed and validated circuit in {:?}", t.elapsed());
 
     let t = Instant::now();
-    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit(
-        &circuit,
-        &mut transcript(),
-        &mut rand::rng(),
-    )?;
+    let proof =
+        Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit(&circuit, &mut rand::rng())?;
     println!("proved in {:?}", t.elapsed());
 
     // Verify before reporting a size, so we're describing a proof that actually checks out.
     let t = Instant::now();
-    proof.verify_with_circuit(&circuit, &mut transcript())?;
+    proof.verify_with_circuit(&circuit)?;
     println!("verified in {:?}", t.elapsed());
 
     let bytes = proof.proof_size_estimate();

@@ -8,7 +8,6 @@
 //! Post-Quantum Signatures from VOLE-in-the-head](https://eprint.iacr.org/2023/996). 2023.
 //!
 use fancy_traits::Circuit as FancyCircuit;
-use merlin::Transcript;
 use rand::{CryptoRng, rng};
 use rayon::iter::{IndexedParallelIterator, IntoParallelRefIterator, ParallelIterator};
 use std::time::Instant;
@@ -102,22 +101,12 @@ where
     }
 
     /// Create a proof of knowledge of a witness that satisfies the given circuit.
-    pub fn prove_with_circuit<RNG>(
-        circuit: &Circuit,
-        transcript: &mut Transcript,
-        rng: &mut RNG,
-    ) -> Result<Self>
+    pub fn prove_with_circuit<RNG>(circuit: &Circuit, rng: &mut RNG) -> Result<Self>
     where
         RNG: CryptoRng,
     {
         let (gates, private_input, max_wire_id) = circuit.to_interpreter();
-        Self::prove(
-            &gates,
-            private_input,
-            Some(max_wire_id as usize),
-            transcript,
-            rng,
-        )
+        Self::prove(&gates, private_input, Some(max_wire_id as usize), rng)
     }
 
     /// Create a proof of knowledge of a witness that satisfies the given circuit.
@@ -125,8 +114,7 @@ where
         circuit: &C,
         private_input: &'a [F2],
         witness_size: Option<usize>,
-        transcript: &mut Transcript,
-        rng: &mut RNG, // TODO: this `rng` parameter is not used
+        rng: &mut RNG,
     ) -> Result<Self>
     // TODO: Get rid of max_wire_id
     where
@@ -135,7 +123,7 @@ where
         RNG: CryptoRng,
     {
         let t = std::time::Instant::now();
-        let mut transcript = transcript::Transcript::from(transcript);
+        let mut transcript = transcript::Transcript::new();
         log::info!("0: load transcript: {:?}", t.elapsed());
 
         // Evaluate the circuit in the clear to get the full witness and all wire values
@@ -270,22 +258,18 @@ where
 
     /// Verify the proof for the given Circuit.
     ///
-    pub fn verify_with_circuit(
-        &self,
-        circuit: &Circuit,
-        transcript: &mut Transcript,
-    ) -> Result<()> {
+    pub fn verify_with_circuit(&self, circuit: &Circuit) -> Result<()> {
         let (gates, _private_input, _max_wire_id) = circuit.to_interpreter();
-        self.verify(&gates, transcript)
+        self.verify(&gates)
     }
 
     /// Verify the proof.
     ///
-    pub fn verify<C>(&self, circuit: &C, transcript: &mut Transcript) -> Result<()>
+    pub fn verify<C>(&self, circuit: &C) -> Result<()>
     where
         C: FancyCircuit<VerifierTraverser<P>, Input = ()>,
     {
-        let mut transcript = transcript::Transcript::from(transcript);
+        let mut transcript = transcript::Transcript::new();
         transcript.append_public_values::<P>();
 
         let t = std::time::Instant::now();
@@ -428,11 +412,7 @@ where
     let rng = &mut rng();
 
     let t = std::time::Instant::now();
-    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit(
-        circuit,
-        &mut Transcript::new(b""),
-        rng,
-    );
+    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit(circuit, rng);
     log::info!("Elapsed prover: {:?}", t.elapsed());
 
     log::info!(
@@ -441,7 +421,7 @@ where
     );
 
     let t = std::time::Instant::now();
-    let verif = proof?.verify_with_circuit(circuit, &mut Transcript::new(b""));
+    let verif = proof?.verify_with_circuit(circuit);
     assert!(verif.is_ok());
     log::info!("Elapsed verifier: {:?}", t.elapsed());
 
@@ -458,18 +438,12 @@ where
 {
     let rng = &mut rng();
     let t = Instant::now();
-    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
-        circuit,
-        private_input,
-        None,
-        &mut Transcript::new(b""),
-        rng,
-    )?;
+    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(circuit, private_input, None, rng)?;
     log::info!("Elapsed prover: {:?}", t.elapsed());
     log::info!("proof size estimate: {}", proof.proof_size_estimate());
 
     let t = Instant::now();
-    proof.verify(circuit, &mut Transcript::new(b""))?;
+    proof.verify(circuit)?;
     log::info!("Elapsed verifier: {:?}", t.elapsed());
     Ok(())
 }
@@ -479,7 +453,6 @@ mod tests {
     use crate::parameters::{Binary128Bit, Binary256Bit, FLambda, Params};
 
     use fancy_traits::{Circuit as FancyCircuit, FancyBinary, FancyHigherDegree};
-    use merlin::Transcript;
     use rand::rng;
     use std::io::Write;
     use std::{fs::File, io::Cursor};
@@ -495,11 +468,6 @@ mod tests {
     };
 
     use super::{Circuit, Proof};
-
-    // Get a fresh transcript
-    fn transcript() -> Transcript {
-        Transcript::new(b"basic happy test transcript")
-    }
 
     // Create a proof for the given circuit and input.
     fn create_proof<P: Params>(
@@ -522,11 +490,8 @@ mod tests {
         let circuit = load_circuit_prover(&mut circuit_cursor, &private_input_path)?;
         let rng = &mut rng();
 
-        let proof = Proof::<InsecureVole<P>, InsecureCommitments<P>>::prove_with_circuit(
-            &circuit,
-            &mut transcript(),
-            rng,
-        );
+        let proof =
+            Proof::<InsecureVole<P>, InsecureCommitments<P>>::prove_with_circuit(&circuit, rng);
         Ok((proof, circuit))
     }
 
@@ -550,11 +515,7 @@ mod tests {
             @end";
 
         let (proof, mini_circuit) = create_proof::<P>(mini_circuit_bytes, private_input_bytes)?;
-        assert!(
-            proof?
-                .verify_with_circuit(&mini_circuit, &mut transcript())
-                .is_ok()
-        );
+        assert!(proof?.verify_with_circuit(&mini_circuit).is_ok());
 
         Ok(())
     }
@@ -592,16 +553,12 @@ mod tests {
             @end ";
 
         let (proof, small_circuit) = create_proof::<P>(SMALL_CIRCUIT, private_input_bytes)?;
-        assert!(
-            proof?
-                .verify_with_circuit(&small_circuit, &mut transcript())
-                .is_ok()
-        );
+        assert!(proof?.verify_with_circuit(&small_circuit).is_ok());
 
         Ok(())
     }
 
-    fn prover_and_verifier_must_input_the_same_transcript<P: Params>() -> Result<()>
+    fn proof_rejects_modified_witness_commitment<P: Params>() -> Result<()>
     where
         F2: IsSubFieldOf<FLambda<P>>,
     {
@@ -616,18 +573,13 @@ mod tests {
             < 1 >;
         @end ";
 
-        // This uses the output of `transcript()` as-is to prove. This should work
         let (proof, small_circuit) = create_proof::<P>(SMALL_CIRCUIT, private_input_bytes)?;
-        assert!(proof.is_ok());
+        let mut proof = proof?;
+        proof.verify_with_circuit(&small_circuit)?;
 
-        // If we use a different transcript to verify, it'll fail
-        let transcript = &mut transcript();
-        transcript.append_message(b"I am but a simple verifier", b"trying to be secure");
-        assert!(
-            proof?
-                .verify_with_circuit(&small_circuit, transcript)
-                .is_err()
-        );
+        // Changing a public commitment must change the verifier's transcript.
+        proof.witness_commitment[0] += swanky_field_binary::F2::ONE;
+        assert!(proof.verify_with_circuit(&small_circuit).is_err());
 
         Ok(())
     }
@@ -702,7 +654,6 @@ mod tests {
             &circuit,
             &private_input,
             Some(5),
-            &mut transcript(),
             rng,
         )?;
 
@@ -710,7 +661,7 @@ mod tests {
         // coefficients.
         assert_eq!(proof.higher_degree_commitment.max_degree(), 4);
 
-        proof.verify(&circuit, &mut transcript())
+        proof.verify(&circuit)
     }
 
     /// The same shape as [`HigherDegreeCircuit`] (same witness count and constraint degree), but
@@ -757,14 +708,13 @@ mod tests {
             &circuit,
             &private_input,
             Some(5),
-            &mut transcript(),
             rng,
         )?;
 
         let circuit = WrongHigherDegreeCircuit;
         // The wrong circuit has the same transcript footprint, so only the higher degree
         // constraint check (pi(Delta) = q) catches the mismatch.
-        assert!(proof.verify(&circuit, &mut transcript()).is_err());
+        assert!(proof.verify(&circuit).is_err());
 
         Ok(())
     }
@@ -821,15 +771,10 @@ mod tests {
 
         let proof = Proof::<InsecureVole<P>, InsecureCommitments<P>>::prove_with_circuit::<_>(
             &small_circuit,
-            &mut transcript(),
             rng,
         )?;
 
-        assert!(
-            proof
-                .verify_with_circuit(&small_circuit, &mut transcript())
-                .is_ok()
-        );
+        assert!(proof.verify_with_circuit(&small_circuit).is_ok());
 
         Ok(())
     }
@@ -847,8 +792,8 @@ mod tests {
                     super::prove_works_on_slightly_larger_circuit::<$params>()
                 }
                 #[test]
-                fn prover_and_verifier_must_input_the_same_transcript() -> Result<()> {
-                    super::prover_and_verifier_must_input_the_same_transcript::<$params>()
+                fn proof_rejects_modified_witness_commitment() -> Result<()> {
+                    super::proof_rejects_modified_witness_commitment::<$params>()
                 }
                 #[test]
                 fn proof_requires_exact_number_of_challenges() -> Result<()> {

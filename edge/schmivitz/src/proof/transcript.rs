@@ -9,21 +9,21 @@ use crate::parameters::{
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 
-pub(crate) struct Transcript<'a>(&'a mut merlin::Transcript);
+pub(crate) struct Transcript(merlin::Transcript);
 
-impl<'a> From<&'a mut merlin::Transcript> for Transcript<'a> {
-    fn from(transcript: &'a mut merlin::Transcript) -> Self {
-        Self(transcript)
-    }
-}
-
-impl AsMut<merlin::Transcript> for Transcript<'_> {
+impl AsMut<merlin::Transcript> for Transcript {
     fn as_mut(&mut self) -> &mut merlin::Transcript {
-        self.0
+        &mut self.0
     }
 }
 
-impl Transcript<'_> {
+const DOM_NAME: &[u8] = b"SCHMIVITZ";
+
+impl Transcript {
+    pub(crate) fn new() -> Self {
+        Transcript(merlin::Transcript::new(DOM_NAME))
+    }
+
     /// Put all the known public values into the transcript!
     ///
     /// This doesn't incorporate any representation of the circuit itself.
