@@ -1,11 +1,4 @@
-//! Defines the overarching trait for non-interactive VOLE and includes various implementations.
-//!
-//! Expected implementations:
-//! - Dummy insecure version for non-blocking development
-//! - Secure version as described in FAEST spec and paper
-//!
-
-pub(crate) mod insecure;
+//! Non-interactive VOLE interfaces and the secure implementation based on FAEST.
 
 use crate::Transcript;
 use crypto_primitives::Chall3;

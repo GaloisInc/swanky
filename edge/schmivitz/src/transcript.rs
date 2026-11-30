@@ -135,19 +135,6 @@ impl Transcript {
         challenge
     }
 
-    /// Bind the development-only VOLE implementation and derive its challenge.
-    pub(crate) fn insecure_vole_challenge(&mut self, extended_witness_length: usize) -> [u8; 16] {
-        self.0.append_message(
-            b"VOLE type",
-            format!("Creating {extended_witness_length} totally local & insecure VOLEs!!")
-                .as_bytes(),
-        );
-        let mut challenge = [0; 16];
-        self.0
-            .challenge_bytes(b"insecure VOLE creation challenge", &mut challenge);
-        challenge
-    }
-
     /// Adds a public input from the public input stream to the transcript.
     ///
     /// At time of defining, we don't actually support public inputs. If we do add support, we

@@ -133,3 +133,69 @@ impl<P: Params> RandomVoleV for VoleVerifier<P> {
             .unwrap()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::parameters::{Binary128Bit, Binary256Bit, Params};
+
+    use crate::Transcript;
+    use rand::rng;
+    use swanky_field_binary::F2;
+
+    use super::{VoleProver, VoleVerifier};
+    use crate::vole::{MaskLength, RandomVoleP, RandomVoleV};
+    use hybrid_array::typenum::Unsigned;
+
+    fn everything_is_the_expected_size<P: Params>() {
+        let rng = &mut rng();
+        let transcript = &mut Transcript::new();
+        let secret: Vec<F2> = Vec::new();
+
+        let witness = 100;
+        let (voles, _challenge) =
+            <VoleProver<P> as RandomVoleP>::create(witness, transcript, &secret, rng);
+
+        assert_eq!(voles.count(), witness + MaskLength::<P>::USIZE);
+        assert_eq!(voles.witness_mask().len(), witness);
+        // These will panic if there's a length problem:
+        voles.aggregate_commitment_masks();
+        voles.aggregate_commitment_values();
+
+        for i in 0..voles.count() {
+            if i < witness {
+                assert!(voles.vole_mask(i).is_ok());
+            } else {
+                assert!(voles.vole_mask(i).is_err());
+            }
+        }
+
+        let challenge = transcript.extract_decommitment_challenge::<P>();
+        let decom = voles.decommit(&challenge);
+        let verifier_transcript = &mut Transcript::new();
+        let verifier = VoleVerifier::<P>::reconstruct(&decom, &challenge, verifier_transcript);
+
+        assert_eq!(verifier.extended_witness_length(), witness);
+        assert_eq!(verifier.witness_voles().len(), witness);
+        // This will panic if there's a length problem:
+        verifier.mask_voles();
+        assert_eq!(
+            challenge,
+            verifier_transcript.extract_decommitment_challenge::<P>()
+        );
+    }
+
+    macro_rules! make_tests {
+        (mod $name:ident { params = $params:ty $(,)? }) => {
+            mod $name {
+                use super::*;
+                #[test]
+                fn everything_is_the_expected_size() {
+                    super::everything_is_the_expected_size::<$params>();
+                }
+            }
+        };
+    }
+
+    make_tests! { mod binary_128_bit { params = Binary128Bit } }
+    make_tests! { mod binary_256_bit { params = Binary256Bit } }
+}

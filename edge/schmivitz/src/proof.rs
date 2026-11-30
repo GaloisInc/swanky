@@ -463,7 +463,6 @@ mod tests {
     use crate::{
         circuit::load_circuit_prover,
         vole::functionality::{VoleProver, VoleVerifier},
-        vole::insecure::{InsecureCommitments, InsecureVole},
     };
 
     use super::{Circuit, Proof};
@@ -473,7 +472,7 @@ mod tests {
         circuit_bytes: &'static str,
         private_input_bytes: &'static str,
     ) -> Result<(
-        Result<Proof<InsecureVole<P>, InsecureCommitments<P>>>,
+        Result<Proof<VoleProver<P>, VoleVerifier<P>>>,
         Circuit,
     )>
     where
@@ -489,8 +488,7 @@ mod tests {
         let circuit = load_circuit_prover(&mut circuit_cursor, &private_input_path)?;
         let rng = &mut rng();
 
-        let proof =
-            Proof::<InsecureVole<P>, InsecureCommitments<P>>::prove_with_circuit(&circuit, rng);
+        let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit(&circuit, rng);
         Ok((proof, circuit))
     }
 
@@ -768,10 +766,8 @@ mod tests {
         let small_circuit = load_circuit_prover(small_circuit_text, &private_input_path)?;
         let rng = &mut rng();
 
-        let proof = Proof::<InsecureVole<P>, InsecureCommitments<P>>::prove_with_circuit::<_>(
-            &small_circuit,
-            rng,
-        )?;
+        let proof =
+            Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit::<_>(&small_circuit, rng)?;
 
         assert!(proof.verify_with_circuit(&small_circuit).is_ok());
 
