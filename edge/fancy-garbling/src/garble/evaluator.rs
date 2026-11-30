@@ -54,7 +54,7 @@ impl<W: BinaryWireLabel> FancyBinary for Evaluator<W> {
         let gate_num = self.current_gate();
         let gate0 = channel.read()?;
         let gate1 = channel.read()?;
-        Ok(W::evaluate_and_gate(gate_num, x, y, &gate0, &gate1))
+        Ok(W::evaluate_and_gate(gate_num, *x, *y, gate0, gate1))
     }
 
     fn xor(&mut self, x: &Self::Item, y: &Self::Item) -> Self::Item {

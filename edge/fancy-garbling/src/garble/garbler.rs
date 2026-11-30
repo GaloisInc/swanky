@@ -59,7 +59,7 @@ impl<W: WireLabel<F2>, RNG> Fancy for Garbler<W, RNG> {
 impl<W: BinaryWireLabel, RNG: CryptoRng> FancyBinary for Garbler<W, RNG> {
     fn and(&mut self, x: &Self::Item, y: &Self::Item, channel: &mut Channel) -> Result<Self::Item> {
         let gate_num = self.current_gate();
-        let (gate0, gate1, z) = W::garble_and_gate(gate_num, x, y, &self.delta);
+        let (gate0, gate1, z) = W::garble_and_gate(gate_num, *x, *y, self.delta);
         channel.write(&gate0)?;
         channel.write(&gate1)?;
         Ok(z)

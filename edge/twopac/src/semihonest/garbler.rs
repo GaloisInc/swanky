@@ -111,7 +111,7 @@ impl<
 
         for _ in 0..n {
             let delta = self.garbler.delta();
-            let (zero, one) = Wire::constant(F2::ONE, &delta, &mut self.rng);
+            let (zero, one) = Wire::constant(F2::ONE, delta, &mut self.rng);
             wires.push(zero);
             inputs.push([zero.to_repr(), one.to_repr()]);
         }

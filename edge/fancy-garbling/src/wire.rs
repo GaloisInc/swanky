@@ -22,13 +22,12 @@ pub trait BinaryWireLabel: WireLabel<F2> + ConditionallySelectable {
     ///
     /// Outputs a tuple consisting of the two gates (that should be transfered to the evaluator)
     /// and the next wirelabel for the garbler.
-    fn garble_and_gate(gate_num: usize, a: &Self, b: &Self, delta: &Self) -> (U8x16, U8x16, Self);
+    fn garble_and_gate(gate_num: usize, a: Self, b: Self, delta: Self) -> (U8x16, U8x16, Self);
 
     /// Evaluates an 'and' gate given two inputs wires and two half-gates from the garbler.
     ///
     /// Outputs C = A & B
-    fn evaluate_and_gate(gate_num: usize, a: &Self, b: &Self, gate0: &U8x16, gate1: &U8x16)
-    -> Self;
+    fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, gate0: U8x16, gate1: U8x16) -> Self;
 }
 
 /// A trait that defines a wirelabel as used in garbled circuits.
@@ -69,5 +68,5 @@ pub trait WireLabel<FF: FiniteField>:
 
     /// Computes a [`WireLabel`] for `x`, returning both the zero
     /// [`WireLabel`] as well as the [`WireLabel`] for `x`.
-    fn constant<RNG: CryptoRng>(x: FF, delta: &Self, rng: &mut RNG) -> (Self, Self);
+    fn constant<RNG: CryptoRng>(x: FF, delta: Self, rng: &mut RNG) -> (Self, Self);
 }
