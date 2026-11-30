@@ -1,11 +1,14 @@
-//! `fancy-garbling` provides boolean and arithmetic garbling capabilities.
-#![allow(non_snake_case)]
+//! Implementation of two-party garbled circuits.
+//!
+//! The core types are [`Garbler`] and [`Evaluator`], which implement the
+//! circuit garbler and garbled circuit evaluator, respectively. These work in a
+//! _streaming_ fashion, with [`Garbler`] sending the garbled gates over the
+//! wire as it garbles them, and [`Evaluator`] evaluating the garbled gates as
+//! it receives them. For _static_ garbling, see [`classic::GarbledCircuit`].
 #![deny(missing_docs)]
-// TODO: when https://git.io/JYTnW gets stabilized add the readme as module docs.
 
 pub mod classic;
 mod garble;
-pub mod util;
 mod wire;
 
 pub use crate::garble::{Evaluator, Garbler};

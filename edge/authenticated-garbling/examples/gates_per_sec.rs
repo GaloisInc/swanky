@@ -58,8 +58,8 @@ impl<F: FancyBinary> CircuitOutputMapper<F> for And {
 fn stats<'a, C>(name: &str, circuit: &'a C) -> Result<()>
 where
     C: CircuitInputMapper<CircuitAnalyzer>
-        + CircuitInputMapper<SemiHonestGarbler<SwankyRng, WireMod2>>
-        + CircuitOutputMapper<SemiHonestGarbler<SwankyRng, WireMod2>>
+        + CircuitInputMapper<SemiHonestGarbler<WireMod2, SwankyRng>>
+        + CircuitOutputMapper<SemiHonestGarbler<WireMod2, SwankyRng>>
         + CircuitInputMapper<SemiHonestEvaluator<WireMod2>>
         + CircuitOutputMapper<SemiHonestEvaluator<WireMod2>>
         + CircuitInputMapper<WirePreProcessor<PartyGarbler>>
@@ -85,7 +85,8 @@ where
 
     println!("=== Classic Garbling ===");
     let t = Instant::now();
-    let (encoder, gc, _) = GarbledCircuit::garble::<WireMod2, _, _>(circuit, SwankyRng::new())?;
+    let mut rng = SwankyRng::new();
+    let (encoder, gc) = GarbledCircuit::<WireMod2>::garble(circuit, &mut rng)?;
     let time = t.elapsed();
     println!("Garbler: {:?}", time);
     println!(
@@ -95,9 +96,9 @@ where
 
     let xs = encoder.encode_inputs(&inputs);
     let t = Instant::now();
-    let ys = gc.eval_to_wirelabels(
+    let ys = gc.eval(
         circuit,
-        <C as CircuitInputMapper<SemiHonestEvaluator<_>>>::map(circuit, xs.clone()),
+        <C as CircuitInputMapper<SemiHonestEvaluator<_>>>::map(circuit, xs),
     )?;
     black_box(ys);
     let time = t.elapsed();
@@ -109,7 +110,7 @@ where
 
     println!("=== Streaming Garbling ===");
 
-    let mut gb = SemiHonestGarbler::<_, WireMod2>::new(SwankyRng::new());
+    let mut gb = SemiHonestGarbler::<WireMod2, _>::new(SwankyRng::new());
     let mut ev = SemiHonestEvaluator::<WireMod2>::new();
     let ((mut gb, zeros), (mut ev, wires)) = swanky_channel::local::local_channel_pair(
         |channel| {
