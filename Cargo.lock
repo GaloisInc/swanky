@@ -2153,18 +2153,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "swanky-block"
-version = "0.6.0"
-dependencies = [
- "bytemuck",
- "criterion",
- "rand",
- "serde",
- "swanky-rng",
- "vectoreyes",
-]
-
-[[package]]
 name = "swanky-channel"
 version = "0.6.0"
 dependencies = [

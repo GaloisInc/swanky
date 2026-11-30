@@ -12,7 +12,6 @@ members = [
   "edge/authenticated-bits",
   "edge/authenticated-garbling",
   "edge/bit-matrix-transpose",
-  "edge/block",
   "edge/cointoss",
   "edge/cr-hash",
   "edge/diet-mac-and-cheese",
