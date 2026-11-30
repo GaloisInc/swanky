@@ -7,7 +7,7 @@ use crate::{
 };
 use core::marker::PhantomData;
 use fancy_traits::{CircuitInputMapper, CircuitOutputMapper, FancyOutput};
-use rand::CryptoRng;
+use rand::{CryptoRng, SeedableRng};
 use swanky_channel::Channel;
 use swanky_error::Result;
 use swanky_field_binary::F2;
@@ -45,12 +45,12 @@ impl<W: WireLabel<F2>> GarbledCircuit<W> {
     /// wirelabels, and the garbled circuit itself.
     pub fn garble<
         C: CircuitInputMapper<Garbler<W, RNG>> + CircuitOutputMapper<Garbler<W, RNG>>,
-        RNG: CryptoRng,
+        RNG: CryptoRng + SeedableRng,
     >(
         circuit: &C,
-        rng: RNG,
+        rng: &mut RNG,
     ) -> Result<(Encoder<W>, Self)> {
-        let mut garbler = Garbler::new(rng);
+        let mut garbler = Garbler::new(rng.fork());
 
         // Produce zero wirelabels for the inputs.
         let inputs = (0..circuit.ninputs())

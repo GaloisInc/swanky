@@ -17,8 +17,9 @@ fn bench_garble_binary<
     circuit: &C,
 ) {
     c.bench_function(&format!("garble::{name} (2)"), move |bench| {
+        let mut rng = SwankyRng::new();
         bench.iter(|| {
-            let gb = GarbledCircuit::garble(circuit, SwankyRng::new()).unwrap();
+            let gb = GarbledCircuit::garble(circuit, &mut rng).unwrap();
             black_box(gb);
         });
     });
@@ -35,8 +36,8 @@ fn bench_eval_binary<
     circuit: &C,
 ) {
     c.bench_function(&format!("eval::{name} (2)"), move |bench| {
-        let mut rng = rand::rng();
-        let (encoder, gc) = GarbledCircuit::garble(circuit, SwankyRng::new()).unwrap();
+        let mut rng = SwankyRng::new();
+        let (encoder, gc) = GarbledCircuit::garble(circuit, &mut rng).unwrap();
         let inputs = (0..<C as CircuitInputMapper<Garbler<_, _>>>::ninputs(circuit))
             .map(|_| rng.random())
             .collect::<Vec<_>>();

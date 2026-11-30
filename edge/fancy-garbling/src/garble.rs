@@ -59,10 +59,11 @@ mod nonstreaming {
     >(
         circuit: &Ex,
     ) {
+        let mut rng = SwankyRng::new();
         for _ in 0..16 {
             let (inputs, expected) = super::helpers::plaintext(circuit);
 
-            let (en, ev) = GarbledCircuit::garble(circuit, SwankyRng::new()).unwrap();
+            let (en, ev) = GarbledCircuit::garble(circuit, &mut rng).unwrap();
 
             let xs = en.encode_inputs(&inputs);
             let decoded = ev

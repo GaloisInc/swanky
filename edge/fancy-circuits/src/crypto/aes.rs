@@ -143,8 +143,9 @@ mod test {
         use swanky_rng::SwankyRng;
 
         let aes = Aes128::new();
+        let mut rng = SwankyRng::new();
 
-        let (encoder, gc) = GarbledCircuit::<WireMod2>::garble(&aes, SwankyRng::new()).unwrap();
+        let (encoder, gc) = GarbledCircuit::<WireMod2>::garble(&aes, &mut rng).unwrap();
         let inputs = encoder.encode_inputs(&vec![F2::ZERO; 256]);
         let key = inputs[..128].try_into().unwrap();
         let block = inputs[128..].try_into().unwrap();

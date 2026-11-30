@@ -85,7 +85,8 @@ where
 
     println!("=== Classic Garbling ===");
     let t = Instant::now();
-    let (encoder, gc) = GarbledCircuit::<WireMod2>::garble(circuit, SwankyRng::new())?;
+    let mut rng = SwankyRng::new();
+    let (encoder, gc) = GarbledCircuit::<WireMod2>::garble(circuit, &mut rng)?;
     let time = t.elapsed();
     println!("Garbler: {:?}", time);
     println!(
