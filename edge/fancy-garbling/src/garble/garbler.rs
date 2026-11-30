@@ -10,7 +10,7 @@ use vectoreyes::U8x16;
 ///
 /// This is the party that produces the garbled circuit to be evaluated by an
 /// [`crate::Evaluator`].
-pub struct Garbler<RNG, W> {
+pub struct Garbler<W, RNG> {
     // Zero wirelabel used for binary negation.
     zero: W,
     delta: W,
@@ -18,7 +18,7 @@ pub struct Garbler<RNG, W> {
     rng: RNG,
 }
 
-impl<RNG: CryptoRng, W: WireLabel<F2>> Garbler<RNG, W> {
+impl<W: WireLabel<F2>, RNG: CryptoRng> Garbler<W, RNG> {
     /// Create a new [`Garbler`].
     pub fn new(mut rng: RNG) -> Self {
         let delta = W::rand_delta(&mut rng);
@@ -52,11 +52,11 @@ impl<RNG: CryptoRng, W: WireLabel<F2>> Garbler<RNG, W> {
     }
 }
 
-impl<RNG: CryptoRng, W: WireLabel<F2>> Fancy for Garbler<RNG, W> {
+impl<W: WireLabel<F2>, RNG> Fancy for Garbler<W, RNG> {
     type Item = W;
 }
 
-impl<RNG: CryptoRng, W: BinaryWireLabel> FancyBinary for Garbler<RNG, W> {
+impl<W: BinaryWireLabel, RNG: CryptoRng> FancyBinary for Garbler<W, RNG> {
     fn and(&mut self, x: &Self::Item, y: &Self::Item, channel: &mut Channel) -> Result<Self::Item> {
         let gate_num = self.current_gate();
         let (gate0, gate1, z) = W::garble_and_gate(gate_num, x, y, &self.delta);
@@ -74,7 +74,7 @@ impl<RNG: CryptoRng, W: BinaryWireLabel> FancyBinary for Garbler<RNG, W> {
     }
 }
 
-impl<RNG: CryptoRng, W: WireLabel<F2>> FancyConstant<F2> for Garbler<RNG, W> {
+impl<W: WireLabel<F2>, RNG> FancyConstant<F2> for Garbler<W, RNG> {
     fn constant(&mut self, x: F2) -> Self::Item {
         if x.into() {
             // `self.zero` corresponds to the zero wirelabel associated with the
@@ -87,7 +87,7 @@ impl<RNG: CryptoRng, W: WireLabel<F2>> FancyConstant<F2> for Garbler<RNG, W> {
     }
 }
 
-impl<RNG: CryptoRng, W: WireLabel<F2>> FancyEncode<F2> for Garbler<RNG, W> {
+impl<W: WireLabel<F2>, RNG: CryptoRng> FancyEncode<F2> for Garbler<W, RNG> {
     fn encode_many(&mut self, values: &[F2], channel: &mut Channel) -> Result<Vec<Self::Item>> {
         let mut zeros = Vec::with_capacity(values.len());
         for x in values.iter() {
@@ -100,7 +100,7 @@ impl<RNG: CryptoRng, W: WireLabel<F2>> FancyEncode<F2> for Garbler<RNG, W> {
     }
 }
 
-impl<RNG: CryptoRng, W: WireLabel<F2>> FancyOutput<F2> for Garbler<RNG, W> {
+impl<W: WireLabel<F2>, RNG: CryptoRng> FancyOutput<F2> for Garbler<W, RNG> {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
         let i = self.current_gate();
         for k in 0..2 {

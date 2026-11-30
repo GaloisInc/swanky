@@ -52,8 +52,8 @@ mod nonstreaming {
         W: WireLabel<F2>,
         Ex: CircuitInputMapper<Dummy>
             + CircuitOutputMapper<Dummy>
-            + CircuitInputMapper<Garbler<SwankyRng, W>>
-            + CircuitOutputMapper<Garbler<SwankyRng, W>>
+            + CircuitInputMapper<Garbler<W, SwankyRng>>
+            + CircuitOutputMapper<Garbler<W, SwankyRng>>
             + CircuitInputMapper<Evaluator<W>>
             + CircuitOutputMapper<Evaluator<W>>,
     >(
@@ -103,8 +103,8 @@ mod streaming {
         W: WireLabel<F2> + Send,
         Ex: CircuitInputMapper<Dummy>
             + CircuitOutputMapper<Dummy>
-            + CircuitInputMapper<Garbler<SwankyRng, W>>
-            + CircuitOutputMapper<Garbler<SwankyRng, W>>
+            + CircuitInputMapper<Garbler<W, SwankyRng>>
+            + CircuitOutputMapper<Garbler<W, SwankyRng>>
             + CircuitInputMapper<Evaluator<W>>
             + CircuitOutputMapper<Evaluator<W>>
             + Send

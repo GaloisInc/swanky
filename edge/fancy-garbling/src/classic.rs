@@ -44,7 +44,7 @@ impl GarbledCircuit {
     ///    associated underlying values.
     pub fn garble<
         Wire: WireLabel<F2>,
-        C: CircuitInputMapper<Garbler<RNG, Wire>> + CircuitOutputMapper<Garbler<RNG, Wire>>,
+        C: CircuitInputMapper<Garbler<Wire, RNG>> + CircuitOutputMapper<Garbler<Wire, RNG>>,
         RNG: CryptoRng,
     >(
         circuit: &C,

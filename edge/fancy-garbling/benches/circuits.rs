@@ -58,7 +58,7 @@ fn bench_eval_sha_256(c: &mut Criterion) {
     let (en, gc, _) = GarbledCircuit::garble::<WireMod2, _, _>(&sha256, SwankyRng::new()).unwrap();
     let inputs = en.encode_inputs(&vec![F2::ZERO; 768]);
     let (block, chain) = <Sha256CompressionFunction as CircuitInputMapper<
-        Garbler<SwankyRng, WireMod2>,
+        Garbler<WireMod2, SwankyRng>,
     >>::map(&sha256, inputs);
     c.bench_function("eval::sha256", move |bench| {
         bench.iter(|| gc.eval_to_wirelabels(&sha256, (block, chain)))

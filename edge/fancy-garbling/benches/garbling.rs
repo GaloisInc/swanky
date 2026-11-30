@@ -9,8 +9,8 @@ use swanky_error::Result;
 use swanky_rng::SwankyRng;
 
 fn bench_garble_binary<
-    C: CircuitInputMapper<Garbler<SwankyRng, WireMod2>>
-        + CircuitOutputMapper<Garbler<SwankyRng, WireMod2>>,
+    C: CircuitInputMapper<Garbler<WireMod2, SwankyRng>>
+        + CircuitOutputMapper<Garbler<WireMod2, SwankyRng>>,
 >(
     c: &mut Criterion,
     name: &str,
@@ -25,8 +25,8 @@ fn bench_garble_binary<
 }
 
 fn bench_eval_binary<
-    C: CircuitInputMapper<Garbler<SwankyRng, WireMod2>>
-        + CircuitOutputMapper<Garbler<SwankyRng, WireMod2>>
+    C: CircuitInputMapper<Garbler<WireMod2, SwankyRng>>
+        + CircuitOutputMapper<Garbler<WireMod2, SwankyRng>>
         + CircuitInputMapper<Evaluator<WireMod2>>
         + CircuitOutputMapper<Evaluator<WireMod2>>,
 >(

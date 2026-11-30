@@ -12,20 +12,20 @@ use vectoreyes::U8x16;
 
 /// Semi-honest garbler.
 pub struct Garbler<RNG, OT, Wire> {
-    garbler: Gb<RNG, Wire>,
+    garbler: Gb<Wire, RNG>,
     ot: OT,
     rng: RNG,
 }
 
 impl<OT, RNG, Wire> std::ops::Deref for Garbler<RNG, OT, Wire> {
-    type Target = Gb<RNG, Wire>;
+    type Target = Gb<Wire, RNG>;
     fn deref(&self) -> &Self::Target {
         &self.garbler
     }
 }
 
 impl<OT, RNG, Wire> std::ops::DerefMut for Garbler<RNG, OT, Wire> {
-    fn deref_mut(&mut self) -> &mut Gb<RNG, Wire> {
+    fn deref_mut(&mut self) -> &mut Gb<Wire, RNG> {
         &mut self.garbler
     }
 }

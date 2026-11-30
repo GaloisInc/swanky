@@ -58,8 +58,8 @@ impl<F: FancyBinary> CircuitOutputMapper<F> for And {
 fn stats<'a, C>(name: &str, circuit: &'a C) -> Result<()>
 where
     C: CircuitInputMapper<CircuitAnalyzer>
-        + CircuitInputMapper<SemiHonestGarbler<SwankyRng, WireMod2>>
-        + CircuitOutputMapper<SemiHonestGarbler<SwankyRng, WireMod2>>
+        + CircuitInputMapper<SemiHonestGarbler<WireMod2, SwankyRng>>
+        + CircuitOutputMapper<SemiHonestGarbler<WireMod2, SwankyRng>>
         + CircuitInputMapper<SemiHonestEvaluator<WireMod2>>
         + CircuitOutputMapper<SemiHonestEvaluator<WireMod2>>
         + CircuitInputMapper<WirePreProcessor<PartyGarbler>>
@@ -109,7 +109,7 @@ where
 
     println!("=== Streaming Garbling ===");
 
-    let mut gb = SemiHonestGarbler::<_, WireMod2>::new(SwankyRng::new());
+    let mut gb = SemiHonestGarbler::<WireMod2, _>::new(SwankyRng::new());
     let mut ev = SemiHonestEvaluator::<WireMod2>::new();
     let ((mut gb, zeros), (mut ev, wires)) = swanky_channel::local::local_channel_pair(
         |channel| {
