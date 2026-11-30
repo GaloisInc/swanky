@@ -1,7 +1,6 @@
 use rand_core::{Infallible, TryCryptoRng, TryRng};
+use strobe_rs::{SecParam, Strobe};
 use zeroize::Zeroize;
-
-use crate::strobe::Strobe128;
 
 fn encode_u64(x: u64) -> [u8; 8] {
     use byteorder::{ByteOrder, LittleEndian};
@@ -52,7 +51,7 @@ fn encode_usize_as_u32(x: usize) -> [u8; 4] {
 /// Merlin](https://merlin.cool/use/index.html) section.
 #[derive(Clone, Zeroize)]
 pub struct Transcript {
-    strobe: Strobe128,
+    strobe: Strobe,
 }
 
 impl Transcript {
@@ -80,7 +79,7 @@ impl Transcript {
         }
 
         let mut transcript = Transcript {
-            strobe: Strobe128::new(MERLIN_PROTOCOL_LABEL),
+            strobe: Strobe::new(MERLIN_PROTOCOL_LABEL, SecParam::B128),
         };
         transcript.append_message(b"dom-sep", label);
 
@@ -280,7 +279,7 @@ impl Transcript {
 /// [rekey_with_witness_bytes]: TranscriptRngBuilder::rekey_with_witness_bytes
 /// [finalize]: TranscriptRngBuilder::finalize
 pub struct TranscriptRngBuilder {
-    strobe: Strobe128,
+    strobe: Strobe,
 }
 
 impl TranscriptRngBuilder {
@@ -350,7 +349,7 @@ impl TranscriptRngBuilder {
 /// Randomness](https://merlin.cool/transcript/rng.html) section of
 /// the Merlin website.
 pub struct TranscriptRng {
-    strobe: Strobe128,
+    strobe: Strobe,
 }
 
 impl TryRng for TranscriptRng {
@@ -473,68 +472,49 @@ mod tests {
         }
     }
 
-    /// Check that the rand_core interface preserves Merlin's framing and
-    /// little-endian integer output against an independent STROBE implementation.
+    /// Outputs captured from Merlin's internal STROBE implementation before
+    /// replacing it with strobe-rs, including empty and multi-block RNG requests.
     #[test]
-    fn transcript_rng_matches_reference() {
+    fn transcript_rng_matches_legacy_outputs() {
         use rand_chacha::ChaCha20Rng;
         use rand_core::{Rng, SeedableRng};
 
         let mut transcript = Transcript::new(b"test RNG equivalence");
-        let mut reference = TestTranscript::new(b"test RNG equivalence");
         transcript.append_message(b"message", b"public data");
-        reference.append_message(b"message", b"public data");
 
         let mut rng = transcript
             .build_rng()
             .rekey_with_witness_bytes(b"witness", b"secret")
             .finalize(&mut ChaCha20Rng::from_seed([42; 32]));
 
-        reference.state.meta_ad(b"witness", false);
-        reference.state.meta_ad(&6u32.to_le_bytes(), true);
-        reference.state.key(b"secret", false);
-        let mut entropy = [0; 32];
-        ChaCha20Rng::from_seed([42; 32]).fill_bytes(&mut entropy);
-        reference.state.meta_ad(b"rng", false);
-        reference.state.key(&entropy, false);
-
-        fn reference_bytes<const N: usize>(state: &mut Strobe) -> [u8; N] {
-            let mut bytes = [0; N];
-            state.meta_ad(&(N as u32).to_le_bytes(), false);
-            state.prf(&mut bytes, false);
-            bytes
-        }
-
-        assert_eq!(
-            rng.next_u32(),
-            u32::from_le_bytes(reference_bytes(&mut reference.state))
-        );
-        assert_eq!(
-            rng.try_next_u32().unwrap(),
-            u32::from_le_bytes(reference_bytes(&mut reference.state))
-        );
-        assert_eq!(
-            rng.next_u64(),
-            u64::from_le_bytes(reference_bytes(&mut reference.state))
-        );
-        assert_eq!(
-            rng.try_next_u64().unwrap(),
-            u64::from_le_bytes(reference_bytes(&mut reference.state))
-        );
+        assert_eq!(rng.next_u32(), 3812027129);
+        assert_eq!(rng.try_next_u32().unwrap(), 1735803489);
+        assert_eq!(rng.next_u64(), 16406264038078371820);
+        assert_eq!(rng.try_next_u64().unwrap(), 8978102620410938226);
 
         for len in [0, 1, 31, 166, 1024] {
-            let mut actual = vec![0; len];
-            let mut expected = vec![0; len];
-            rng.fill_bytes(&mut actual);
-            reference.state.meta_ad(&(len as u32).to_le_bytes(), false);
-            reference.state.prf(&mut expected, false);
-            assert_eq!(actual, expected);
-
-            rng.try_fill_bytes(&mut actual).unwrap();
-            reference.state.meta_ad(&(len as u32).to_le_bytes(), false);
-            reference.state.prf(&mut expected, false);
-            assert_eq!(actual, expected);
+            let mut bytes = vec![0; len];
+            rng.fill_bytes(&mut bytes);
+            rng.try_fill_bytes(&mut bytes).unwrap();
         }
+
+        let mut bytes = [0; 32];
+        rng.fill_bytes(&mut bytes);
+        assert_eq!(
+            bytes,
+            [
+                161, 248, 178, 33, 21, 251, 229, 90, 5, 202, 241, 8, 221, 93, 12, 252, 246, 174,
+                177, 128, 125, 19, 234, 202, 62, 225, 25, 174, 125, 42, 247, 41,
+            ]
+        );
+        transcript.challenge_bytes(b"challenge", &mut bytes);
+        assert_eq!(
+            bytes,
+            [
+                86, 34, 25, 14, 66, 163, 63, 87, 247, 7, 185, 220, 155, 66, 77, 11, 248, 127, 152,
+                82, 64, 230, 126, 179, 159, 75, 237, 111, 165, 105, 36, 72,
+            ]
+        );
     }
 
     #[test]

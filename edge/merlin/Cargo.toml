@@ -13,8 +13,8 @@ features = ["nightly"]
 [dependencies]
 byteorder = { version = "1.5.0", default-features = false }
 hex = { version = "0.4.3", default-features = false, optional = true }
-keccak = { version = "0.2.2", default-features = false }
 rand_core.workspace = true
+strobe-rs = "0.13.0"
 zeroize = { version = "1.9.2", default-features = false, features = ["zeroize_derive"] }
 
 [lints]
@@ -29,4 +29,3 @@ std = ["byteorder/std"]
 [dev-dependencies]
 curve25519-dalek.workspace = true
 rand_chacha.workspace = true
-strobe-rs = "0.13.0"
