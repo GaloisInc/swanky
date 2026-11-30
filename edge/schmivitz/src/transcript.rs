@@ -1,5 +1,6 @@
 //! Protocol transcript operations shared by the proof and VOLE implementations.
 
+use rand::{CryptoRng, Rng};
 use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
 use swanky_serialization::CanonicalSerialize;
@@ -8,9 +9,10 @@ use swanky_sieve_ir_parser::WireId;
 use crate::parameters::{
     FLambda, FieldSize, Params, RepetitionParam, SecurityParam, SecurityParamBytes, SmallVoleSize,
 };
+use crate::vole::AsSecretBytes;
 use crate::vole::commit_reconstruct::Corrections;
 use crate::vole::consistency_check::HashConsistency;
-use crate::vole::crypto_primitives::{Chall1, Com, H1, IV};
+use crate::vole::crypto_primitives::{Chall1, Com, H1, IV, Seed};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 
@@ -57,6 +59,26 @@ impl Transcript {
         self.0
             .challenge_bytes(b"statement signature", &mut signature);
         signature
+    }
+
+    /// Derive private VOLE randomness from the current transcript, witness, and
+    /// external RNG. Rekeying operates on a private fork, leaving the public
+    /// transcript unchanged so the verifier can replay it without the witness.
+    pub(crate) fn vole_seed_and_iv<P: Params>(
+        &self,
+        secret: &impl AsSecretBytes,
+        external_rng: &mut impl CryptoRng,
+    ) -> (Seed<P>, IV) {
+        let mut rng = self
+            .0
+            .build_rng()
+            .rekey_with_witness_bytes(b"vole witness", &secret.as_bytes())
+            .finalize(external_rng);
+        let mut seed = Seed::<P>::default();
+        let mut iv = IV::default();
+        rng.fill_bytes(&mut seed);
+        rng.fill_bytes(&mut iv);
+        (seed, iv)
     }
 
     /// Commit to the VOLE setup and derive the first FAEST challenge.
@@ -185,5 +207,36 @@ impl<P: Params> ChiGenerator<P> {
     pub(crate) fn next(&mut self) -> FLambda<P> {
         self.power_of_chi *= self.chi;
         self.power_of_chi
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Transcript;
+    use crate::parameters::{Binary128Bit, Params};
+    use hybrid_array::Array;
+    use swanky_field::FiniteRing;
+    use swanky_field_binary::F2;
+
+    #[test]
+    fn vole_rng_binds_witness_and_transcript() {
+        // Prove/verify tests can still pass if randomness derivation ignores the
+        // witness or transcript, so check that this wrapper incorporates both.
+        let mut transcript = Transcript::new();
+        transcript.append_public_values::<Binary128Bit>();
+        let secret = vec![F2::ONE, F2::ZERO];
+        let derive_vole_seed_and_iv = |transcript: &Transcript, secret: &Vec<F2>| {
+            let rng = &mut Binary128Bit::new_prng(&Array::from_fn(|_| 42));
+            transcript.vole_seed_and_iv::<Binary128Bit>(secret, rng)
+        };
+
+        let baseline = derive_vole_seed_and_iv(&transcript, &secret);
+        assert_ne!(
+            baseline,
+            derive_vole_seed_and_iv(&transcript, &vec![F2::ZERO, F2::ONE])
+        );
+
+        transcript.append_witness_commitment(&[F2::ONE]);
+        assert_ne!(baseline, derive_vole_seed_and_iv(&transcript, &secret));
     }
 }

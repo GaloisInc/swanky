@@ -65,9 +65,6 @@ pub trait Params: Clone + Copy + core::fmt::Debug + Default + 'static {
     /// The size of a `Chall1` in bytes.
     type Chall1Bytes: ArraySize;
 
-    /// The size of an `H3` digest in bytes.
-    type H3Bytes: ArraySize;
-
     /// The number of `Corrections`, $`\tau - 1`$.
     type CorrectionsCount: ArraySize;
 
@@ -142,9 +139,6 @@ pub(crate) type ComBytes<P> = <P as Params>::ComBytes;
 /// Convenience type to access [`Params::Chall1Bytes`].
 pub(crate) type Chall1Bytes<P> = <P as Params>::Chall1Bytes;
 
-/// Convenience type to access [`Params::H3Bytes`].
-pub(crate) type H3Bytes<P> = <P as Params>::H3Bytes;
-
 /// Convenience type to access [`Params::CorrectionsCount`].
 pub(crate) type CorrectionsCount<P> = <P as Params>::CorrectionsCount;
 
@@ -196,7 +190,6 @@ macro_rules! declare_binary_extension_params {
 
             type ComBytes = Prod<Self::SecurityParamBytes, U2>;
             type Chall1Bytes = Prod<Self::SecurityParamBytes, U6>;
-            type H3Bytes = Sum<Self::SecurityParamBytes, U16>;
             type CorrectionsCount = Sub1<Self::RepetitionParam>;
             type SecurityParamPadded = Sum<Self::SecurityParam, B>;
             type MaskLength = Prod<Self::RepetitionParam, SmallVoleSize>;

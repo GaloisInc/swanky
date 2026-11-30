@@ -5,6 +5,7 @@ use crate::parameters::{FLambda, MaskLength, Params, RepetitionParam, SecurityPa
 use crate::vole::functionality::{PartialDecommitment, VoleProver, VoleVerifier};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
+use rand::CryptoRng;
 use swanky_error::{ErrorKind, Result, bail};
 use swanky_field_binary::{F2, F8b};
 
@@ -13,16 +14,23 @@ use swanky_field_binary::{F2, F8b};
 impl<P: Params> VoleProver<P> {
     /// Create witness and mask correlations for a proof, binding their consistency
     /// values to the transcript. The transcript must already contain the public
-    /// statement context; the secret is used to derive the seed and IV.
+    /// statement context; the secret and external RNG derive the seed and IV.
     pub(crate) fn create_for_proof<Secret: AsSecretBytes>(
         extended_witness_length: usize,
         transcript: &mut Transcript,
         secret: &Secret,
+        rng: &mut impl CryptoRng,
     ) -> Self {
         log::info!("NB VOLES {:?}", extended_witness_length);
         let statement_sig = transcript.statement_signature::<P>();
 
-        let vole = VoleProver::create(&statement_sig, secret, extended_witness_length, transcript);
+        let vole = VoleProver::create(
+            &statement_sig,
+            secret,
+            extended_witness_length,
+            transcript,
+            rng,
+        );
 
         // Part of line 13.
         transcript.append_vole_consistency(&vole.u_tilda, &vole.h_v);
@@ -177,6 +185,7 @@ mod tests {
     use crate::parameters::{Binary128Bit, Binary256Bit, Params};
 
     use crate::Transcript;
+    use rand::rng;
     use swanky_field_binary::F2;
 
     use super::{VoleProver, VoleVerifier};
@@ -188,7 +197,7 @@ mod tests {
         let secret: Vec<F2> = Vec::new();
 
         let witness = 100;
-        let voles = VoleProver::<P>::create_for_proof(witness, transcript, &secret);
+        let voles = VoleProver::<P>::create_for_proof(witness, transcript, &secret, &mut rng());
 
         assert_eq!(voles.count(), witness + MaskLength::<P>::USIZE);
         assert_eq!(voles.witness_mask().len(), witness);

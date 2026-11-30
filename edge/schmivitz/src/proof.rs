@@ -107,7 +107,7 @@ where
         circuit: &C,
         private_input: &'a [F2],
         witness_size: Option<usize>,
-        _rng: &mut RNG,
+        rng: &mut RNG,
     ) -> Result<Self>
     // TODO: Get rid of max_wire_id
     where
@@ -145,6 +145,7 @@ where
             witness.len() + mask_vole_count,
             &mut transcript,
             &witness,
+            rng,
         );
         log::info!("2: VoleProver::create_for_proof: {:?}", t.elapsed());
 
@@ -442,7 +443,8 @@ mod tests {
     use swanky_field_binary::F2;
     use tempfile::tempdir;
 
-    use crate::circuit::load_circuit_prover;
+    use crate::circuit::{load_circuit_from_strings_prover, load_circuit_prover};
+    use hybrid_array::Array;
 
     use super::{Circuit, Proof};
 
@@ -557,6 +559,44 @@ mod tests {
         proof.witness_commitment[0] += swanky_field_binary::F2::ONE;
         assert!(proof.verify_with_circuit(&small_circuit).is_err());
 
+        Ok(())
+    }
+
+    fn proof_uses_external_randomness<P: Params>() -> Result<()>
+    where
+        F2: IsSubFieldOf<FLambda<P>>,
+    {
+        let private_input = "version 2.0.0;
+            private_input;
+            @type field 2;
+            @begin
+                < 1 >;
+                < 0 >;
+                < 1 >;
+                < 0 >;
+                < 1 >;
+            @end";
+        let circuit = load_circuit_from_strings_prover(SMALL_CIRCUIT, private_input)?;
+        let prove = |rng_seed| {
+            let rng = &mut P::new_prng(&Array::from_fn(|_| rng_seed));
+            Proof::<P>::prove_with_circuit(&circuit, rng)
+        };
+        let first = prove(42)?;
+        let repeated = prove(42)?;
+        let different = prove(43)?;
+
+        assert_eq!(first.witness_commitment, repeated.witness_commitment);
+        assert_eq!(
+            first.decommitment_challenge,
+            repeated.decommitment_challenge
+        );
+        assert_ne!(
+            first.decommitment_challenge,
+            different.decommitment_challenge
+        );
+        for proof in [&first, &repeated, &different] {
+            proof.verify_with_circuit(&circuit)?;
+        }
         Ok(())
     }
 
@@ -767,6 +807,10 @@ mod tests {
                 #[test]
                 fn proof_rejects_modified_witness_commitment() -> Result<()> {
                     super::proof_rejects_modified_witness_commitment::<$params>()
+                }
+                #[test]
+                fn proof_uses_external_randomness() -> Result<()> {
+                    super::proof_uses_external_randomness::<$params>()
                 }
                 #[test]
                 fn proof_requires_exact_number_of_challenges() -> Result<()> {

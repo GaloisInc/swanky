@@ -390,27 +390,17 @@ mod test {
 
     use super::*;
 
-    use std::iter::repeat_with;
-
     use crate::parameters::{FLambda, Params};
     use crate::vole::crypto_primitives::Chall3;
-    use crate::vole::crypto_primitives::H1;
-    use crate::vole::functionality::compute_seed_iv;
-    use rand::rng;
-    use swanky_field::FiniteRing;
-    use swanky_field_binary::F2;
+    use rand::Rng;
 
     fn test_vole_commit_reconstruct<P: Params>() {
-        let rng = &mut rng();
-        let secret = repeat_with(|| F2::random(rng))
-            .take(100)
-            .collect::<Vec<F2>>();
-        let pk = vec![1u8];
-
+        let rng = &mut P::new_prng(&Seed::<P>::from_fn(|_| 42));
+        let mut r = Seed::<P>::default();
+        let mut iv = IV::default();
+        rng.fill_bytes(&mut r);
+        rng.fill_bytes(&mut iv);
         let how_many = l_hat::<P>(1_000);
-
-        let mu: H1<P> = H1::hash(&pk);
-        let (r, iv) = compute_seed_iv::<P, _>(&secret, &mu);
 
         let VoleCommitment {
             h_com: _,

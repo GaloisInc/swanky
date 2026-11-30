@@ -373,7 +373,7 @@ mod tests {
     fn test_traverser(chi: F128b, max_higher_degree: usize) -> Traverser {
         let mut transcript = Transcript::new();
         let secret: Vec<F2> = Vec::new();
-        let voles = VoleProver::create_for_proof(0, &mut transcript, &secret);
+        let voles = VoleProver::create_for_proof(0, &mut transcript, &secret, &mut rng());
 
         ProverTraverser::new(Vec::new(), ChiGenerator::new(chi), voles, max_higher_degree).unwrap()
     }

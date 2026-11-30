@@ -1,5 +1,5 @@
 /*! Cryptographic primitives used for VOLE-it-HEAD */
-use crate::parameters::{Chall1Bytes, ComBytes, H3Bytes, Params, Prng, SecurityParamBytes, Xof};
+use crate::parameters::{Chall1Bytes, ComBytes, Params, Prng, SecurityParamBytes, Xof};
 use hybrid_array::Array;
 use rand::{Rng, TryRng, rand_core::Infallible};
 use sha3::digest::{ExtendableOutput, Update, XofReader};
@@ -175,36 +175,3 @@ pub(crate) type Chall1<P> = Array<u8, Chall1Bytes<P>>;
 
 /// Third challenge.
 pub(crate) type Chall3<P> = Array<u8, SecurityParamBytes<P>>;
-
-/// Hash digest for randomness and IV generation.
-///
-/// This should incorporate secret information or randomness (e.g. that only
-/// the verifier knows), to derive secret, per-proof values.
-#[derive(Clone, Default)]
-pub(crate) struct H3<P: Params>(Array<u8, H3Bytes<P>>);
-
-impl<P: Params> H3<P> {
-    /// Compute the [`H3`] hash from a slice of bytes.
-    #[allow(unused)]
-    pub(crate) fn hash(bytes: &[u8]) -> Self {
-        let mut out = Self::default();
-        hash::<P>(bytes, 3, &mut out.0);
-        out
-    }
-
-    /// Derive the [`H3`] hash from an instance of [`Xof`], which we assume
-    /// has already been updated with all relevant secret information.
-    pub(crate) fn from_xof(mut xof: Xof<P>) -> Self {
-        let mut out = Self::default();
-        // Append 0x3 for domain separation
-        xof.update(&[3u8]);
-        xof.finalize_xof_into(&mut out.0);
-        out
-    }
-}
-
-impl<P: Params> AsRef<Array<u8, H3Bytes<P>>> for H3<P> {
-    fn as_ref(&self) -> &Array<u8, H3Bytes<P>> {
-        &self.0
-    }
-}

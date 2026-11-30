@@ -7,9 +7,7 @@
 use std::time::Instant;
 
 use crate::Transcript;
-use crate::parameters::{
-    FLambda, Params, RepetitionParam, SecurityParam, SecurityParamBytes, SecurityParamPadded, Xof,
-};
+use crate::parameters::{FLambda, Params, RepetitionParam, SecurityParam, SecurityParamPadded};
 use crate::vole::AsSecretBytes;
 use crate::vole::DecommitmentSerde;
 use crate::vole::all_but_one_vc::{Decom, Pdecom};
@@ -18,37 +16,13 @@ use crate::vole::commit_reconstruct::{
     vole_open, vole_reconstruct,
 };
 use crate::vole::consistency_check::{HashConsistency, VoleHasher};
-use crate::vole::crypto_primitives::{Chall3, H1, H3, IV, Seed};
+use crate::vole::crypto_primitives::{Chall3, H1, IV};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
+use rand::CryptoRng;
 use rayon::prelude::*;
-use sha3::digest::Update;
 use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F8b};
-
-/// Compute a seed and initialization vection from secret key and hash of
-/// statement to prove.
-///
-/// NOTE: `mu` is coming from the FAEST spec but expected to change when doing
-/// more general circuits/polynomials. It's supposed to be a representation
-/// of the public components of the computation.
-pub(crate) fn compute_seed_iv<P: Params, Secret: AsSecretBytes>(
-    secret: &Secret,
-    mu: &H1<P>,
-) -> (Seed<P>, IV) {
-    let mut hasher = Xof::<P>::default();
-
-    hasher.update(secret.as_bytes().as_ref());
-    hasher.update(mu.as_ref());
-    let r_iv: H3<P> = H3::from_xof(hasher);
-
-    // Split hash digest into `r` and `iv`. These unwraps are safe because the
-    // lengths are fixed.
-    let (r_slice, iv_slice) = r_iv.as_ref().split_at(SecurityParamBytes::<P>::USIZE);
-    let r = r_slice.try_into().unwrap();
-    let iv = iv_slice.try_into().unwrap();
-    (r, iv)
-}
 
 fn bits_to_u8_many(bits: &[F2]) -> Vec<u8> {
     let mut idx = 0;
@@ -103,15 +77,16 @@ impl<P: Params> VoleProver<P> {
         // Corresponds to `ℓ` in the spec.
         extended_witness_len: usize,
         transcript: &mut Transcript,
+        rng: &mut impl CryptoRng,
     ) -> Self {
         // Line 2: Hash the statement signature.
         //
         // The output corresponds to `μ` in the spec.
         let hash_of_stmt = H1::hash(statement_sig);
 
-        // Line 3: Compute the seed and IV from the secret and the hash of the
-        // statement.
-        let (seed, iv) = compute_seed_iv(secret, &hash_of_stmt);
+        // Derive the seed and IV from a private transcript fork, the witness,
+        // and fresh external randomness.
+        let (seed, iv) = transcript.vole_seed_and_iv::<P>(secret, rng);
 
         // Line 5: Commit to the VOLEs.
         let t = Instant::now();
@@ -370,6 +345,7 @@ mod test {
             &secret,
             witness_length,
             &mut Transcript::new(),
+            rng,
         );
         let u = prover.u.clone();
         let v = prover.v.clone();
