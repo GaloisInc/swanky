@@ -144,8 +144,7 @@ mod test {
 
         let aes = Aes128::new();
 
-        let (encoder, gc, _) =
-            GarbledCircuit::garble::<WireMod2, _, _>(&aes, SwankyRng::new()).unwrap();
+        let (encoder, gc, _) = GarbledCircuit::<WireMod2>::garble(&aes, SwankyRng::new()).unwrap();
         let inputs = encoder.encode_inputs(&vec![F2::ZERO; 256]);
         let key = inputs[..128].try_into().unwrap();
         let block = inputs[128..].try_into().unwrap();

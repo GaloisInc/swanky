@@ -63,7 +63,7 @@ mod nonstreaming {
             let (inputs, expected) = super::helpers::plaintext(circuit);
 
             let (en, ev, output_mapping) =
-                GarbledCircuit::garble::<W, _, _>(circuit, SwankyRng::new()).unwrap();
+                GarbledCircuit::garble(circuit, SwankyRng::new()).unwrap();
 
             let xs = en.encode_inputs(&inputs);
             let wirelabels = ev

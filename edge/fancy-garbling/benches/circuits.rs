@@ -22,13 +22,13 @@ fn bench_aes_new(c: &mut Criterion) {
 fn bench_garble_aes(c: &mut Criterion) {
     let aes = Aes128::new();
     c.bench_function("garble::aes128", move |bench| {
-        bench.iter(|| GarbledCircuit::garble::<WireMod2, _, _>(&aes, SwankyRng::new()));
+        bench.iter(|| GarbledCircuit::<WireMod2>::garble(&aes, SwankyRng::new()));
     });
 }
 
 fn bench_eval_aes(c: &mut Criterion) {
     let aes = Aes128::new();
-    let (en, gc, _) = GarbledCircuit::garble::<WireMod2, _, _>(&aes, SwankyRng::new()).unwrap();
+    let (en, gc, _) = GarbledCircuit::<WireMod2>::garble(&aes, SwankyRng::new()).unwrap();
     let inputs = en.encode_inputs(&vec![F2::ZERO; 256]);
     let key = inputs[..128].try_into().unwrap();
     let block = inputs[128..].try_into().unwrap();
@@ -49,13 +49,13 @@ fn bench_sha_256_new(c: &mut Criterion) {
 fn bench_garble_sha_256(c: &mut Criterion) {
     let sha256 = Sha256CompressionFunction::new();
     c.bench_function("garble::sha256", move |bench| {
-        bench.iter(|| GarbledCircuit::garble::<WireMod2, _, _>(&sha256, SwankyRng::new()));
+        bench.iter(|| GarbledCircuit::<WireMod2>::garble(&sha256, SwankyRng::new()));
     });
 }
 
 fn bench_eval_sha_256(c: &mut Criterion) {
     let sha256 = Sha256CompressionFunction::new();
-    let (en, gc, _) = GarbledCircuit::garble::<WireMod2, _, _>(&sha256, SwankyRng::new()).unwrap();
+    let (en, gc, _) = GarbledCircuit::<WireMod2>::garble(&sha256, SwankyRng::new()).unwrap();
     let inputs = en.encode_inputs(&vec![F2::ZERO; 768]);
     let (block, chain) = <Sha256CompressionFunction as CircuitInputMapper<
         Garbler<WireMod2, SwankyRng>,

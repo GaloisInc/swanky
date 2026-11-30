@@ -6,6 +6,7 @@ use crate::{
     garble::{Evaluator, Garbler},
     wire::mod2::tweak,
 };
+use core::marker::PhantomData;
 use fancy_traits::{Circuit, CircuitInputMapper, CircuitOutputMapper, FancyOutput};
 use rand::CryptoRng;
 use swanky_channel::Channel;
@@ -19,15 +20,19 @@ use vectoreyes::U8x16;
 /// wirelabels.
 #[derive(Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub struct GarbledCircuit {
+pub struct GarbledCircuit<W> {
     blocks: Vec<U8x16>,
+    phantom: PhantomData<W>,
 }
 
-impl GarbledCircuit {
+impl<W: WireLabel<F2>> GarbledCircuit<W> {
     /// Create a [`GarbledCircuit`] from a vector of garbled rows and constant
     /// wirelabels.
     pub fn new(blocks: Vec<U8x16>) -> Self {
-        GarbledCircuit { blocks }
+        GarbledCircuit {
+            blocks,
+            phantom: PhantomData,
+        }
     }
 
     /// The number of garbled rows and constant wires in the garbled circuit.
@@ -43,13 +48,12 @@ impl GarbledCircuit {
     /// 3. An [`OutputMapping`] mapping for mapping output wirelabels to their
     ///    associated underlying values.
     pub fn garble<
-        Wire: WireLabel<F2>,
-        C: CircuitInputMapper<Garbler<Wire, RNG>> + CircuitOutputMapper<Garbler<Wire, RNG>>,
+        C: CircuitInputMapper<Garbler<W, RNG>> + CircuitOutputMapper<Garbler<W, RNG>>,
         RNG: CryptoRng,
     >(
         circuit: &C,
         rng: RNG,
-    ) -> swanky_error::Result<(Encoder<Wire>, Self, OutputMapping)> {
+    ) -> swanky_error::Result<(Encoder<W>, Self, OutputMapping<W>)> {
         let mut garbler = Garbler::new(rng);
 
         // Produce zero wirelabels for the inputs.
@@ -80,11 +84,11 @@ impl GarbledCircuit {
 
     /// Evaluate the garbled circuit on the provided inputs, mapping the output
     /// wirelabels to their associated values.
-    pub fn eval<Wire: WireLabel<F2>, C: CircuitOutputMapper<Evaluator<Wire>>>(
+    pub fn eval<C: CircuitOutputMapper<Evaluator<W>>>(
         &self,
         circuit: &C,
         inputs: C::Input,
-        output_mapping: &OutputMapping,
+        output_mapping: &OutputMapping<W>,
     ) -> swanky_error::Result<Vec<F2>> {
         let wirelabels = self.eval_to_wirelabels(circuit, inputs)?;
         output_mapping.to_outputs(&C::flatten(wirelabels))
@@ -92,7 +96,7 @@ impl GarbledCircuit {
 
     /// Evaluate the garbled circuit on the provided inputs, returning the
     /// output wirelabels.
-    pub fn eval_to_wirelabels<Wire: WireLabel<F2>, C: Circuit<Evaluator<Wire>>>(
+    pub fn eval_to_wirelabels<C: Circuit<Evaluator<W>>>(
         &self,
         circuit: &C,
         inputs: C::Input,
@@ -107,15 +111,15 @@ impl GarbledCircuit {
 /// Encoder for input wirelabels.
 #[derive(Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub struct Encoder<Wire> {
-    inputs: Vec<Wire>,
-    delta: Wire,
+pub struct Encoder<W> {
+    inputs: Vec<W>,
+    delta: W,
 }
 
-impl<Wire: WireLabel<F2>> Encoder<Wire> {
+impl<W: WireLabel<F2>> Encoder<W> {
     /// Make a new [`Encoder`] from a vector of zero wirelabels and the `Δ`
     /// wirelabel.
-    pub fn new(inputs: Vec<Wire>, delta: Wire) -> Self {
+    pub fn new(inputs: Vec<W>, delta: W) -> Self {
         Encoder { inputs, delta }
     }
 
@@ -124,7 +128,7 @@ impl<Wire: WireLabel<F2>> Encoder<Wire> {
     /// # Panics
     /// This panics if `inputs.len()` does not equal the expected number of
     /// garbler inputs.
-    pub fn encode_inputs(&self, inputs: &[F2]) -> Vec<Wire> {
+    pub fn encode_inputs(&self, inputs: &[F2]) -> Vec<W> {
         assert_eq!(inputs.len(), self.inputs.len());
         self.inputs
             .iter()
@@ -136,12 +140,15 @@ impl<Wire: WireLabel<F2>> Encoder<Wire> {
 
 /// A mapping of output wirelabels to their associated underlying values.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub struct OutputMapping(Vec<[U8x16; 2]>);
+pub struct OutputMapping<W> {
+    outputs: Vec<[U8x16; 2]>,
+    phantom: PhantomData<W>,
+}
 
-impl OutputMapping {
+impl<W: WireLabel<F2>> OutputMapping<W> {
     /// Construct a new [`OutputMapping`] from a slice of zero wirelabels and
     /// the `Δ` wirelabel.
-    pub fn new<Wire: WireLabel<F2>>(zeros: &[Wire], delta: Wire) -> Self {
+    pub fn new(zeros: &[W], delta: W) -> Self {
         let outputs = zeros
             .iter()
             .enumerate()
@@ -151,7 +158,10 @@ impl OutputMapping {
                 })
             })
             .collect::<Vec<_>>();
-        Self(outputs)
+        Self {
+            outputs,
+            phantom: PhantomData,
+        }
     }
 
     /// Map output wirelabels to their underlying values.
@@ -159,10 +169,7 @@ impl OutputMapping {
     /// # Errors
     /// This returns an error if it is unable to find a valid mapping for a
     /// given output wirelabel.
-    pub fn to_outputs<Wire: WireLabel<F2>>(
-        &self,
-        wirelabels: &[Wire],
-    ) -> swanky_error::Result<Vec<F2>> {
+    pub fn to_outputs(&self, wirelabels: &[W]) -> swanky_error::Result<Vec<F2>> {
         wirelabels
             .iter()
             .enumerate()
@@ -170,7 +177,7 @@ impl OutputMapping {
                 let mut decoded = None;
                 for k in 0..2 {
                     let hashed = wirelabel.hash(tweak(i as u64, k));
-                    if hashed == self.0[i][k as usize] {
+                    if hashed == self.outputs[i][k as usize] {
                         decoded = Some(k);
                         break;
                     }
@@ -241,8 +248,8 @@ impl std::io::Write for GarbledChannel {
     }
 }
 
-impl From<&GarbledCircuit> for GarbledChannel {
-    fn from(value: &GarbledCircuit) -> Self {
+impl<W> From<&GarbledCircuit<W>> for GarbledChannel {
+    fn from(value: &GarbledCircuit<W>) -> Self {
         Self {
             reader: Some(GarbledReader::new(&value.blocks)),
             writer: None,
