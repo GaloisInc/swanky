@@ -1,11 +1,11 @@
 use super::crypto_primitives::Chall1;
 use super::{AsSecretBytes, Chall3, RandomVoleP, RandomVoleV};
+use crate::Transcript;
 use crate::parameters::{FLambda, Params, RepetitionParam, SecurityParam};
 use crate::vole::functionality::{PartialDecommitment, VoleProver, VoleVerifier};
 use crate::vole::{MaskLength, SecurityParamBytes};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
-use merlin::Transcript;
 use rand::CryptoRng;
 use swanky_error::{ErrorKind, Result, bail};
 use swanky_field_binary::{F2, F8b};
@@ -26,17 +26,13 @@ impl<P: Params> RandomVoleP for VoleProver<P> {
         _rng: &mut impl CryptoRng, // TODO: remove `rng` parameter from this interface since its unused.
     ) -> (Self, Self::VoleChallenge) {
         log::info!("NB VOLES {:?}", extended_witness_length);
-        // FIXME(hamlinb): This appears to use `SECURITY_PARAM` *bytes* of entropy, rather than
-        // `SECURITY_PARAM` bits. Looks like we're squeezing too much. Clarify this.
-        let mut statement_sig: Array<_, SecurityParam<P>> = Default::default();
-        transcript.challenge_bytes(b"statement signature", &mut statement_sig);
+        let statement_sig = transcript.statement_signature::<P>();
 
         let vole = VoleProver::create(&statement_sig, secret, extended_witness_length, transcript);
         let chall = vole.chall1.clone();
 
         // Part of line 13.
-        transcript.append_message(b"u_tilda", &vole.u_tilda.as_bytes());
-        transcript.append_message(b"h_V", vole.h_v.as_ref());
+        transcript.append_vole_consistency(&vole.u_tilda, &vole.h_v);
 
         (vole, chall)
     }
@@ -99,14 +95,12 @@ impl<P: Params> RandomVoleV for VoleVerifier<P> {
         chall3: &Chall3<P>,
         transcript: &mut Transcript,
     ) -> Self {
-        let mut statement_sig: Array<_, SecurityParam<P>> = Default::default();
-        transcript.challenge_bytes(b"statement signature", &mut statement_sig);
+        let statement_sig = transcript.statement_signature::<P>();
 
         let verifier = VoleVerifier::create(&statement_sig, decom, chall3, transcript);
         assert_eq!(verifier.q.len(), verifier.l + SecurityParam::<P>::USIZE);
 
-        transcript.append_message(b"u_tilda", &verifier.u_tilda().as_bytes());
-        transcript.append_message(b"h_V", verifier.h_v().as_ref());
+        transcript.append_vole_consistency(verifier.u_tilda(), verifier.h_v());
 
         verifier
     }

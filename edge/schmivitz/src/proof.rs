@@ -20,24 +20,23 @@ use crate::higher_degree_commitment::{BatchProverAccumulator, BatchVerifierAccum
 use crate::vole::combine;
 use crate::vole::commit_reconstruct::l_hat;
 use crate::vole::functionality::{VoleProver, VoleVerifier};
-use crate::{circuit::Circuit, vole::DecommitmentSerde};
 use crate::{
+    Transcript,
     higher_degree_commitment::batch_verification::ZeroPolynomialCoefficients,
     parameters::{FLambda, Params, RepetitionParam, SecurityParamBytes},
     proof::{
         prover_preparer::{ProverPreparer, ProverPreparerParts},
         prover_traverser::{ProverTraverser, ProverTraverserParts},
-        transcript::ChiGenerator,
         verifier_traverser::{VerifierTraverser, VerifierTraverserParts},
     },
     vole::{AsSecretBytes, RandomVoleP, RandomVoleV},
 };
+use crate::{circuit::Circuit, vole::DecommitmentSerde};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 
 mod prover_preparer;
 mod prover_traverser;
-mod transcript;
 mod verifier_traverser;
 
 /// Zero-knowledge proof of knowledge of a circuit.
@@ -123,7 +122,7 @@ where
         RNG: CryptoRng,
     {
         let t = std::time::Instant::now();
-        let mut transcript = transcript::Transcript::new();
+        let mut transcript = Transcript::new();
         log::info!("0: load transcript: {:?}", t.elapsed());
 
         // Evaluate the circuit in the clear to get the full witness and all wire values
@@ -150,7 +149,7 @@ where
         // Get a set of (l + mask count + SECURITY_PARAM) random VOLEs
         let (voles, _vole_challenge) = VoleP::create(
             witness.len() + mask_vole_count,
-            transcript.as_mut(),
+            &mut transcript,
             &witness,
             rng,
         );
@@ -269,7 +268,7 @@ where
     where
         C: FancyCircuit<VerifierTraverser<P>, Input = ()>,
     {
-        let mut transcript = transcript::Transcript::new();
+        let mut transcript = Transcript::new();
         transcript.append_public_values::<P>();
 
         let t = std::time::Instant::now();
@@ -277,7 +276,7 @@ where
         let reconstructed_voles = VoleV::reconstruct(
             &self.partial_decommitment,
             &self.decommitment_challenge,
-            transcript.as_mut(),
+            &mut transcript,
         );
         self.validate_proof(&reconstructed_voles)?;
         log::info!("1: VoleV::reconstruct: {:?}", t.elapsed());

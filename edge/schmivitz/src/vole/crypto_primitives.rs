@@ -1,13 +1,10 @@
 /*! Cryptographic primitives used for VOLE-it-HEAD */
 use crate::parameters::{
-    Chall1Bytes, Chall2Bytes, ComBytes, FLambda, H3Bytes, Params, Prng, SecurityParamBytes, Xof,
+    Chall1Bytes, Chall2Bytes, ComBytes, H3Bytes, Params, Prng, SecurityParamBytes, Xof,
 };
-use crate::vole::commit_reconstruct::Corrections;
 use hybrid_array::Array;
-use merlin::Transcript;
 use rand::{Rng, TryRng, rand_core::Infallible};
 use sha3::digest::{ExtendableOutput, Update, XofReader};
-use swanky_serialization::CanonicalSerialize;
 
 /// Initialization Vector.
 pub(crate) type IV = [u8; 16];
@@ -178,52 +175,11 @@ impl<P: Params> AsRef<Array<u8, ComBytes<P>>> for H1<P> {
 /// First challenge
 pub(crate) type Chall1<P> = Array<u8, Chall1Bytes<P>>;
 
-/// Make the first Fiat-Shamir challenge.
-///
-/// This computes `$H_2^1$` in FAEST spec.
-pub(crate) fn h2_chall1<P: Params>(
-    mu: &H1<P>,
-    hcom: &Com<P>,
-    corrections: &Corrections<P>,
-    iv: &IV,
-    transcript: &mut Transcript,
-) -> Chall1<P> {
-    transcript.append_message(b"mu0", &mu.0);
-    transcript.append_message(b"hcom", &hcom);
-    transcript.append_message(b"corrections", &corrections.to_bytes());
-    transcript.append_message(b"iv", iv);
-
-    let mut out = Chall1::<P>::default();
-    transcript.challenge_bytes(b"chall1", &mut out);
-
-    out
-}
-
 /// Second challenge
 pub(crate) type Chall2<P> = Array<u8, Chall2Bytes<P>>;
 
 /// Third challenge.
 pub(crate) type Chall3<P> = Array<u8, SecurityParamBytes<P>>;
-
-/// Makes the third Fiat-Shamir challenge.
-///
-/// This computes `$H_2^3$` in FAEST spec.
-#[allow(unused)]
-pub(crate) fn h2_chall3<P: Params>(
-    chall2: &Chall2<P>,
-    a_tilde: &FLambda<P>,
-    b_tilde: &FLambda<P>,
-    transcript: &mut Transcript,
-) -> Chall3<P> {
-    transcript.append_message(b"chall2", chall2);
-    transcript.append_message(b"atilde", &a_tilde.to_bytes());
-    transcript.append_message(b"btilde", &b_tilde.to_bytes());
-
-    let mut out = Chall3::<P>::default();
-    transcript.challenge_bytes(b"chall3", &mut out);
-
-    out
-}
 
 /// Hash digest for randomness and IV generation.
 ///

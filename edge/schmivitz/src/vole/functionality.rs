@@ -6,6 +6,7 @@
 #![allow(clippy::needless_range_loop)]
 use std::time::Instant;
 
+use crate::Transcript;
 use crate::parameters::{
     FLambda, Params, RepetitionParam, SecurityParam, SecurityParamBytes, SecurityParamPadded, Xof,
 };
@@ -17,17 +18,16 @@ use crate::vole::commit_reconstruct::{
     vole_open, vole_reconstruct,
 };
 use crate::vole::consistency_check::{HashConsistency, VoleHasher};
-use crate::vole::crypto_primitives::{Chall1, Chall3, Com, H1, H3, IV, Seed, h2_chall1};
+use crate::vole::crypto_primitives::{Chall1, Chall3, H1, H3, IV, Seed};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
-use merlin::Transcript;
 use rayon::prelude::*;
 use sha3::digest::Update;
 use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F8b};
 
 #[cfg(test)]
-use crate::vole::crypto_primitives::{Chall2, h2_chall3};
+use crate::vole::crypto_primitives::Chall2;
 
 /// Compute a seed and initialization vection from secret key and hash of
 /// statement to prove.
@@ -51,28 +51,6 @@ pub(crate) fn compute_seed_iv<P: Params, Secret: AsSecretBytes>(
     let r = r_slice.try_into().unwrap();
     let iv = iv_slice.try_into().unwrap();
     (r, iv)
-}
-
-/// Compute first challenge as seen in FAEST spec Fig 8.2 and Fig 8.3.
-pub(crate) fn compute_chall_1<P: Params>(
-    mu: &H1<P>,
-    h_com: &Com<P>,
-    corrections: &Corrections<P>,
-    iv: &IV,
-    transcript: &mut Transcript,
-) -> Chall1<P> {
-    h2_chall1(mu, h_com, corrections, iv, transcript)
-}
-
-/// Compute third challenge as seen in FAEST spec Fig 8.2 and Fig 8.3.
-#[cfg(test)]
-pub(crate) fn compute_chall_3<P: Params>(
-    chall2: &Chall2<P>,
-    a_tilda: FLambda<P>,
-    b_tilda: FLambda<P>,
-    transcript: &mut Transcript,
-) -> Chall3<P> {
-    h2_chall3::<P>(chall2, &a_tilda, &b_tilda, transcript)
 }
 
 fn bits_to_u8_many(bits: &[F2]) -> Vec<u8> {
@@ -153,7 +131,7 @@ impl<P: Params> VoleProver<P> {
 
         // Line 6: Compute first challenge.
         let t = Instant::now();
-        let chall1 = compute_chall_1(&hash_of_stmt, &h_com, &corrections, &iv, transcript);
+        let chall1 = transcript.vole_challenge_1(&hash_of_stmt, &h_com, &corrections, &iv);
         log::info!("compute_chall_1 running time: {:?}", t.elapsed());
 
         let t = Instant::now();
@@ -292,7 +270,7 @@ impl<P: Params> VoleVerifier<P> {
         log::info!("vole_reconstruct running time: {:?}", t.elapsed());
 
         // line 5
-        let chall1 = compute_chall_1(&mu, &h, corrections, iv, transcript);
+        let chall1 = transcript.vole_challenge_1(&mu, &h, corrections, iv);
 
         // lines 6-14
         let t = std::time::Instant::now();
@@ -366,7 +344,7 @@ pub(crate) fn verify<P: Params>(
     transcript: &mut Transcript,
 ) -> bool {
     // Line 20
-    let chall3_prime = compute_chall_3::<P>(&chall2, a_tilda, b_tilda, transcript);
+    let chall3_prime = transcript.vole_challenge_3::<P>(&chall2, &a_tilda, &b_tilda);
 
     chall3_prime == *chall3
 }
@@ -378,12 +356,10 @@ mod test {
     use std::iter::repeat_with;
     use std::sync::Once;
 
-    use super::{Chall1, Chall2, H1, HashConsistency};
     use super::{VoleProver, VoleVerifier, verify};
+    use crate::Transcript;
     use crate::parameters::{FLambda, SecurityParam, SecurityParamBytes};
-    use crate::vole::functionality::compute_chall_3;
     use hybrid_array::{Array, typenum::Unsigned};
-    use merlin::Transcript;
     use rand::rng;
     use rayon::prelude::*;
     use swanky_field::FiniteRing;
@@ -400,38 +376,6 @@ mod test {
         });
     }
 
-    /// Compute second challenge as seen in FAEST spec Fig 8.2 and Fig 8.3.
-    pub(crate) fn compute_chall_2<P: Params>(
-        chall1: &Chall1<P>,
-        u_tilda: HashConsistency<P>,
-        h_v: H1<P>,
-        masked_witnesses: &[F2],
-        transcript: &mut Transcript,
-    ) -> Chall2<P> {
-        transcript.append_message(b"chall1", chall1);
-        transcript.append_message(b"u_tilda", u_tilda.pack_to_bytes().as_slice());
-        transcript.append_message(b"h_v", h_v.as_ref());
-
-        // pack the binary field values into bytes
-        for chunk in masked_witnesses.chunks(8) {
-            let mut byte = 0u8;
-            for (i, &b) in chunk.iter().enumerate() {
-                if b == F2::ONE {
-                    byte |= 1 << i;
-                }
-            }
-            // TODO: for performance, accumulate the bytes in say 64 and hash that.
-            transcript.append_message(b"bytes", &[byte]);
-        }
-
-        transcript.append_message(b"unknown", &[2u8]);
-
-        let mut out = Chall2::<P>::default();
-        transcript.challenge_bytes(b"chall2", &mut out);
-
-        out
-    }
-
     fn test_vole_prover_and_verifier<P: Params>(how_many: usize) {
         let rng = &mut rng();
 
@@ -442,9 +386,10 @@ mod test {
 
         let t_create_vole_prover = std::time::Instant::now();
 
-        let mut prover_transcript = Transcript::new(b"test_vole_prover_and_verifier");
+        let mut prover_transcript = Transcript::new();
 
-        let vole_prover = VoleProver::create(&statement_sig, &secret, how_many, &mut prover_transcript);
+        let vole_prover =
+            VoleProver::create(&statement_sig, &secret, how_many, &mut prover_transcript);
         log::info!(
             "1: t_create_vole_prover: {:?}",
             t_create_vole_prover.elapsed()
@@ -456,23 +401,23 @@ mod test {
         let v = vole_prover.v.clone();
 
         let dummy_masked = vec![];
-        let chall2 = compute_chall_2::<P>(
+        let chall2 = prover_transcript.vole_challenge_2::<P>(
             &vole_prover.chall1,
-            vole_prover.u_tilda.clone(),
-            vole_prover.h_v.clone(),
+            &vole_prover.u_tilda,
+            &vole_prover.h_v,
             &dummy_masked,
-            &mut prover_transcript,
         );
         let dummy_a_tilda = FLambda::<P>::ZERO;
         let dummy_b_tilda = FLambda::<P>::ZERO;
-        let chall3 = compute_chall_3::<P>(&chall2, dummy_a_tilda, dummy_b_tilda, &mut prover_transcript);
+        let chall3 =
+            prover_transcript.vole_challenge_3::<P>(&chall2, &dummy_a_tilda, &dummy_b_tilda);
         log::info!("2: t_copy_challenges: {:?}", t_copy_challenges.elapsed());
 
         let t_decommit_prover = std::time::Instant::now();
         let decommitment_prover = vole_prover.clone().decommit(&chall3);
         log::info!("3: t_decommit_prover: {:?}", t_decommit_prover.elapsed());
 
-        let mut verifier_transcript = Transcript::new(b"test_vole_prover_and_verifier");
+        let mut verifier_transcript = Transcript::new();
 
         let t_vole_verifier = std::time::Instant::now();
         let vole_v = VoleVerifier::create(
@@ -485,14 +430,13 @@ mod test {
 
         assert_eq!(vole_v.q.len(), vole_v.l + SecurityParam::<P>::USIZE);
 
-        // this "dummy" hashing is needed due to the cumulative nature of Merlin transcripts and the
+        // this "dummy" hashing is needed due to the cumulative nature of the transcript and the
         // nature of this test, which aims to create a proof that will trivially verify
-        let _ = compute_chall_2::<P>(
+        let _ = verifier_transcript.vole_challenge_2::<P>(
             &vole_prover.chall1,
-            vole_prover.u_tilda.clone(),
-            vole_prover.h_v.clone(),
+            &vole_prover.u_tilda,
+            &vole_prover.h_v,
             &dummy_masked,
-            &mut verifier_transcript,
         );
 
         let t_verify = std::time::Instant::now();

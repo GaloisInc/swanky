@@ -11,7 +11,7 @@ use swanky_sieve_ir_parser::WireId;
 use crate::higher_degree_commitment::CommitmentPolynomialProver;
 use crate::higher_degree_commitment::batch_verification::BatchProverAccumulator;
 use crate::parameters::{FLambda, Params};
-use crate::proof::ChiGenerator;
+use crate::transcript::ChiGenerator;
 use crate::vole::RandomVoleP;
 
 /// Values produced by a completed prover circuit traversal.

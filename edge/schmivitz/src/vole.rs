@@ -7,9 +7,9 @@
 
 pub(crate) mod insecure;
 
+use crate::Transcript;
 use crypto_primitives::Chall3;
 use hybrid_array::Array;
-use merlin::Transcript;
 use rand::CryptoRng;
 use swanky_error::Result;
 use swanky_field::FiniteField;

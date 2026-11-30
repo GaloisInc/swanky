@@ -11,7 +11,7 @@ use crate::vole::{MaskLength, SecurityParamBytes};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 
-use merlin::Transcript;
+use crate::Transcript;
 use rand::CryptoRng;
 use swanky_error::{ErrorKind, Result, bail};
 use swanky_field::FiniteRing;
@@ -41,22 +41,6 @@ pub(crate) struct InsecureVole<P: Params> {
     masks: Vec<Array<F8b, RepetitionParam<P>>>,
 }
 
-/// Updates transcript with public material available at VOLE creation and VOLE reconstruction
-/// and extracts a challenge.
-fn update_transcript(transcript: &mut Transcript, extended_witness_length: usize) -> [u8; 16] {
-    transcript.append_message(
-        b"VOLE type",
-        format!(
-            "Creating {} totally local & insecure VOLEs!!",
-            extended_witness_length
-        )
-        .as_bytes(),
-    );
-    let mut challenge = [0; 16];
-    transcript.challenge_bytes(b"insecure VOLE creation challenge", &mut challenge);
-    challenge
-}
-
 impl<P: Params> RandomVoleP for InsecureVole<P> {
     type Params = P;
     type Decommitment = InsecureCommitments<P>;
@@ -64,13 +48,13 @@ impl<P: Params> RandomVoleP for InsecureVole<P> {
 
     fn create<Secret: AsSecretBytes>(
         extended_witness_length: usize,
-        transcript: &mut merlin::Transcript,
+        transcript: &mut Transcript,
         _secret: &Secret,
         rng: &mut impl CryptoRng,
     ) -> (Self, Self::VoleChallenge) {
         // In a secure version of VOLE, we would populate the transcript with more useful
         // or relevant context about the VOLE instantiation.
-        let challenge = update_transcript(transcript, extended_witness_length);
+        let challenge = transcript.insecure_vole_challenge(extended_witness_length);
 
         let total_vole_count = extended_witness_length + MaskLength::<P>::USIZE;
 
@@ -232,7 +216,7 @@ impl<P: Params> RandomVoleV for InsecureCommitments<P> {
     ) -> Self {
         // The output of this function is ignored since, in this insecure implementation,
         // it is not used for anything.
-        update_transcript(transcript, decom.extended_witness_length);
+        transcript.insecure_vole_challenge(decom.extended_witness_length);
         decom.clone()
     }
 
@@ -277,7 +261,7 @@ impl<P: Params> RandomVoleV for InsecureCommitments<P> {
 mod tests {
     use crate::parameters::{Binary128Bit, Binary256Bit, Params};
 
-    use merlin::Transcript;
+    use crate::Transcript;
     use rand::rng;
     use swanky_field_binary::F2;
 
@@ -287,7 +271,7 @@ mod tests {
 
     fn everything_is_the_expected_size<P: Params>() {
         let rng = &mut rng();
-        let transcript = &mut Transcript::new(b"testing");
+        let transcript = &mut Transcript::new();
         let secret: Vec<F2> = Vec::new();
 
         let witness = 100;

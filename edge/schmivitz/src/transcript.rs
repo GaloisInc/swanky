@@ -1,3 +1,5 @@
+//! Protocol transcript operations shared by the proof and VOLE implementations.
+
 use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
 use swanky_serialization::CanonicalSerialize;
@@ -6,16 +8,18 @@ use swanky_sieve_ir_parser::WireId;
 use crate::parameters::{
     FLambda, FieldSize, Params, RepetitionParam, SecurityParam, SecurityParamBytes, SmallVoleSize,
 };
+use crate::vole::commit_reconstruct::Corrections;
+use crate::vole::consistency_check::HashConsistency;
+use crate::vole::crypto_primitives::{Chall1, Chall2, Chall3, Com, H1, IV};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 
-pub(crate) struct Transcript(merlin::Transcript);
-
-impl AsMut<merlin::Transcript> for Transcript {
-    fn as_mut(&mut self) -> &mut merlin::Transcript {
-        &mut self.0
-    }
-}
+/// The shared transcript for a Schmivitz proof and its VOLE operations.
+///
+/// Proof generation and verification manage this transcript internally. VOLE
+/// implementations receive it through [`crate::vole::RandomVoleP`] and
+/// [`crate::vole::RandomVoleV`]. Its underlying transcript is not exposed.
+pub struct Transcript(merlin::Transcript);
 
 const DOM_NAME: &[u8] = b"SCHMIVITZ";
 
@@ -44,6 +48,104 @@ impl Transcript {
             b"tau: repetition parameter",
             &RepetitionParam::<P>::USIZE.to_le_bytes(),
         );
+    }
+
+    /// Derive the statement signature used to initialize the VOLE protocol.
+    pub(crate) fn statement_signature<P: Params>(&mut self) -> Array<u8, SecurityParam<P>> {
+        // FIXME(hamlinb): This uses SECURITY_PARAM bytes rather than bits.
+        // Clarify the intended statement signature length.
+        let mut signature = Array::default();
+        self.0
+            .challenge_bytes(b"statement signature", &mut signature);
+        signature
+    }
+
+    /// Commit to the VOLE setup and derive the first FAEST challenge.
+    pub(crate) fn vole_challenge_1<P: Params>(
+        &mut self,
+        statement_hash: &H1<P>,
+        commitment: &Com<P>,
+        corrections: &Corrections<P>,
+        iv: &IV,
+    ) -> Chall1<P> {
+        self.0.append_message(b"mu0", statement_hash.as_ref());
+        self.0.append_message(b"hcom", commitment);
+        self.0
+            .append_message(b"corrections", &corrections.to_bytes());
+        self.0.append_message(b"iv", iv);
+
+        let mut challenge = Chall1::<P>::default();
+        self.0.challenge_bytes(b"chall1", &mut challenge);
+        challenge
+    }
+
+    /// Append the consistency values shared by VOLE creation and reconstruction.
+    pub(crate) fn append_vole_consistency<P: Params>(
+        &mut self,
+        u_tilda: &HashConsistency<P>,
+        h_v: &H1<P>,
+    ) {
+        self.0.append_message(b"u_tilda", &u_tilda.as_bytes());
+        self.0.append_message(b"h_V", h_v.as_ref());
+    }
+
+    /// Derive the second FAEST challenge for the standalone VOLE tests.
+    #[cfg(test)]
+    pub(crate) fn vole_challenge_2<P: Params>(
+        &mut self,
+        chall1: &Chall1<P>,
+        u_tilda: &HashConsistency<P>,
+        h_v: &H1<P>,
+        masked_witnesses: &[F2],
+    ) -> Chall2<P> {
+        self.0.append_message(b"chall1", chall1);
+        self.0.append_message(b"u_tilda", &u_tilda.pack_to_bytes());
+        self.0.append_message(b"h_v", h_v.as_ref());
+
+        for chunk in masked_witnesses.chunks(8) {
+            let mut byte = 0u8;
+            for (i, &bit) in chunk.iter().enumerate() {
+                if bit == F2::ONE {
+                    byte |= 1 << i;
+                }
+            }
+            self.0.append_message(b"bytes", &[byte]);
+        }
+        self.0.append_message(b"unknown", &[2u8]);
+
+        let mut challenge = Chall2::<P>::default();
+        self.0.challenge_bytes(b"chall2", &mut challenge);
+        challenge
+    }
+
+    /// Derive the third FAEST challenge.
+    #[allow(dead_code)]
+    pub(crate) fn vole_challenge_3<P: Params>(
+        &mut self,
+        chall2: &Chall2<P>,
+        a_tilde: &FLambda<P>,
+        b_tilde: &FLambda<P>,
+    ) -> Chall3<P> {
+        self.0.append_message(b"chall2", chall2);
+        self.0.append_message(b"atilde", &a_tilde.to_bytes());
+        self.0.append_message(b"btilde", &b_tilde.to_bytes());
+
+        let mut challenge = Chall3::<P>::default();
+        self.0.challenge_bytes(b"chall3", &mut challenge);
+        challenge
+    }
+
+    /// Bind the development-only VOLE implementation and derive its challenge.
+    pub(crate) fn insecure_vole_challenge(&mut self, extended_witness_length: usize) -> [u8; 16] {
+        self.0.append_message(
+            b"VOLE type",
+            format!("Creating {extended_witness_length} totally local & insecure VOLEs!!")
+                .as_bytes(),
+        );
+        let mut challenge = [0; 16];
+        self.0
+            .challenge_bytes(b"insecure VOLE creation challenge", &mut challenge);
+        challenge
     }
 
     /// Adds a public input from the public input stream to the transcript.

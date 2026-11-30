@@ -9,7 +9,7 @@ use swanky_sieve_ir_api::FieldBackend;
 
 use crate::higher_degree_commitment::{BatchVerifierAccumulator, CommitmentPolynomialVerifier};
 use crate::parameters::{FLambda, Params};
-use crate::proof::ChiGenerator;
+use crate::transcript::ChiGenerator;
 
 /// Values produced by a completed verifier circuit traversal.
 pub(crate) struct VerifierTraverserParts<P: Params>
