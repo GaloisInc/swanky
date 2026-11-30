@@ -10,7 +10,7 @@ use core::marker::PhantomData;
 use fancy_traits::{Circuit, CircuitInputMapper, CircuitOutputMapper, FancyOutput};
 use rand::CryptoRng;
 use swanky_channel::Channel;
-use swanky_error::ErrorKind;
+use swanky_error::{ErrorKind, Result};
 use swanky_field_binary::F2;
 use vectoreyes::U8x16;
 
@@ -53,7 +53,7 @@ impl<W: WireLabel<F2>> GarbledCircuit<W> {
     >(
         circuit: &C,
         rng: RNG,
-    ) -> swanky_error::Result<(Encoder<W>, Self, OutputMapping<W>)> {
+    ) -> Result<(Encoder<W>, Self, OutputMapping<W>)> {
         let mut garbler = Garbler::new(rng);
 
         // Produce zero wirelabels for the inputs.
@@ -89,7 +89,7 @@ impl<W: WireLabel<F2>> GarbledCircuit<W> {
         circuit: &C,
         inputs: C::Input,
         output_mapping: &OutputMapping<W>,
-    ) -> swanky_error::Result<Vec<F2>> {
+    ) -> Result<Vec<F2>> {
         let wirelabels = self.eval_to_wirelabels(circuit, inputs)?;
         output_mapping.to_outputs(&C::flatten(wirelabels))
     }
@@ -100,7 +100,7 @@ impl<W: WireLabel<F2>> GarbledCircuit<W> {
         &self,
         circuit: &C,
         inputs: C::Input,
-    ) -> swanky_error::Result<C::Output> {
+    ) -> Result<C::Output> {
         let mut evaluator = Evaluator::new();
         Channel::with(GarbledChannel::from(self), |channel| {
             circuit.execute(&mut evaluator, inputs, channel)
@@ -169,7 +169,7 @@ impl<W: WireLabel<F2>> OutputMapping<W> {
     /// # Errors
     /// This returns an error if it is unable to find a valid mapping for a
     /// given output wirelabel.
-    pub fn to_outputs(&self, wirelabels: &[W]) -> swanky_error::Result<Vec<F2>> {
+    pub fn to_outputs(&self, wirelabels: &[W]) -> Result<Vec<F2>> {
         wirelabels
             .iter()
             .enumerate()
