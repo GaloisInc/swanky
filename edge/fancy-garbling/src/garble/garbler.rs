@@ -102,11 +102,11 @@ impl<W: WireLabel<F2>, RNG: CryptoRng> FancyEncode<F2> for Garbler<W, RNG> {
 
 impl<W: WireLabel<F2>, RNG: CryptoRng> FancyOutput<F2> for Garbler<W, RNG> {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
-        let i = self.current_gate();
-        for k in 0..2 {
-            let block = (*x + self.delta() * k).hash(tweak(i as u64, k as u64));
-            channel.write(&block)?;
-        }
+        let i = self.current_gate() as u64;
+        let zero = (*x).hash(tweak(i, 0));
+        let one = (*x + self.delta()).hash(tweak(i, 1));
+        channel.write(&zero)?;
+        channel.write(&one)?;
         Ok(None)
     }
 }

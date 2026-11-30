@@ -3,9 +3,11 @@ use crate::{
     wire::{WireLabel, mod2::tweak},
 };
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyOutput, FancyReceive};
+use subtle::{ConstantTimeEq, CtOption};
 use swanky_channel::Channel;
 use swanky_error::ErrorKind;
 use swanky_error::Result;
+use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
 use vectoreyes::U8x16;
 
@@ -88,29 +90,21 @@ impl<W: WireLabel<F2>> FancyReceive<F2> for Evaluator<W> {
 
 impl<W: WireLabel<F2>> FancyOutput<F2> for Evaluator<W> {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
-        let i = self.current_gate();
+        let i = self.current_gate() as u64;
 
-        // Receive the output ciphertext from the garbler
-        let mut ct = Vec::with_capacity(2);
-        for _ in 0..2 {
-            let block = channel.read()?;
-            ct.push(block);
-        }
+        let hashed_zero = x.hash(tweak(i, 0));
+        let hashed_one = x.hash(tweak(i, 1));
 
-        // Attempt to brute force x using the output ciphertext
-        let mut decoded = None;
-        for k in 0..2 {
-            let hashed_wire = x.hash(tweak(i as u64, k as u64));
-            if hashed_wire == ct[k as usize] {
-                decoded = Some(k);
-                break;
-            }
-        }
+        let zero = channel.read::<U8x16>()?;
+        let one = channel.read::<U8x16>()?;
 
-        if let Some(output) = decoded {
-            Ok(Some(F2::from(output != 0)))
-        } else {
-            swanky_error::bail!(ErrorKind::OtherError, "Decoding failed");
-        }
+        let is_zero = zero.ct_eq(&hashed_zero);
+        let is_one = one.ct_eq(&hashed_one);
+
+        let result = CtOption::new(F2::ZERO, is_zero)
+            .or_else(|| CtOption::new(F2::ONE, is_one))
+            .into_option();
+        swanky_error::ensure!(result.is_some(), ErrorKind::OtherError, "Decoding failed");
+        Ok(result)
     }
 }
