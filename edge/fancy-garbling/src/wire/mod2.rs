@@ -11,26 +11,21 @@ use vectoreyes::{
 /// Representation of a `mod-2` wire.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
-pub struct WireMod2 {
-    /// A 128-bit value.
-    pub(crate) val: U8x16,
-}
+pub struct WireMod2(U8x16);
 
 impl core::ops::Add for WireMod2 {
     type Output = Self;
 
     #[allow(clippy::suspicious_arithmetic_impl)]
     fn add(self, rhs: Self) -> Self::Output {
-        Self {
-            val: self.val ^ rhs.val,
-        }
+        Self(self.0 ^ rhs.0)
     }
 }
 
 impl core::ops::AddAssign for WireMod2 {
     #[allow(clippy::suspicious_op_assign_impl)]
     fn add_assign(&mut self, rhs: Self) {
-        self.val ^= rhs.val;
+        self.0 ^= rhs.0;
     }
 }
 
@@ -61,10 +56,8 @@ impl core::ops::Mul<u16> for WireMod2 {
     type Output = Self;
 
     fn mul(self, rhs: u16) -> Self::Output {
-        if rhs & 1 == 0 {
-            Self {
-                val: Default::default(),
-            }
+        if rhs == 0 {
+            Self(Default::default())
         } else {
             self
         }
@@ -73,8 +66,8 @@ impl core::ops::Mul<u16> for WireMod2 {
 
 impl core::ops::MulAssign<u16> for WireMod2 {
     fn mul_assign(&mut self, rhs: u16) {
-        if rhs & 1 == 0 {
-            self.val = Default::default();
+        if rhs == 0 {
+            self.0 = Default::default();
         }
     }
 }
@@ -92,24 +85,24 @@ impl ConditionallySelectable for WireMod2 {
 impl WireLabel<F2> for WireMod2 {
     fn rand_delta<R: CryptoRng>(rng: &mut R) -> Self {
         let mut w = Self::rand(rng);
-        w.val |= U8x16::set_lo(1);
+        w.0 |= U8x16::set_lo(1);
         w
     }
 
     fn to_repr(&self) -> U8x16 {
-        self.val
+        self.0
     }
 
     fn color(&self) -> u16 {
-        (self.val.extract::<0>() & 1) as u16
+        (self.0.extract::<0>() & 1) as u16
     }
 
-    fn from_repr(inp: U8x16) -> Self {
-        Self { val: inp }
+    fn from_repr(repr: U8x16) -> Self {
+        Self(repr)
     }
 
     fn rand<R: CryptoRng>(rng: &mut R) -> Self {
-        Self { val: rng.random() }
+        Self(rng.random())
     }
 
     fn constant<RNG: CryptoRng>(x: F2, delta: Self, rng: &mut RNG) -> (Self, Self) {
