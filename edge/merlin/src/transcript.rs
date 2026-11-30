@@ -232,9 +232,9 @@ impl Transcript {
 /// [`Transcript`] to an owned [`TranscriptRng`] as follows, given an
 /// external cryptographically secure RNG `external_rng`:
 /// ```
-/// # extern crate merlin;
+/// # extern crate swanky_merlin;
 /// # extern crate rand_core;
-/// # use merlin::Transcript;
+/// # use swanky_merlin::Transcript;
 /// # fn example(external_rng: &mut impl rand_core::CryptoRng) {
 /// # let mut transcript = Transcript::new(b"TranscriptRng doctest");
 /// # let public_data = b"public data";

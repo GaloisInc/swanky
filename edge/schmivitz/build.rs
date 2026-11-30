@@ -4,9 +4,7 @@ fn main() {
     let schmivitz_version: String = match option_env!("SCHMIVITZ_VERSION") {
         Some(v) => String::from(v),
         None => {
-            let git_output = Command::new("git")
-                .args(["rev-parse", "HEAD"])
-                .output();
+            let git_output = Command::new("git").args(["rev-parse", "HEAD"]).output();
 
             match git_output {
                 Ok(o) if o.status.success() => String::from_utf8(o.stdout)

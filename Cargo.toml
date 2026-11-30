@@ -35,7 +35,8 @@ members = [
   "edge/humidor",
   "edge/inferno",
   "edge/keyed_arena",
-  "edge/malicious-hooks", "edge/merlin",
+  "edge/malicious-hooks",
+  "edge/merlin",
   "edge/oprf-kkrt",
   "edge/oprf-kmprt",
   "edge/oprf-traits",
@@ -101,6 +102,7 @@ swanky-field-fft = { path = "edge/field-fft" }
 swanky-field-test = { path = "edge/field-test" }
 swanky-flatbuffer-build = { path = "edge/flatbuffer-build" }
 swanky-malicious-hooks = { path = "edge/malicious-hooks" }
+swanky-merlin = { path = "edge/merlin" }
 swanky-oprf-kkrt = { path = "edge/oprf-kkrt" }
 swanky-oprf-kmprt = { path = "edge/oprf-kmprt" }
 swanky-oprf-traits = { path = "edge/oprf-traits" }
@@ -139,6 +141,7 @@ bytemuck = { version = "1.25.2", features = [
   "extern_crate_alloc",
   "aarch64_simd",
 ] }
+byteorder = { version = "1.5.0", default-features = false }
 cc = "1.11.1"
 clap = { version = "4.6.7", features = ["derive"] }
 console_error_panic_hook = "0.1.7"
@@ -151,13 +154,13 @@ digest = "0.11.3"
 env_logger = "0.11.11"
 flatbuffers = "25.12.19" # Keep this version in sync with edge/flatbuffer-build/src/flatc-ver.txt
 flume = "0.12.0"
+hex = { version = "0.4.3", default-features = false }
 hybrid-array = { version = "0.4.15", features = ["alloc", "serde"] }
 itertools = "0.15.0"
 jemallocator = "0.5.4"
 log = "0.4.35"
 memchr = "2.8.3"
 merkle-cbt = "0.3.2"
-merlin = { path = "edge/merlin" }
 ndarray = "0.17.2"
 # Rather than enabling nix features on a per-crate basis (which could lead to issues where
 # compiling the whole workspace might succeed, but compiling an individual crate might fail),
@@ -188,6 +191,7 @@ sha2 = "0.11.1"
 sha3 = "0.12.0"
 shake = "0.1.0"
 sprs = "0.11.6"
+strobe-rs = "0.13.0"
 subtle = { version = "2.6.1", features = [
   "core_hint_black_box",
   "const-generics",
@@ -197,6 +201,7 @@ tempfile = "3.27.0"
 toml = "1.2.1"
 tungstenite = { version = "0.30.0", features = ["rustls"] }
 wasm-bindgen = "0.2.130"
+zeroize = { version = "1.9.2", default-features = false, features = ["zeroize_derive"] }
 zstd = "0.14.4"
 
 [profile.release]

@@ -1,5 +1,6 @@
 [package]
-name = "merlin"
+name = "swanky-merlin"
+description = "Composable transcripts for public-coin arguments of knowledge"
 authors.workspace = true
 license.workspace = true
 edition.workspace = true
@@ -11,11 +12,11 @@ version.workspace = true
 features = ["nightly"]
 
 [dependencies]
-byteorder = { version = "1.5.0", default-features = false }
-hex = { version = "0.4.3", default-features = false, optional = true }
+byteorder.workspace = true
+hex = { workspace = true, optional = true }
 rand_core.workspace = true
-strobe-rs = "0.13.0"
-zeroize = { version = "1.9.2", default-features = false, features = ["zeroize_derive"] }
+strobe-rs.workspace = true
+zeroize.workspace = true
 
 [lints]
 workspace = true

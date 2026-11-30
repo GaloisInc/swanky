@@ -19,7 +19,7 @@ use hybrid_array::typenum::Unsigned;
 ///
 /// Proof generation, verification, and VOLE operations manage this transcript
 /// internally. Its underlying transcript is not exposed.
-pub(crate) struct Transcript(merlin::Transcript);
+pub(crate) struct Transcript(swanky_merlin::Transcript);
 
 const DOM_NAME: &[u8] = b"SCHMIVITZ";
 const CONFIGURATION_LABEL: &[u8] = b"CONFIGURATION";
@@ -46,7 +46,7 @@ const DECOMMITMENT_CHALLENGE_LABEL: &[u8] = b"decommitment challenge";
 
 impl Transcript {
     pub(crate) fn new() -> Self {
-        Transcript(merlin::Transcript::new(DOM_NAME))
+        Transcript(swanky_merlin::Transcript::new(DOM_NAME))
     }
 
     /// Put all the known public values into the transcript!

@@ -1298,19 +1298,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "merlin"
-version = "0.6.0"
-dependencies = [
- "byteorder",
- "curve25519-dalek",
- "hex",
- "rand_chacha",
- "rand_core",
- "strobe-rs",
- "zeroize",
-]
-
-[[package]]
 name = "ndarray"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1871,7 +1858,6 @@ dependencies = [
  "hybrid-array",
  "itertools 0.15.0",
  "log",
- "merlin",
  "proptest",
  "rand",
  "rayon",
@@ -1881,6 +1867,7 @@ dependencies = [
  "swanky-error",
  "swanky-field",
  "swanky-field-binary",
+ "swanky-merlin",
  "swanky-rng",
  "swanky-serialization",
  "swanky-sieve-ir-api",
@@ -2340,6 +2327,19 @@ dependencies = [
 [[package]]
 name = "swanky-malicious-hooks"
 version = "0.6.0"
+
+[[package]]
+name = "swanky-merlin"
+version = "0.6.0"
+dependencies = [
+ "byteorder",
+ "curve25519-dalek",
+ "hex",
+ "rand_chacha",
+ "rand_core",
+ "strobe-rs",
+ "zeroize",
+]
 
 [[package]]
 name = "swanky-oprf-kkrt"
