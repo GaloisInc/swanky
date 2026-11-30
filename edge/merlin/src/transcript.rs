@@ -300,7 +300,7 @@ impl TranscriptRngBuilder {
     }
 
     /// Deprecated.  This function was renamed to
-    /// [`rekey_with_witness_bytes`](Transcript::rekey_with_witness_bytes).
+    /// [`rekey_with_witness_bytes`](TranscriptRngBuilder::rekey_with_witness_bytes).
     ///
     /// This is intended to avoid any possible confusion between the
     /// transcript-level messages and protocol-level commitments.
@@ -407,7 +407,7 @@ mod tests {
             metadata.extend_from_slice(&encode_usize_as_u32(message.len()));
 
             self.state.meta_ad(&metadata, false);
-            self.state.ad(&message, false);
+            self.state.ad(message, false);
         }
 
         /// Strobe op: meta-AD(label || len(dest)); PRF into challenge_bytes
