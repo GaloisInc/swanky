@@ -10,25 +10,10 @@ use subtle::ConditionallySelectable;
 use swanky_cr_hash::TweakableCircularCorrelationRobustHash;
 use swanky_field::FiniteField;
 use swanky_field_binary::F2;
-use vectoreyes::{
-    U8x16,
-    array_utils::{ArrayUnrolledExt, ArrayUnrolledOps, UnrollableArraySize},
-};
+use vectoreyes::U8x16;
 
 pub(crate) mod mod2;
 pub use mod2::WireMod2;
-
-/// Hash a batch of wires, using the same tweak for each wire.
-pub(crate) fn hash_wires<W: WireLabel<F2>, const N: usize>(
-    wires: [&W; N],
-    tweak: u128,
-) -> [U8x16; N]
-where
-    ArrayUnrolledOps: UnrollableArraySize<N>,
-{
-    let batch = wires.array_map(|x| x.to_repr());
-    TweakableCircularCorrelationRobustHash::fixed_key().hash_many(batch, tweak)
-}
 
 /// The [`BinaryWireLabel`] provides the subroutines to implement AND gates
 /// for the garbler and evaluator in [`fancy_traits::FancyBinary`].

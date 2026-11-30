@@ -1,8 +1,12 @@
-use crate::{BinaryWireLabel, WireLabel, wire::hash_wires};
+use crate::{BinaryWireLabel, WireLabel};
 use rand::{CryptoRng, RngExt};
 use subtle::ConditionallySelectable;
+use swanky_cr_hash::TweakableCircularCorrelationRobustHash;
 use swanky_field_binary::F2;
-use vectoreyes::{SimdBase, U8x16};
+use vectoreyes::{
+    SimdBase, U8x16,
+    array_utils::{ArrayUnrolledExt, ArrayUnrolledOps, UnrollableArraySize},
+};
 
 /// Representation of a `mod-2` wire.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
@@ -163,6 +167,15 @@ impl BinaryWireLabel for WireMod2 {
 /// Tweak function for two items.
 pub(crate) fn tweak(i: u64, j: u64) -> u128 {
     (j as u128) << 64 | (i as u128)
+}
+
+/// Hash a batch of wires, using the same tweak for each wire.
+fn hash_wires<W: WireLabel<F2>, const N: usize>(wires: [&W; N], tweak: u128) -> [U8x16; N]
+where
+    ArrayUnrolledOps: UnrollableArraySize<N>,
+{
+    let batch = wires.array_map(|x| x.to_repr());
+    TweakableCircularCorrelationRobustHash::fixed_key().hash_many(batch, tweak)
 }
 
 #[cfg(test)]
