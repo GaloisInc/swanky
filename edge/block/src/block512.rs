@@ -3,7 +3,7 @@
 use rand::RngExt;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-use crate::Block;
+use vectoreyes::U8x16 as Block;
 
 /// A 512-bit block of data.
 #[derive(
