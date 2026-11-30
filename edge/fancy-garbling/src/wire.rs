@@ -19,9 +19,12 @@ pub(crate) mod mod2;
 pub use mod2::WireMod2;
 
 /// Hash a batch of wires, using the same tweak for each wire.
-pub fn hash_wires<const Q: usize, W: WireLabel<F2>>(wires: [&W; Q], tweak: u128) -> [U8x16; Q]
+pub(crate) fn hash_wires<W: WireLabel<F2>, const N: usize>(
+    wires: [&W; N],
+    tweak: u128,
+) -> [U8x16; N]
 where
-    ArrayUnrolledOps: UnrollableArraySize<Q>,
+    ArrayUnrolledOps: UnrollableArraySize<N>,
 {
     let batch = wires.array_map(|x| x.to_repr());
     TweakableCircularCorrelationRobustHash::fixed_key().hash_many(batch, tweak)
@@ -34,12 +37,12 @@ pub trait BinaryWireLabel: WireLabel<F2> + ConditionallySelectable {
     ///
     /// Outputs a tuple consisting of the two gates (that should be transfered to the evaluator)
     /// and the next wirelabel for the garbler.
-    fn garble_and_gate(gate_num: usize, A: &Self, B: &Self, delta: &Self) -> (U8x16, U8x16, Self);
+    fn garble_and_gate(gate_num: usize, a: &Self, b: &Self, delta: &Self) -> (U8x16, U8x16, Self);
 
     /// Evaluates an 'and' gate given two inputs wires and two half-gates from the garbler.
     ///
     /// Outputs C = A & B
-    fn evaluate_and_gate(gate_num: usize, A: &Self, B: &Self, gate0: &U8x16, gate1: &U8x16)
+    fn evaluate_and_gate(gate_num: usize, a: &Self, b: &Self, gate0: &U8x16, gate1: &U8x16)
     -> Self;
 }
 

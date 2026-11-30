@@ -93,21 +93,14 @@ impl WireLabel<F2> for WireMod2 {
     }
 
     fn to_repr(&self) -> U8x16 {
-        // This function converts a [`WireMod2`] into its [`U8x16`] representation.
-        // Since the value of a [`WireMod2`] is a 128b value, its directly returned
-        // as a [`U8x16`].
         self.val
     }
 
     fn color(&self) -> u16 {
-        // This extracts the least-significant bit of the U8x16.
         (self.val.extract::<0>() & 1) as u16
     }
 
     fn from_repr(inp: U8x16) -> Self {
-        // This function converts a Block into its WireLabel representation
-        // by just setting the value of WireMod2 to the Block (i.e. the
-        // wire's 128b value).
         Self { val: inp }
     }
 
@@ -127,70 +120,43 @@ impl WireLabel<F2> for WireMod2 {
 }
 
 impl BinaryWireLabel for WireMod2 {
-    fn garble_and_gate(gate_num: usize, A: &Self, B: &Self, delta: &Self) -> (U8x16, U8x16, Self) {
-        let D = delta;
+    fn garble_and_gate(gate_num: usize, a: &Self, b: &Self, delta: &Self) -> (U8x16, U8x16, Self) {
+        let a_color = (a.color() as u8).into();
+        let b_color = (b.color() as u8).into();
+        let j = tweak(gate_num as u64, 0);
 
-        let r = B.color(); // secret value known only to the garbler (ev knows r+b)
+        let [a_hash, b_hash, a_plus_one_hash, b_plus_one_hash] =
+            hash_wires([a, b, &(*a + *delta), &(*b + *delta)], j);
 
-        let g = tweak(gate_num as u64, 0);
+        let gate0 = U8x16::conditional_select(
+            &(a_hash ^ a_plus_one_hash),
+            &(a_hash ^ a_plus_one_hash ^ delta.to_repr()),
+            b_color,
+        );
+        let gate1 = b_hash ^ b_plus_one_hash ^ a.to_repr();
 
-        // X = H(A+aD) + arD such that a + A.color == 0
-        let alpha = A.color(); // alpha = -A.color
-        let X1 = *A + *D * alpha;
+        let zero = U8x16::conditional_select(&a_hash, &(a_hash ^ gate0), a_color)
+            ^ U8x16::conditional_select(&b_hash, &(b_hash ^ gate1 ^ a.to_repr()), b_color);
 
-        // Y = H(B + bD) + (b + r)A such that b + B.color == 0
-        let beta = (2 - B.color()) % 2;
-        let Y1 = *B + *D * beta;
-
-        let AD = *A + *D;
-        let BD = *B + *D;
-
-        // idx is always boolean for binary gates, so it can be represented as a `u8`
-        let a_selector = (A.color() as u8).into();
-        let b_selector = (B.color() as u8).into();
-
-        let B = Self::conditional_select(&BD, B, b_selector);
-        let newA = Self::conditional_select(&AD, A, a_selector);
-        let idx = u8::conditional_select(&(r as u8), &0u8, a_selector);
-
-        let [hashA, hashB, hashX, hashY] = hash_wires([&newA, &B, &X1, &Y1], g);
-
-        let X = Self::hash_to_mod(hashX) + *D * (alpha * r % 2);
-        let Y = Self::hash_to_mod(hashY);
-
-        let gate0 =
-            hashA ^ U8x16::conditional_select(&X.to_repr(), &(X + *D).to_repr(), idx.into());
-        let gate1 = hashB ^ (Y + *A).to_repr();
-
-        (gate0, gate1, X + Y)
+        (gate0, gate1, Self::from_repr(zero))
     }
 
     fn evaluate_and_gate(
         gate_num: usize,
-        A: &Self,
-        B: &Self,
+        a: &Self,
+        b: &Self,
         gate0: &U8x16,
         gate1: &U8x16,
     ) -> Self {
-        let g = tweak(gate_num as u64, 0);
+        let a_color = (a.color() as u8).into();
+        let b_color = (b.color() as u8).into();
+        let j = tweak(gate_num as u64, 0);
 
-        let [hashA, hashB] = hash_wires([A, B], g);
+        let [a_hash, b_hash] = hash_wires([a, b], j);
 
-        // garbler's half gate
-        let L = Self::from_repr(U8x16::conditional_select(
-            &hashA,
-            &(hashA ^ *gate0),
-            (A.color() as u8).into(),
-        ));
-
-        // evaluator's half gate
-        let R = Self::from_repr(U8x16::conditional_select(
-            &hashB,
-            &(hashB ^ *gate1),
-            (B.color() as u8).into(),
-        ));
-
-        L + R + *A * B.color()
+        let left = U8x16::conditional_select(&a_hash, &(a_hash ^ *gate0), a_color);
+        let right = U8x16::conditional_select(&b_hash, &(b_hash ^ *gate1 ^ a.to_repr()), b_color);
+        Self::from_repr(left ^ right)
     }
 }
 
