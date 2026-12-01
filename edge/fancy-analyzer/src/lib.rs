@@ -142,6 +142,10 @@ impl CircuitAnalyzer {
     }
 }
 
+impl Fancy for CircuitAnalyzer {
+    type Item = AnalyzerItem;
+}
+
 impl FancyBinary for CircuitAnalyzer {
     fn xor(&mut self, x: &Self::Item, y: &Self::Item) -> Self::Item {
         self.nxors += 1;
@@ -161,10 +165,6 @@ impl FancyBinary for CircuitAnalyzer {
         self.nnegs += 1;
         AnalyzerItem { depth: x.depth }
     }
-}
-
-impl Fancy for CircuitAnalyzer {
-    type Item = AnalyzerItem;
 }
 
 impl FancyConstant<F2> for CircuitAnalyzer {
