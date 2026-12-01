@@ -27,26 +27,26 @@ fn bench_circuit<
     swanky_channel::local::local_channel_pair(
         |channel| {
             let rng = SwankyRng::new();
-            let mut gb = Garbler::<_, IKNP<Sender>, _>::new(channel, rng)?;
+            let mut gb = Garbler::new(channel, rng)?;
             let mut xs = gb.encode_many(gb_inputs, channel)?;
             let ys = gb.receive_many(n_ev_inputs, channel)?;
             xs.extend(ys);
             circ.execute(
                 &mut gb,
-                <C as CircuitInputMapper<Garbler<_, IKNP<Sender>, _>>>::map(circ, xs),
+                <C as CircuitInputMapper<Garbler<_, _, _>>>::map(circ, xs),
                 channel,
             )?;
             Ok(())
         },
         |channel| {
             let rng = SwankyRng::new();
-            let mut ev = Evaluator::<WireMod2, IKNP<Receiver>, _>::new(channel, rng)?;
+            let mut ev = Evaluator::new(channel, rng)?;
             let mut xs = ev.receive_many(n_gb_inputs, channel)?;
             let ys = ev.encode_many(ev_inputs, channel)?;
             xs.extend(ys);
             circ.execute(
                 &mut ev,
-                <C as CircuitInputMapper<Evaluator<_, IKNP<Receiver>, _>>>::map(circ, xs),
+                <C as CircuitInputMapper<Evaluator<_, _, _>>>::map(circ, xs),
                 channel,
             )?;
             Ok(())
