@@ -134,6 +134,8 @@ struct RawAllocation {
 unsafe impl Send for RawAllocation {}
 
 /// A bump allocating arena where allocations can be indexed with keys.
+///
+/// See the [module-level documentation](crate) for details.
 pub struct KeyedArena {
     arena: bumpalo::Bump,
     allocations: RefCell<Vec<RawAllocation>>,
@@ -187,8 +189,11 @@ impl KeyedArena {
     }
 
     /// Retrieve a previous allocation from this arena.
-    /// # Panic
+    ///
+    /// ## Panic
+    ///
     /// Calling this function will panic if:
+    ///
     /// 1. the `key` wasn't created by this allocator, or this allocator has been `reset()` since
     ///    the key was created. Note that a panic is not guaranteed in this situation.
     /// 2. `key` already has a `BorrowedAllocation` that hasn't been dropped.
