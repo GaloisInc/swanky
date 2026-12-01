@@ -1,5 +1,6 @@
-//! [`Fancy`] instantiation for computing gate counts and multiplicative depth
-//! of a [`Fancy`] circuit.
+//! [`Fancy`] instantiation for computing statistics of a
+//! [`Circuit`](fancy_traits::Circuit). See [`CircuitAnalyzer`] for more
+//! details.
 #![deny(missing_docs)]
 
 use core::cmp::max;
@@ -20,18 +21,28 @@ pub struct AnalyzerItem {
 }
 
 impl AnalyzerItem {
-    /// Create a new [`AnalyzerItem`] with the provided modulus.
+    /// Create a new [`AnalyzerItem`].
     pub fn new() -> Self {
         Self { depth: 0 }
     }
 }
 
-/// A [`Fancy`] object which counts gates and depth of a
-/// [`fancy_traits::Circuit`].
+/// A [`Fancy`] object which computes gate counts and the multiplicative depth
+/// of a [`Circuit`](fancy_traits::Circuit).
 ///
-/// Specifically, [`CircuitAnalyzer`] stores the number of inputs, ands, xors,
-/// negations, constants, multiplications, additions, subtractions, and
-/// multiplicative depth of the computation.
+/// # Example
+/// The following runs [`CircuitAnalyzer`] on an AES-128 circuit and prints
+/// statistics to `stdout`.
+/// ```
+/// use fancy_analyzer::CircuitAnalyzer;
+/// use fancy_circuits::crypto::aes::Aes128;
+///
+/// let circuit = Aes128::new();
+/// let mut analyzer = CircuitAnalyzer::new();
+/// analyzer.eval(&circuit)?;
+/// println!("{analyzer}");
+/// # Ok::<(), swanky_error::Result>(())
+/// ```
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CircuitAnalyzer {
     ninputs: usize,
@@ -74,18 +85,22 @@ impl CircuitAnalyzer {
     pub fn new() -> CircuitAnalyzer {
         Default::default()
     }
+
     /// The number of AND gates in the circuit.
     pub fn nands(&self) -> usize {
         self.nands
     }
+
     /// The number of input wires of the circuit.
     pub fn ninputs(&self) -> usize {
         self.ninputs
     }
+
     /// The number of constant wires of the circuit.
     pub fn nconstants(&self) -> usize {
         self.nconstants
     }
+
     /// The number of XOR gates in the circuit.
     pub fn nxors(&self) -> usize {
         self.nxors
