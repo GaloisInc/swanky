@@ -18,7 +18,7 @@ mod tests {
     use swanky_ot_iknp::IKNP;
     use swanky_ot_traits::{Receiver, Sender};
     use swanky_rng::SwankyRng;
-    use swanky_twopac::semihonest::{Evaluator, Garbler};
+    use swanky_twopac::{Evaluator, Garbler};
 
     fn psty_base_psi(
         primary_keys: &[Vec<u8>],
@@ -32,7 +32,7 @@ mod tests {
         swanky_channel::local::local_channel_pair(
             |channel| {
                 let mut rng = SwankyRng::seed_from_u64(seed_sx);
-                let mut gb = Garbler::<SwankyRng, IKNP<Sender>, WireMod2>::new(
+                let mut gb = Garbler::<WireMod2, IKNP<Sender>, _>::new(
                     channel,
                     SwankyRng::from_rng(&mut rng),
                 )
@@ -47,7 +47,7 @@ mod tests {
             },
             |channel| {
                 let mut rng = SwankyRng::seed_from_u64(seed_rx);
-                let mut ev = Evaluator::<SwankyRng, IKNP<Receiver>, WireMod2>::new(
+                let mut ev = Evaluator::<WireMod2, IKNP<Receiver>, _>::new(
                     channel,
                     SwankyRng::from_rng(&mut rng),
                 )

@@ -66,7 +66,7 @@ have a lesser stability guarantee.
 - **`swanky-sieve-ir-codegen`**: A library providing macros to statically parse SIEVE IR zero-knowledge circuits.
 - **`swanky-sieve-ir-parser`**: A parser for SIEVE IR (a zero knowledge proof circuit format)
 - **`swanky-svole-wykw`**: An implementation of the WYKW svole protocol
-- **`swanky-twopac`**: Two-party secure computation using garbled circuits.
+- **`swanky-twopac`**: Semi-honest two-party secure computation using garbled circuits
 - **`web-mac-n-cheese-wasm`**: Web Mac'n'Cheese, the wasm part
 - **`web-mac-n-cheese-websocket`**: Web Mac'n'Cheese, the websocket part
 - **`zkv`**: Zero knowledge proofs for verilog files generated using saw / abc

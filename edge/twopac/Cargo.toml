@@ -1,6 +1,6 @@
 [package]
 name = "swanky-twopac"
-description = "Two-party secure computation using garbled circuits."
+description = "Semi-honest two-party secure computation using garbled circuits"
 authors.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -36,5 +36,5 @@ clap.workspace = true
 criterion.workspace = true
 
 [[bench]]
-name = "semihonest_2pc"
+name = "benches"
 harness = false

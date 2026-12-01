@@ -1,3 +1,4 @@
+use fancy_garbling::WireMod2;
 use fancy_traits::{Circuit, FancyOutput};
 use popsicle::circuit_psi::{
     PAYLOAD_SIZE,
@@ -11,7 +12,7 @@ use swanky_oprf_kkrt::Block512;
 use swanky_ot_iknp::IKNP;
 use swanky_ot_traits::{Receiver, Sender};
 use swanky_rng::SwankyRng;
-use swanky_twopac::semihonest::{Evaluator, Garbler};
+use swanky_twopac::{Evaluator, Garbler};
 
 const SET_SIZE: usize = 1 << 8;
 
@@ -24,7 +25,7 @@ pub fn psty_payload_sum(
     let (_, result) = swanky_channel::local::local_channel_pair(
         |channel| {
             let mut rng = SwankyRng::new();
-            let mut gb = Garbler::<_, IKNP<Sender>, _>::new(channel, rng.fork())?;
+            let mut gb = Garbler::<WireMod2, IKNP<Sender>, _>::new(channel, rng.fork())?;
 
             let intersection_results = intersect_with_payloads::<_, OpprfSender, _>(
                 &mut gb,
@@ -51,7 +52,8 @@ pub fn psty_payload_sum(
         |channel| {
             let mut rng = SwankyRng::new();
 
-            let mut ev = Evaluator::<_, IKNP<Receiver>, _>::new(channel, rng.fork()).unwrap();
+            let mut ev =
+                Evaluator::<WireMod2, IKNP<Receiver>, _>::new(channel, rng.fork()).unwrap();
             let intersection_results = intersect_with_payloads::<_, OpprfReceiver, _>(
                 &mut ev,
                 set_b,

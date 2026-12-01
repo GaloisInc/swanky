@@ -1,6 +1,6 @@
 use crate::binary::{Eq, Mux, MuxBit, Sub};
 use core::marker::PhantomData;
-use fancy_traits::{BinaryBundle, Circuit, FancyBinary, FancyConstant};
+use fancy_traits::{BinaryBundle, Circuit, CircuitInputMapper, FancyBinary, FancyConstant};
 use swanky_channel::Channel;
 use swanky_error::Result;
 use swanky_field::FiniteRing;
@@ -50,39 +50,59 @@ where
 
         for _ in 0..self.upper_bound {
             // Since the circuit is non-branching, we don't know whether `a > b`
-            // and cannot branch computation based on that result of that
-            // conditional. Instead, we need to perform the computation that
-            // occurs for all cases of the predict "is a > b ?", i.e. (1) `a >
-            // b`, and (2) `b > a`. We consider the case where `a == b`
-            // separately since that is the case where we stop updating our
-            // variables and find the result of the computation `gcd(a,b)`.
+            // and cannot branch  based on the result of that conditional.
+            // Instead, we need to perform the computation that occurs for all
+            // cases of the predict "is a > b ?", i.e. (1) `a > b`, and (2) `b >
+            // a`. We consider the case where `a == b` separately since that is
+            // the case where we stop updating our variables and output the
+            // result.
 
-            // Compute `a := a - b` and check for an underflow that will help
-            // determine if `a > b`.
+            // Compute `a - b`.
             let (r_1, mut underflow_r_1) = Sub::default().execute(backend, (&a, &b), channel)?;
-            // Compute `b := b - a` and check for an underflow that will help
-            // determine if `b > a`.
+            // Compute `b - a`.
             let (r_2, mut underflow_r_2) = Sub::default().execute(backend, (&b, &a), channel)?;
-
+            // Compute `a == b`.
             let is_equal = Eq::default().execute(backend, (&a, &b), channel)?;
 
-            // The `underflow` bits act as dual purpose multiplexing bits:
-            // (1) If a > b then underflow_r_1 = 1 and underflow_r_2 = 0
-            // (2) If b > a then underflow_r_1 = 0 and underflow_r_2 = 1
-            // (3) If a == b then underflow_r_1 = underflow_r_2 = 0
+            // The underflow bits act as dual purpose multiplexing bits:
+            // (1) If `a > b` then `underflow_r_1 = 1` and `underflow_r_2 = 0`
+            // (2) If `b > a` then `underflow_r_1 = 0` and `underflow_r_2 = 1`
+            // (3) If `a = b` then `underflow_r_1 = underflow_r_2 = 0`
             underflow_r_1 =
                 MuxBit::default().execute(backend, (&is_equal, &underflow_r_1, &zero), channel)?;
             underflow_r_2 =
                 MuxBit::default().execute(backend, (&is_equal, &underflow_r_2, &zero), channel)?;
 
-            // Using the `underflow` bits we multiplex in the following way:
-            // (1) If a > b, a := a - b and b := b
-            // (2) If b > a, a := a  and b := b - a
-            // (3) If a == b, a := a and b := b
+            // Using the underflow bits we multiplex in the following way:
+            // (1) If `a > b`, `a' = a - b` and `b' = b`
+            // (2) If `b > a`, `a' = a`     and `b' = b - a`
+            // (3) If `a = b`, `a' = a`     and `b' = b`
             a = Mux::default().execute(backend, (underflow_r_1, &a, &r_1), channel)?;
             b = Mux::default().execute(backend, (underflow_r_2, &b, &r_2), channel)?;
         }
 
         Ok(a)
+    }
+}
+
+impl<F: FancyBinary + FancyConstant<F2>, const N: usize> CircuitInputMapper<F> for Gcd<'static, N>
+where
+    F::Item: 'static,
+{
+    /// Map a vector of wires into two [`BinaryBundle`]s.
+    ///
+    /// # ⚠️ Warning! ⚠️
+    /// This _leaks_ memory! Only use for testing!
+    fn map(&self, inputs: Vec<F::Item>) -> Self::Input {
+        assert_eq!(inputs.len(), 2 * N);
+        let a = Box::new(BinaryBundle::new(inputs[..N].to_vec().try_into().unwrap()));
+        let b = Box::new(BinaryBundle::new(inputs[N..].to_vec().try_into().unwrap()));
+        let a = Box::leak(a);
+        let b = Box::leak(b);
+        (a, b)
+    }
+
+    fn ninputs(&self) -> usize {
+        2 * N
     }
 }
