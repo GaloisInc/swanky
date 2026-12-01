@@ -3,7 +3,7 @@ use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyEncode, FancyOutput, 
 use rand::{CryptoRng, SeedableRng};
 use swanky_adversary::SemiHonest;
 use swanky_channel::Channel;
-use swanky_error::{ErrorKind, WrapErr};
+use swanky_error::{ErrorKind, Result, WrapErr};
 use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
 use swanky_ot_traits::{ObliviousTransfer, Sender};
@@ -20,7 +20,7 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRn
     Garbler<W, OT, RNG>
 {
     /// Make a new `Garbler`.
-    pub fn new(channel: &mut Channel, mut rng: RNG) -> swanky_error::Result<Self> {
+    pub fn new(channel: &mut Channel, mut rng: RNG) -> Result<Self> {
         let ot = OT::init(channel, &mut rng)
             .wrap_err(ErrorKind::InitializationError, "Failed to initialize OT.")?;
 
@@ -46,12 +46,7 @@ impl<W: BinaryWireLabel, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: Crypto
         self.garbler.xor(x, y)
     }
 
-    fn and(
-        &mut self,
-        x: &Self::Item,
-        y: &Self::Item,
-        channel: &mut Channel,
-    ) -> swanky_error::Result<Self::Item> {
+    fn and(&mut self, x: &Self::Item, y: &Self::Item, channel: &mut Channel) -> Result<Self::Item> {
         self.garbler.and(x, y, channel)
     }
 }
@@ -67,7 +62,7 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRn
 impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng> FancyEncode<F2>
     for Garbler<W, OT, RNG>
 {
-    fn encode_many(&mut self, vals: &[F2], channel: &mut Channel) -> swanky_error::Result<Vec<W>> {
+    fn encode_many(&mut self, vals: &[F2], channel: &mut Channel) -> Result<Vec<W>> {
         self.garbler.encode_many(vals, channel)
     }
 }
@@ -75,7 +70,7 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRn
 impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng> FancyReceive<F2>
     for Garbler<W, OT, RNG>
 {
-    fn receive_many(&mut self, n: usize, channel: &mut Channel) -> swanky_error::Result<Vec<W>> {
+    fn receive_many(&mut self, n: usize, channel: &mut Channel) -> Result<Vec<W>> {
         let mut wires = Vec::with_capacity(n);
         let mut inputs = Vec::with_capacity(n);
 
@@ -100,11 +95,7 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRn
 impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng> FancyOutput<F2>
     for Garbler<W, OT, RNG>
 {
-    fn output(
-        &mut self,
-        x: &Self::Item,
-        channel: &mut Channel,
-    ) -> swanky_error::Result<Option<F2>> {
+    fn output(&mut self, x: &Self::Item, channel: &mut Channel) -> Result<Option<F2>> {
         self.garbler.output(x, channel)
     }
 }
