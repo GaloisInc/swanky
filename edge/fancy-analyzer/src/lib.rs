@@ -9,9 +9,6 @@ use swanky_channel::Channel;
 use swanky_error::Result;
 use swanky_field_binary::F2;
 
-mod wrapper;
-pub use wrapper::CircuitAnalyzerWrapper;
-
 /// An instantiation of [`Fancy::Item`] used by [`CircuitAnalyzer`].
 #[derive(Clone, Copy, Debug, Default)]
 pub struct AnalyzerItem {
