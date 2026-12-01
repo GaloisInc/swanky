@@ -14,8 +14,7 @@ pub mod receiver;
 pub mod sender;
 
 /// A trait which describes the party's behavior prior to calling the actual
-/// garbled circuit. `BasePsi` could be thought of as a pre-processing stage for
-/// efficiency purposes.
+/// garbled circuit.
 ///
 /// The `BasePsi`'s primary function is to manipulate each party's input in
 /// order to make the eventual computation in the garbled circuit, and
