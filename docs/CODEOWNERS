@@ -75,8 +75,8 @@
 /edge/inferno @amaloz
 /edge/inferno/ @amaloz
 
-/edge/keyed_arena @cphifer
-/edge/keyed_arena/ @cphifer
+/edge/keyed-arena @cphifer
+/edge/keyed-arena/ @cphifer
 
 /edge/malicious-hooks @amaloz @rissa
 /edge/malicious-hooks/ @amaloz @rissa

@@ -31,7 +31,7 @@
 //! be used to retrieve the allocation later:
 //!
 //! ```
-//! # use keyed_arena::{AllocationKey, KeyedArena};
+//! # use swanky_keyed_arena::{AllocationKey, KeyedArena};
 //!
 //! struct OurFunStruct {
 //!     arena: KeyedArena,
@@ -86,7 +86,7 @@ pub struct AllocationKey<T: 'static + Copy + Sized + Send> {
 /// This type is _not_ `Sync`:
 ///
 /// ```compile_fail
-/// fn foo<'a>(x: keyed_arena::BorrowedAllocation<'a, i32>) -> impl std::marker::Sync + 'a { x }
+/// fn foo<'a>(x: swanky_keyed_arena::BorrowedAllocation<'a, i32>) -> impl std::marker::Sync + 'a { x }
 /// ```
 pub struct BorrowedAllocation<'a, T: 'static + Copy + Sized + Send> {
     // T must be 'static since we capture its TypeId. It must be Copy since we won't call its

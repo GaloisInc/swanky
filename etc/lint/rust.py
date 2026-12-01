@@ -161,7 +161,6 @@ MISNAMED_CRATES = {
     "diet-mac-and-cheese",
     "humidor",
     "inferno",
-    "keyed_arena",
     "fancy-analyzer",
     "fancy-circuits",
     "fancy-garbling",

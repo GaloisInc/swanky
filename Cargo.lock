@@ -1235,14 +1235,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "keyed_arena"
-version = "0.6.0"
-dependencies = [
- "bumpalo",
- "crossbeam-queue",
-]
-
-[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2329,6 +2321,14 @@ version = "0.6.0"
 dependencies = [
  "blake3",
  "tempfile",
+]
+
+[[package]]
+name = "swanky-keyed-arena"
+version = "0.6.0"
+dependencies = [
+ "bumpalo",
+ "crossbeam-queue",
 ]
 
 [[package]]
