@@ -83,7 +83,8 @@ pub struct AllocationKey<T: 'static + Copy + Sized + Send> {
 
 /// A mutable allocation of a slice of type `T`, borrowed from a `KeyedArena`.
 ///
-/// This type is _not_ `Sync`:
+/// This type is _not_ `Sync`, meaning it is not safe to share
+/// references between threads:
 ///
 /// ```compile_fail
 /// fn foo<'a>(x: swanky_keyed_arena::BorrowedAllocation<'a, i32>) -> impl std::marker::Sync + 'a { x }
