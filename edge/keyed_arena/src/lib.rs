@@ -54,6 +54,14 @@
 //!     }
 //! }
 //! ```
+//!
+//! Note the use of `std::mem::drop`; this releases the borrow of
+//! `arena` created when `things` is defined, allowing the `new`
+//! method to successfully move it back to the caller via the returned
+//! value.
+//! Because we can keep track of where the `things` allocation is in
+//! `arena` via `things.key()`, we no longer need to keep track of
+//! `arena` _and_ a reference that points within it.
 use crossbeam_queue::ArrayQueue;
 use std::{
     any::TypeId,
