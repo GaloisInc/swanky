@@ -1,15 +1,16 @@
 //! `KeyedArena` is a bump allocator which allows for random access to its allocations.
 //!
 //! # Rationale
+//!
 //! [`bumpalo`](https://docs.rs/bumpalo) is a popular Rust crate which implements a bump allocator.
-//! The function signature for allocation a slice in `bumpalo` looks something like:
+//! The function signature for allocating a slice in `bumpalo` looks something like:
 //!
 //! ```text
 //! fn alloc_slice_default<'a, T: Default>(&'a self, n: usize) -> &'a [T]
 //! ```
 //!
-//! But, now if we want to store the arena alongside references to values allocated into it,
-//! we have a problem
+//! But now, if we want to store the arena alongside references to values allocated into it,
+//! we have a problem:
 //!
 //! ```text
 //! struct OurFunStruct {
@@ -18,21 +19,25 @@
 //! }
 //! ```
 //!
-//! The "right" solution to this problem would be to have a self-referential type: a type which
+//! The "right" solution to this problem would be to have a self-referential type: A type which
 //! would expose the lifetime of the arena to be used for its own fields. Unfortunately, this
 //! isn't possible in Rust (except through the use of `async`/`await`).
 //!
-//! Since we can't do the "right" thing, we'll work around it! And that's the point of `KeyedArena`
+//! Since we can't do the "right" thing, we'll work around it! And that's the point of `KeyedArena`.
 //!
 //! # `KeyedArena`
+//!
 //! To avoid the need for self-referential types, `KeyedArena` allocation outputs a key, which can
-//! be used to retrieve the allocation later.
+//! be used to retrieve the allocation later:
+//!
 //! ```
-//! # use keyed_arena::{AllocationKey, KeyedArena};
+//! # use swanky_keyed_arena::{AllocationKey, KeyedArena};
+//!
 //! struct OurFunStruct {
 //!     arena: KeyedArena,
 //!     things: AllocationKey<usize>,
 //! }
+//!
 //! impl OurFunStruct {
 //!     pub fn new(n: usize) -> Self {
 //!         let arena = KeyedArena::default();
@@ -42,12 +47,23 @@
 //!         std::mem::drop(things);
 //!         Self { arena, things: key }
 //!     }
+//!
 //!     pub fn step2(&mut self) -> usize {
 //!         let things = self.arena.borrow_mut(self.things);
 //!         things.iter().copied().sum()
 //!     }
 //! }
 //! ```
+//!
+//! Note the use of `std::mem::drop`; this releases the borrow of
+//! `arena` created when `things` is defined, allowing the `new`
+//! method to successfully move it back to the caller via the returned
+//! value.
+//! Because we can keep track of where the `things` allocation is in
+//! `arena` via `things.key()`, we no longer need to keep track of
+//! `arena` _and_ a reference that points within it.
+#![deny(missing_docs)]
+
 use crossbeam_queue::ArrayQueue;
 use std::{
     any::TypeId,
@@ -67,9 +83,11 @@ pub struct AllocationKey<T: 'static + Copy + Sized + Send> {
 
 /// A mutable allocation of a slice of type `T`, borrowed from a `KeyedArena`.
 ///
-/// This type is _not_ `Sync`.
+/// This type is _not_ `Sync`, meaning it is not safe to share
+/// references between threads:
+///
 /// ```compile_fail
-/// fn foo<'a>(x: keyed_arena::BorrowedAllocation<'a, i32>) -> impl std::marker::Sync + 'a { x }
+/// fn foo<'a>(x: swanky_keyed_arena::BorrowedAllocation<'a, i32>) -> impl std::marker::Sync + 'a { x }
 /// ```
 pub struct BorrowedAllocation<'a, T: 'static + Copy + Sized + Send> {
     // T must be 'static since we capture its TypeId. It must be Copy since we won't call its
@@ -105,9 +123,14 @@ impl<'a, T: 'static + Copy + Sized + Send> std::ops::Drop for BorrowedAllocation
     }
 }
 
+/// Statistics relating to a [`KeyedArena`].
+///
+/// This is typically created via [`KeyedArena::stats`].
 #[derive(Debug, Clone, Copy)]
 pub struct KeyedArenaStats {
+    /// The number of allocations that have occurred in a `KeyedArena`.
     pub num_allocations: usize,
+    /// The total number of bytes allocated in a `KeyedArena`.
     pub allocated_bytes: usize,
 }
 
@@ -120,6 +143,8 @@ struct RawAllocation {
 unsafe impl Send for RawAllocation {}
 
 /// A bump allocating arena where allocations can be indexed with keys.
+///
+/// See the [module-level documentation](crate) for details.
 pub struct KeyedArena {
     arena: bumpalo::Bump,
     allocations: RefCell<Vec<RawAllocation>>,
@@ -130,6 +155,9 @@ impl Default for KeyedArena {
     }
 }
 impl KeyedArena {
+    /// Create a [`KeyedArena`] with the specified byte capacity
+    /// (`arena_size`) and expected number of allocations
+    /// (`num_allocations`).
     pub fn with_capacity(arena_size: usize, num_allocations: usize) -> Self {
         KeyedArena {
             arena: bumpalo::Bump::with_capacity(arena_size),
@@ -137,6 +165,7 @@ impl KeyedArena {
         }
     }
 
+    /// Return the [`KeyedArenaStats`] for this [`KeyedArena`].
     pub fn stats(&self) -> KeyedArenaStats {
         KeyedArenaStats {
             num_allocations: self.allocations.borrow().len(),
@@ -173,8 +202,11 @@ impl KeyedArena {
     }
 
     /// Retrieve a previous allocation from this arena.
+    ///
     /// # Panic
+    ///
     /// Calling this function will panic if:
+    ///
     /// 1. the `key` wasn't created by this allocator, or this allocator has been `reset()` since
     ///    the key was created. Note that a panic is not guaranteed in this situation.
     /// 2. `key` already has a `BorrowedAllocation` that hasn't been dropped.
@@ -195,6 +227,13 @@ impl KeyedArena {
         }
     }
 
+    /// Reset this [`KeyedArena`].
+    ///
+    /// - Mass-deallocates everything by resetting the arena pointer
+    ///   to the start of the arena (**Note:** does not run `Drop`
+    ///   implementations on deallocated objects!)
+    /// - Clears all existing allocations, invalidating any keys
+    ///   created via [`BorrowedAllocation::key`].
     pub fn reset(&mut self) {
         self.arena.reset();
         self.allocations.get_mut().clear();

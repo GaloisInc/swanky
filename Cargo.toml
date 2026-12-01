@@ -33,7 +33,7 @@ members = [
   "edge/flatbuffer-build",
   "edge/humidor",
   "edge/inferno",
-  "edge/keyed_arena",
+  "edge/keyed-arena",
   "edge/malicious-hooks",
   "edge/oprf-kkrt",
   "edge/oprf-kmprt",

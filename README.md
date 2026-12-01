@@ -32,7 +32,6 @@ have a lesser stability guarantee.
 - **`fancy-traits`**: Traits for writing circuits
 - **`humidor`**: A test-bed for Ligero-like protocols
 - **`inferno`**: An implementation of the Limbo zero knowledge proof protocol
-- **`keyed_arena`**: Bump allocator which allows for random access to its allocations
 - **`popsicle`**: A library for private set intersection
 - **`schmivitz`**: A library for zero-knowledge protocols using VOLE-in-the-head
 - **`simple-arith-circuit`**: Simple arithmetic circuit library
@@ -50,6 +49,7 @@ have a lesser stability guarantee.
 - **`swanky-field-fft`**: FFT implementations for finite fields
 - **`swanky-field-test`**: Utilitites for testing correctness of finite field implementations
 - **`swanky-flatbuffer-build`**: Tooling to automate compiling flatbuffer schemas
+- **`swanky-keyed-arena`**: Bump allocator which allows for random access to its allocations
 - **`swanky-malicious-hooks`**: Hooks for testing malicious behavior in various cryptographic protocols.
 - **`swanky-oprf-kkrt`**: An implementation of the kkrt OPRF protocol
 - **`swanky-oprf-kmprt`**: An implementation of the KMPRT OPRF protocol
