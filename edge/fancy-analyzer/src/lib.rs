@@ -36,7 +36,7 @@ impl AnalyzerItem {
 /// let mut analyzer = CircuitAnalyzer::new();
 /// analyzer.eval(&circuit)?;
 /// println!("{analyzer}");
-/// # Ok::<(), swanky_error::Result>(())
+/// # Ok::<(), swanky_error::Error>(())
 /// ```
 #[derive(Clone, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CircuitAnalyzer {
