@@ -42,6 +42,12 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: Crypto
     }
 }
 
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng> Fancy
+    for Evaluator<W, OT, RNG>
+{
+    type Item = W;
+}
+
 impl<W: BinaryWireLabel, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng> FancyBinary
     for Evaluator<W, OT, RNG>
 {
@@ -61,12 +67,6 @@ impl<W: BinaryWireLabel, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: Cryp
     fn negate(&mut self, x: &Self::Item) -> Self::Item {
         self.evaluator.negate(x)
     }
-}
-
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng> Fancy
-    for Evaluator<W, OT, RNG>
-{
-    type Item = W;
 }
 
 impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>

@@ -8,7 +8,6 @@ use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
 use swanky_ot_traits::{ObliviousTransfer, Sender};
 use swanky_party::{either::PartyEither, private::PartyPrivate, ty_eq::Witness};
-use vectoreyes::U8x16;
 
 /// Semi-honest garbler.
 pub struct Garbler<W, OT, RNG> {
@@ -30,8 +29,14 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRn
     }
 }
 
-impl<W: BinaryWireLabel, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
-    FancyBinary for Garbler<W, OT, RNG>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng> Fancy
+    for Garbler<W, OT, RNG>
+{
+    type Item = W;
+}
+
+impl<W: BinaryWireLabel, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng> FancyBinary
+    for Garbler<W, OT, RNG>
 {
     fn negate(&mut self, x: &Self::Item) -> Self::Item {
         self.garbler.negate(x)
@@ -51,30 +56,24 @@ impl<W: BinaryWireLabel, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: Crypto
     }
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
-    Fancy for Garbler<W, OT, RNG>
-{
-    type Item = W;
-}
-
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
-    FancyConstant<F2> for Garbler<W, OT, RNG>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng> FancyConstant<F2>
+    for Garbler<W, OT, RNG>
 {
     fn constant(&mut self, x: F2) -> Self::Item {
         self.garbler.constant(x)
     }
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
-    FancyEncode<F2> for Garbler<W, OT, RNG>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng> FancyEncode<F2>
+    for Garbler<W, OT, RNG>
 {
     fn encode_many(&mut self, vals: &[F2], channel: &mut Channel) -> swanky_error::Result<Vec<W>> {
         self.garbler.encode_many(vals, channel)
     }
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
-    FancyReceive<F2> for Garbler<W, OT, RNG>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng> FancyReceive<F2>
+    for Garbler<W, OT, RNG>
 {
     fn receive_many(&mut self, n: usize, channel: &mut Channel) -> swanky_error::Result<Vec<W>> {
         let mut wires = Vec::with_capacity(n);
@@ -98,11 +97,8 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRn
     }
 }
 
-impl<
-    W: WireLabel<F2>,
-    OT: ObliviousTransfer<Sender> + SemiHonest,
-    RNG: CryptoRng + SeedableRng<Seed = U8x16>,
-> FancyOutput<F2> for Garbler<W, OT, RNG>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng> FancyOutput<F2>
+    for Garbler<W, OT, RNG>
 {
     fn output(
         &mut self,
