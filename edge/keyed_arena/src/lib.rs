@@ -62,6 +62,8 @@
 //! Because we can keep track of where the `things` allocation is in
 //! `arena` via `things.key()`, we no longer need to keep track of
 //! `arena` _and_ a reference that points within it.
+#![deny(missing_docs)]
+
 use crossbeam_queue::ArrayQueue;
 use std::{
     any::TypeId,
@@ -81,7 +83,8 @@ pub struct AllocationKey<T: 'static + Copy + Sized + Send> {
 
 /// A mutable allocation of a slice of type `T`, borrowed from a `KeyedArena`.
 ///
-/// This type is _not_ `Sync`.
+/// This type is _not_ `Sync`:
+///
 /// ```compile_fail
 /// fn foo<'a>(x: keyed_arena::BorrowedAllocation<'a, i32>) -> impl std::marker::Sync + 'a { x }
 /// ```
@@ -119,9 +122,14 @@ impl<'a, T: 'static + Copy + Sized + Send> std::ops::Drop for BorrowedAllocation
     }
 }
 
+/// Statistics relating to a [`KeyedArena`].
+///
+/// This is typically created via [`KeyedArena::stats`].
 #[derive(Debug, Clone, Copy)]
 pub struct KeyedArenaStats {
+    /// The number of allocations that have occurred in a `KeyedArena`.
     pub num_allocations: usize,
+    /// The total number of bytes allocated in a `KeyedArena`.
     pub allocated_bytes: usize,
 }
 
@@ -146,6 +154,9 @@ impl Default for KeyedArena {
     }
 }
 impl KeyedArena {
+    /// Create a [`KeyedArena`] with the specified byte capacity
+    /// (`arena_size`) and expected number of allocations
+    /// (`num_allocations`).
     pub fn with_capacity(arena_size: usize, num_allocations: usize) -> Self {
         KeyedArena {
             arena: bumpalo::Bump::with_capacity(arena_size),
@@ -153,6 +164,7 @@ impl KeyedArena {
         }
     }
 
+    /// Return the [`KeyedArenaStats`] for this [`KeyedArena`].
     pub fn stats(&self) -> KeyedArenaStats {
         KeyedArenaStats {
             num_allocations: self.allocations.borrow().len(),
@@ -214,6 +226,13 @@ impl KeyedArena {
         }
     }
 
+    /// Reset this [`KeyedArena`].
+    ///
+    /// - Mass-deallocates everything by resetting the arena pointer
+    ///   to the start of the arena (**Note:** does not run `Drop`
+    ///   implementations on deallocated objects!)
+    /// - Clears all existing allocations, invalidating any keys
+    ///   created via [`BorrowedAllocation::key`].
     pub fn reset(&mut self) {
         self.arena.reset();
         self.allocations.get_mut().clear();
