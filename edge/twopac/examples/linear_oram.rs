@@ -10,7 +10,7 @@ use swanky_error::Result;
 use swanky_ot_iknp::IKNP;
 use swanky_ot_traits::{Receiver, Sender};
 use swanky_rng::SwankyRng;
-use swanky_twopac::semihonest::{Evaluator, Garbler};
+use swanky_twopac::{Evaluator, Garbler};
 use vectoreyes::U8x16;
 
 /// Bit length of items in RAM.

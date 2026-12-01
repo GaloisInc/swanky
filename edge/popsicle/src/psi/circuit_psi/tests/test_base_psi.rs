@@ -18,7 +18,7 @@ mod tests {
     use swanky_ot_iknp::IKNP;
     use swanky_ot_traits::{Receiver, Sender};
     use swanky_rng::SwankyRng;
-    use swanky_twopac::semihonest::{Evaluator, Garbler};
+    use swanky_twopac::{Evaluator, Garbler};
 
     fn psty_base_psi(
         primary_keys: &[Vec<u8>],

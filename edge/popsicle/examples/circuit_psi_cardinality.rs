@@ -9,7 +9,7 @@ use rand::SeedableRng;
 use swanky_ot_iknp::IKNP;
 use swanky_ot_traits::{Receiver, Sender};
 use swanky_rng::SwankyRng;
-use swanky_twopac::semihonest::{Evaluator, Garbler};
+use swanky_twopac::{Evaluator, Garbler};
 
 const SET_SIZE: usize = 1 << 8;
 

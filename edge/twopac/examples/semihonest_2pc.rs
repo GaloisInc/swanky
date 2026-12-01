@@ -7,7 +7,7 @@ use swanky_field_binary::F2;
 use swanky_ot_iknp::IKNP;
 use swanky_ot_traits::{Receiver, Sender};
 use swanky_rng::SwankyRng;
-use swanky_twopac::semihonest::{Evaluator, Garbler};
+use swanky_twopac::{Evaluator, Garbler};
 
 fn run_circuit<
     C: CircuitInputMapper<Garbler<SwankyRng, IKNP<Sender>, WireMod2>>
