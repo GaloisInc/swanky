@@ -12,6 +12,30 @@ use swanky_ot_traits::{Receiver, Sender};
 use swanky_rng::SwankyRng;
 use swanky_twopac::{Evaluator, Garbler};
 
+fn bench_circuit_inputs(gb_inputs: &[F2], ev_inputs: &[F2]) {
+    let n_gb_inputs = gb_inputs.len();
+    let n_ev_inputs = ev_inputs.len();
+    swanky_channel::local::local_channel_pair(
+        |channel| {
+            let rng = SwankyRng::new();
+            let mut gb = Garbler::<WireMod2, IKNP<Sender>, _>::new(channel, rng)?;
+            let mut xs = gb.encode_many(gb_inputs, channel)?;
+            let ys = gb.receive_many(n_ev_inputs, channel)?;
+            xs.extend(ys);
+            Ok(())
+        },
+        |channel| {
+            let rng = SwankyRng::new();
+            let mut ev = Evaluator::<WireMod2, IKNP<Receiver>, _>::new(channel, rng)?;
+            let mut xs = ev.receive_many(n_gb_inputs, channel)?;
+            let ys = ev.encode_many(ev_inputs, channel)?;
+            xs.extend(ys);
+            Ok(())
+        },
+    )
+    .unwrap();
+}
+
 fn bench_circuit<
     C: CircuitInputMapper<Garbler<WireMod2, IKNP<Sender>, SwankyRng>>
         + CircuitInputMapper<Evaluator<WireMod2, IKNP<Receiver>, SwankyRng>>
@@ -56,6 +80,10 @@ fn bench_circuit<
 }
 
 fn bench_aes(c: &mut Criterion) {
+    c.bench_function("twopac (AES128, Inputs Only)", move |bench| {
+        bench.iter(|| bench_circuit_inputs(&[F2::ZERO; 128], &[F2::ZERO; 128]))
+    });
+
     let circ = Aes128::new();
     c.bench_function("twopac (AES128)", move |bench| {
         bench.iter(|| bench_circuit(&circ, &[F2::ZERO; 128], &[F2::ZERO; 128]))
@@ -63,6 +91,11 @@ fn bench_aes(c: &mut Criterion) {
 }
 
 fn bench_sha_256(c: &mut Criterion) {
+    c.bench_function(
+        "twopac (SHA256 Compression Function, Inputs Only)",
+        move |bench| bench.iter(|| bench_circuit_inputs(&[F2::ZERO; 512], &[F2::ZERO; 256])),
+    );
+
     let circ = Sha256CompressionFunction::new();
     c.bench_function("twopac (SHA256 Compression Function)", move |bench| {
         bench.iter(|| bench_circuit(&circ, &[F2::ZERO; 512], &[F2::ZERO; 256]))
