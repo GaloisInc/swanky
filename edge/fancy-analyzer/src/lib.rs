@@ -57,23 +57,45 @@ pub struct CircuitAnalyzer {
 
 impl std::fmt::Display for CircuitAnalyzer {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        writeln!(f, "computation info:")?;
-        writeln!(f, "   # inputs:  {:16}", self.ninputs)?;
-        writeln!(f, "   # consts:  {:16}", self.nconstants)?;
-        writeln!(f, "   # adds:    {:16}", self.nadds)?;
-        writeln!(f, "   # subs:    {:16}", self.nsubs)?;
-        writeln!(f, "   # cmuls:   {:16}", self.ncmuls)?;
-        writeln!(f, "   # muls:    {:16}", self.nmuls)?;
-        writeln!(f, "   # ands:    {:16}", self.nands)?;
-        writeln!(f, "   # xors:    {:16}", self.nxors)?;
-        writeln!(f, "   # negates: {:16}", self.nnegs)?;
-        writeln!(
-            f,
-            "   # arithmetic gates: {}",
-            self.nadds + self.nsubs + self.ncmuls + self.nmuls
-        )?;
-        writeln!(f, "   # boolean gates: {}", self.nands + self.nxors)?;
-        writeln!(f, "   mult depth: {}", self.mul_depth)?;
+        writeln!(f, "Circuit Stats:")?;
+        if self.ninputs > 0 {
+            writeln!(f, "   # Inputs:  {:16}", self.ninputs)?;
+        }
+        if self.nconstants > 0 {
+            writeln!(f, "   # Constants:  {:16}", self.nconstants)?;
+        }
+        if self.nadds > 0 {
+            writeln!(f, "   # Adds:    {:16}", self.nadds)?;
+        }
+        if self.nsubs > 0 {
+            writeln!(f, "   # Subs:    {:16}", self.nsubs)?;
+        }
+        if self.ncmuls > 0 {
+            writeln!(f, "   # Cmuls:   {:16}", self.ncmuls)?;
+        }
+        if self.nmuls > 0 {
+            writeln!(f, "   # Muls:    {:16}", self.nmuls)?;
+        }
+        if self.nands > 0 {
+            writeln!(f, "   # ANDs:    {:16}", self.nands)?;
+        }
+        if self.nxors > 0 {
+            writeln!(f, "   # XORs:    {:16}", self.nxors)?;
+        }
+        if self.nnegs > 0 {
+            writeln!(f, "   # NOTs: {:16}", self.nnegs)?;
+        }
+        if self.nadds + self.nsubs + self.ncmuls + self.nmuls > 0 {
+            writeln!(
+                f,
+                "   # Arithmetic Gates: {}",
+                self.nadds + self.nsubs + self.ncmuls + self.nmuls
+            )?;
+        }
+        if self.nands + self.nxors + self.nnegs > 0 {
+            writeln!(f, "   # Boolean Gates: {}", self.nands + self.nxors)?;
+        }
+        writeln!(f, "   Multiplicative Depth: {}", self.mul_depth)?;
         Ok(())
     }
 }
