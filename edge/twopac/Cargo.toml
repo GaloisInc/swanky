@@ -36,5 +36,5 @@ clap.workspace = true
 criterion.workspace = true
 
 [[bench]]
-name = "semihonest_2pc"
+name = "benches"
 harness = false
