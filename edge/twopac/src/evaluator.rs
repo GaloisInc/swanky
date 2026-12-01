@@ -1,4 +1,4 @@
-use fancy_garbling::{Evaluator as Ev, WireLabel, WireMod2};
+use fancy_garbling::{BinaryWireLabel, Evaluator as Ev, WireLabel};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyEncode, FancyOutput, FancyReceive};
 use rand::CryptoRng;
 use swanky_adversary::SemiHonest;
@@ -10,16 +10,14 @@ use swanky_party::{either::PartyEither, private::PartyPrivate, ty_eq::Witness};
 use vectoreyes::U8x16;
 
 /// Semi-honest evaluator.
-pub struct Evaluator<RNG, OT, W> {
+pub struct Evaluator<W, OT, RNG> {
     evaluator: Ev<W>,
     ot: OT,
     rng: RNG,
 }
 
-impl<RNG, OT, W> Evaluator<RNG, OT, W> {}
-
-impl<RNG: CryptoRng, OT: ObliviousTransfer<Receiver> + SemiHonest, W: WireLabel<F2>>
-    Evaluator<RNG, OT, W>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>
+    Evaluator<W, OT, RNG>
 {
     /// Make a new `Evaluator`.
     pub fn new(channel: &mut Channel, mut rng: RNG) -> swanky_error::Result<Self> {
@@ -44,8 +42,8 @@ impl<RNG: CryptoRng, OT: ObliviousTransfer<Receiver> + SemiHonest, W: WireLabel<
     }
 }
 
-impl<RNG: CryptoRng, OT: ObliviousTransfer<Receiver> + SemiHonest> FancyBinary
-    for Evaluator<RNG, OT, WireMod2>
+impl<W: BinaryWireLabel, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng> FancyBinary
+    for Evaluator<W, OT, RNG>
 {
     fn and(
         &mut self,
@@ -65,22 +63,22 @@ impl<RNG: CryptoRng, OT: ObliviousTransfer<Receiver> + SemiHonest> FancyBinary
     }
 }
 
-impl<RNG: CryptoRng, OT: ObliviousTransfer<Receiver> + SemiHonest, W: WireLabel<F2>> Fancy
-    for Evaluator<RNG, OT, W>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng> Fancy
+    for Evaluator<W, OT, RNG>
 {
     type Item = W;
 }
 
-impl<RNG: CryptoRng, OT: ObliviousTransfer<Receiver> + SemiHonest, W: WireLabel<F2>>
-    FancyConstant<F2> for Evaluator<RNG, OT, W>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>
+    FancyConstant<F2> for Evaluator<W, OT, RNG>
 {
     fn constant(&mut self, x: F2) -> Self::Item {
         self.evaluator.constant(x)
     }
 }
 
-impl<RNG: CryptoRng, OT: ObliviousTransfer<Receiver> + SemiHonest, W: WireLabel<F2>>
-    FancyReceive<F2> for Evaluator<RNG, OT, W>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>
+    FancyReceive<F2> for Evaluator<W, OT, RNG>
 {
     /// Receive garbler input wires.
     fn receive_many(&mut self, n: usize, channel: &mut Channel) -> swanky_error::Result<Vec<W>> {
@@ -88,8 +86,8 @@ impl<RNG: CryptoRng, OT: ObliviousTransfer<Receiver> + SemiHonest, W: WireLabel<
     }
 }
 
-impl<RNG: CryptoRng, OT: ObliviousTransfer<Receiver> + SemiHonest, W: WireLabel<F2>> FancyEncode<F2>
-    for Evaluator<RNG, OT, W>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng> FancyEncode<F2>
+    for Evaluator<W, OT, RNG>
 {
     /// Perform OT and obtain wires for the evaluator's inputs.
     fn encode_many(
@@ -104,12 +102,12 @@ impl<RNG: CryptoRng, OT: ObliviousTransfer<Receiver> + SemiHonest, W: WireLabel<
     }
 }
 
-impl<RNG: CryptoRng, OT: ObliviousTransfer<Receiver> + SemiHonest, W: WireLabel<F2>> FancyOutput<F2>
-    for Evaluator<RNG, OT, W>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng> FancyOutput<F2>
+    for Evaluator<W, OT, RNG>
 {
     fn output(&mut self, x: &W, channel: &mut Channel) -> swanky_error::Result<Option<F2>> {
         self.evaluator.output(x, channel)
     }
 }
 
-impl<RNG, OT, W> SemiHonest for Evaluator<RNG, OT, W> {}
+impl<W, OT: SemiHonest, RNG> SemiHonest for Evaluator<W, OT, RNG> {}

@@ -1,4 +1,4 @@
-//! Implementation of semi-honest two-party computation.
+//! Semi-honest two-party computation using garbled circuits.
 #![deny(missing_docs)]
 
 mod evaluator;
@@ -32,7 +32,7 @@ mod tests {
                     |channel| {
                         let rng = SwankyRng::new();
                         let mut gb =
-                            Garbler::<SwankyRng, ChouOrlandi<Sender>, _>::new(channel, rng)?;
+                            Garbler::<WireMod2, ChouOrlandi<Sender>, _>::new(channel, rng)?;
                         let x = gb.encode(a, channel)?;
                         let y = gb.receive(channel)?;
                         let outputs = circuit.execute(&mut gb, (x, y), channel)?;
@@ -43,7 +43,7 @@ mod tests {
                     |channel| {
                         let rng = SwankyRng::new();
                         let mut ev =
-                            Evaluator::<SwankyRng, ChouOrlandi<Receiver>, _>::new(channel, rng)?;
+                            Evaluator::<WireMod2, ChouOrlandi<Receiver>, _>::new(channel, rng)?;
                         let x = ev.receive(channel)?;
                         let y = ev.encode(b, channel)?;
                         let output = circuit.execute(&mut ev, (x, y), channel)?;
@@ -57,8 +57,8 @@ mod tests {
         }
     }
 
-    type GB<Wire> = Garbler<SwankyRng, ChouOrlandi<Sender>, Wire>;
-    type EV<Wire> = Evaluator<SwankyRng, ChouOrlandi<Receiver>, Wire>;
+    type GB<W> = Garbler<W, ChouOrlandi<Sender>, SwankyRng>;
+    type EV<W> = Evaluator<W, ChouOrlandi<Receiver>, SwankyRng>;
 
     fn test_aes<C, Wire: WireLabel<F2> + Send>(circ: &C)
     where
@@ -80,7 +80,7 @@ mod tests {
         let (_, out) = swanky_channel::local::local_channel_pair(
             |channel| {
                 let rng = SwankyRng::new();
-                let mut gb = Garbler::<SwankyRng, ChouOrlandi<Sender>, Wire>::new(channel, rng)?;
+                let mut gb = Garbler::<Wire, ChouOrlandi<Sender>, _>::new(channel, rng)?;
                 let mut xs = gb.encode_many(&[F2::ZERO; 128], channel)?;
                 let ys = gb.receive_many(128, channel)?;
                 xs.extend(ys);
@@ -97,8 +97,7 @@ mod tests {
             },
             |channel| {
                 let rng = SwankyRng::new();
-                let mut ev =
-                    Evaluator::<SwankyRng, ChouOrlandi<Receiver>, Wire>::new(channel, rng)?;
+                let mut ev = Evaluator::<Wire, ChouOrlandi<Receiver>, _>::new(channel, rng)?;
                 let mut xs = ev.receive_many(128, channel)?;
                 let ys = ev.encode_many(&[F2::ZERO; 128], channel)?;
                 xs.extend(ys);

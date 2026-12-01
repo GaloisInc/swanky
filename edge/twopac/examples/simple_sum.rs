@@ -2,6 +2,7 @@
 //! using fancy-garbling.
 
 use fancy_circuits::binary::AddNoCarry;
+use fancy_garbling::WireMod2;
 use fancy_traits::{BinaryBundle, BinaryEncode, BinaryOutput, BinaryReceive, Circuit};
 use swanky_channel::Channel;
 use swanky_error::Result;
@@ -13,7 +14,7 @@ use swanky_twopac::{Evaluator, Garbler};
 const N: usize = 128;
 
 fn gb_sum(input: u128, channel: &mut Channel, rng: SwankyRng) -> Result<()> {
-    let mut gb = Garbler::<SwankyRng, IKNP<Sender>, _>::new(channel, rng)?;
+    let mut gb = Garbler::<WireMod2, IKNP<Sender>, _>::new(channel, rng)?;
     let inputs = gb_set_inputs(&mut gb, input, channel)?;
     let sum = AddNoCarry::default().execute(&mut gb, (&inputs.0, &inputs.1), channel)?;
     gb.bin_output(&sum, channel)?;
@@ -31,7 +32,7 @@ fn gb_set_inputs<F: BinaryEncode + BinaryReceive>(
 }
 
 fn ev_sum(input: u128, channel: &mut Channel, rng: SwankyRng) -> Result<u128> {
-    let mut ev = Evaluator::<SwankyRng, IKNP<Receiver>, _>::new(channel, rng)?;
+    let mut ev = Evaluator::<WireMod2, IKNP<Receiver>, _>::new(channel, rng)?;
     let inputs = ev_set_inputs(&mut ev, input, channel)?;
     let sum = AddNoCarry::default().execute(&mut ev, (&inputs.0, &inputs.1), channel)?;
     let output = ev

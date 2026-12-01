@@ -10,8 +10,8 @@ use swanky_rng::SwankyRng;
 use swanky_twopac::{Evaluator, Garbler};
 
 fn run_circuit<
-    C: CircuitInputMapper<Garbler<SwankyRng, IKNP<Sender>, WireMod2>>
-        + CircuitInputMapper<Evaluator<SwankyRng, IKNP<Receiver>, WireMod2>>
+    C: CircuitInputMapper<Garbler<WireMod2, IKNP<Sender>, SwankyRng>>
+        + CircuitInputMapper<Evaluator<WireMod2, IKNP<Receiver>, SwankyRng>>
         + Sync
         + Send,
 >(
@@ -27,7 +27,7 @@ fn run_circuit<
         |channel| {
             let rng = SwankyRng::new();
             let start = SystemTime::now();
-            let mut gb = Garbler::<SwankyRng, IKNP<Sender>, WireMod2>::new(channel, rng).unwrap();
+            let mut gb = Garbler::<_, IKNP<Sender>, _>::new(channel, rng).unwrap();
             println!(
                 "Garbler :: Initialization: {} ms",
                 start.elapsed().unwrap().as_millis()
@@ -43,9 +43,7 @@ fn run_circuit<
             let start = SystemTime::now();
             circ.execute(
                 &mut gb,
-                <C as CircuitInputMapper<Garbler<SwankyRng, IKNP<Sender>, WireMod2>>>::map(
-                    circ, xs,
-                ),
+                <C as CircuitInputMapper<Garbler<_, IKNP<Sender>, _>>>::map(circ, xs),
                 channel,
             )
             .unwrap();
@@ -58,8 +56,7 @@ fn run_circuit<
         |channel| {
             let rng = SwankyRng::new();
             let start = SystemTime::now();
-            let mut ev =
-                Evaluator::<SwankyRng, IKNP<Receiver>, WireMod2>::new(channel, rng).unwrap();
+            let mut ev = Evaluator::<_, IKNP<Receiver>, _>::new(channel, rng).unwrap();
             println!(
                 "Evaluator :: Initialization: {} ms",
                 start.elapsed().unwrap().as_millis()
@@ -75,9 +72,7 @@ fn run_circuit<
             let start = SystemTime::now();
             circ.execute(
                 &mut ev,
-                <C as CircuitInputMapper<Evaluator<SwankyRng, IKNP<Receiver>, WireMod2>>>::map(
-                    circ, xs,
-                ),
+                <C as CircuitInputMapper<Evaluator<_, IKNP<Receiver>, _>>>::map(circ, xs),
                 channel,
             )
             .unwrap();

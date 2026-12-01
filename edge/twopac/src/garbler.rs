@@ -1,4 +1,4 @@
-use fancy_garbling::{Garbler as Gb, WireLabel, WireMod2};
+use fancy_garbling::{BinaryWireLabel, Garbler as Gb, WireLabel};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyEncode, FancyOutput, FancyReceive};
 use rand::{CryptoRng, SeedableRng};
 use swanky_adversary::SemiHonest;
@@ -11,27 +11,27 @@ use swanky_party::{either::PartyEither, private::PartyPrivate, ty_eq::Witness};
 use vectoreyes::U8x16;
 
 /// Semi-honest garbler.
-pub struct Garbler<RNG, OT, W> {
+pub struct Garbler<W, OT, RNG> {
     garbler: Gb<W, RNG>,
     ot: OT,
     rng: RNG,
 }
 
-impl<OT, RNG, W> std::ops::Deref for Garbler<RNG, OT, W> {
+impl<W, OT, RNG> std::ops::Deref for Garbler<W, OT, RNG> {
     type Target = Gb<W, RNG>;
     fn deref(&self) -> &Self::Target {
         &self.garbler
     }
 }
 
-impl<OT, RNG, W> std::ops::DerefMut for Garbler<RNG, OT, W> {
+impl<W, OT, RNG> std::ops::DerefMut for Garbler<W, OT, RNG> {
     fn deref_mut(&mut self) -> &mut Gb<W, RNG> {
         &mut self.garbler
     }
 }
 
-impl<RNG: CryptoRng + SeedableRng, OT: ObliviousTransfer<Sender> + SemiHonest, W: WireLabel<F2>>
-    Garbler<RNG, OT, W>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
+    Garbler<W, OT, RNG>
 {
     /// Make a new `Garbler`.
     pub fn new(channel: &mut Channel, mut rng: RNG) -> swanky_error::Result<Self> {
@@ -43,8 +43,8 @@ impl<RNG: CryptoRng + SeedableRng, OT: ObliviousTransfer<Sender> + SemiHonest, W
     }
 }
 
-impl<RNG: CryptoRng + SeedableRng<Seed = U8x16>, OT: ObliviousTransfer<Sender> + SemiHonest>
-    FancyBinary for Garbler<RNG, OT, WireMod2>
+impl<W: BinaryWireLabel, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
+    FancyBinary for Garbler<W, OT, RNG>
 {
     fn negate(&mut self, x: &Self::Item) -> Self::Item {
         self.garbler.negate(x)
@@ -64,42 +64,30 @@ impl<RNG: CryptoRng + SeedableRng<Seed = U8x16>, OT: ObliviousTransfer<Sender> +
     }
 }
 
-impl<
-    RNG: CryptoRng + SeedableRng<Seed = U8x16>,
-    OT: ObliviousTransfer<Sender> + SemiHonest,
-    W: WireLabel<F2>,
-> Fancy for Garbler<RNG, OT, W>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
+    Fancy for Garbler<W, OT, RNG>
 {
     type Item = W;
 }
 
-impl<
-    RNG: CryptoRng + SeedableRng<Seed = U8x16>,
-    OT: ObliviousTransfer<Sender> + SemiHonest,
-    W: WireLabel<F2>,
-> FancyConstant<F2> for Garbler<RNG, OT, W>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
+    FancyConstant<F2> for Garbler<W, OT, RNG>
 {
     fn constant(&mut self, x: F2) -> Self::Item {
         self.garbler.constant(x)
     }
 }
 
-impl<
-    RNG: CryptoRng + SeedableRng<Seed = U8x16>,
-    OT: ObliviousTransfer<Sender> + SemiHonest,
-    W: WireLabel<F2>,
-> FancyEncode<F2> for Garbler<RNG, OT, W>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
+    FancyEncode<F2> for Garbler<W, OT, RNG>
 {
     fn encode_many(&mut self, vals: &[F2], channel: &mut Channel) -> swanky_error::Result<Vec<W>> {
         self.garbler.encode_many(vals, channel)
     }
 }
 
-impl<
-    RNG: CryptoRng + SeedableRng<Seed = U8x16>,
-    OT: ObliviousTransfer<Sender> + SemiHonest,
-    W: WireLabel<F2>,
-> FancyReceive<F2> for Garbler<RNG, OT, W>
+impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
+    FancyReceive<F2> for Garbler<W, OT, RNG>
 {
     fn receive_many(&mut self, n: usize, channel: &mut Channel) -> swanky_error::Result<Vec<W>> {
         let mut wires = Vec::with_capacity(n);
@@ -124,10 +112,10 @@ impl<
 }
 
 impl<
-    RNG: CryptoRng + SeedableRng<Seed = U8x16>,
-    OT: ObliviousTransfer<Sender> + SemiHonest,
     W: WireLabel<F2>,
-> FancyOutput<F2> for Garbler<RNG, OT, W>
+    OT: ObliviousTransfer<Sender> + SemiHonest,
+    RNG: CryptoRng + SeedableRng<Seed = U8x16>,
+> FancyOutput<F2> for Garbler<W, OT, RNG>
 {
     fn output(
         &mut self,
@@ -138,4 +126,4 @@ impl<
     }
 }
 
-impl<RNG, OT, W> SemiHonest for Garbler<RNG, OT, W> {}
+impl<W, OT: SemiHonest, RNG> SemiHonest for Garbler<W, OT, RNG> {}

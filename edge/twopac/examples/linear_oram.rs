@@ -3,6 +3,7 @@
 
 use fancy_analyzer::CircuitAnalyzer;
 use fancy_circuits::LinearOram;
+use fancy_garbling::WireMod2;
 use fancy_traits::{BinaryBundle, BinaryEncode, BinaryOutput, BinaryReceive, Circuit, FancyOutput};
 use rand::{CryptoRng, SeedableRng};
 use swanky_channel::Channel;
@@ -49,7 +50,7 @@ fn gb_linear_oram<RNG: CryptoRng + SeedableRng<Seed = U8x16>>(
     channel: &mut Channel,
     rng: RNG,
 ) -> Result<()> {
-    let mut gb = Garbler::<_, IKNP<Sender>, _>::new(channel, rng)?;
+    let mut gb = Garbler::<WireMod2, IKNP<Sender>, _>::new(channel, rng)?;
     // The size of the RAM is assumed to be public. The garbler sends the RAM
     // size to the evaluator.
     channel.write(&inputs.len())?;
@@ -63,7 +64,7 @@ fn gb_linear_oram<RNG: CryptoRng + SeedableRng<Seed = U8x16>>(
 }
 
 fn ev_linear_oram<RNG: CryptoRng>(input: u128, channel: &mut Channel, rng: RNG) -> Result<u128> {
-    let mut ev = Evaluator::<_, IKNP<Receiver>, _>::new(channel, rng)?;
+    let mut ev = Evaluator::<WireMod2, IKNP<Receiver>, _>::new(channel, rng)?;
     // The size of the RAM is assumed to be public. The evaluator receives this
     // size from the garbler.
     let size = channel.read::<usize>()?;

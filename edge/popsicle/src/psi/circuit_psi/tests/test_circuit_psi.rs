@@ -63,7 +63,7 @@ mod tests {
         let (_, result) = swanky_channel::local::local_channel_pair(
             |channel| {
                 let mut rng = SwankyRng::from_seed(seed_sx.into());
-                let mut gb = Garbler::<_, IKNP<Sender>, _>::new(channel, rng.fork())?;
+                let mut gb = Garbler::<WireMod2, IKNP<Sender>, _>::new(channel, rng.fork())?;
 
                 let intersection_results =
                     intersect::<_, OpprfSender, _>(&mut gb, set_a, channel, &mut rng).unwrap();
@@ -79,7 +79,7 @@ mod tests {
             },
             |channel| {
                 let mut rng = SwankyRng::from_seed(seed_rx.into());
-                let mut ev = Evaluator::<_, IKNP<Receiver>, WireMod2>::new(channel, rng.fork())?;
+                let mut ev = Evaluator::<WireMod2, IKNP<Receiver>, _>::new(channel, rng.fork())?;
                 let intersection_results =
                     intersect::<_, OpprfReceiver, _>(&mut ev, set_b, channel, &mut rng)?;
                 let res = Cardinality::default()
@@ -111,7 +111,7 @@ mod tests {
         let (_, result) = swanky_channel::local::local_channel_pair(
             |channel| {
                 let mut rng = SwankyRng::from_seed(seed_sx.into());
-                let mut gb = Garbler::<_, IKNP<Sender>, _>::new(channel, rng.fork())?;
+                let mut gb = Garbler::<WireMod2, IKNP<Sender>, _>::new(channel, rng.fork())?;
 
                 let intersection_results = intersect_with_payloads::<_, OpprfSender, _>(
                     &mut gb,
@@ -137,7 +137,7 @@ mod tests {
             },
             |channel| {
                 let mut rng = SwankyRng::from_seed(seed_rx.into());
-                let mut ev = Evaluator::<_, IKNP<Receiver>, WireMod2>::new(channel, rng.fork())?;
+                let mut ev = Evaluator::<WireMod2, IKNP<Receiver>, _>::new(channel, rng.fork())?;
                 let intersection_results = intersect_with_payloads::<_, OpprfReceiver, _>(
                     &mut ev,
                     primary_keys_b,
