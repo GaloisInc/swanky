@@ -1,12 +1,9 @@
-//! An example that secretly retrieves an element from an ORAM in a binary garbled circuit
-//! using fancy-garbling.
-
-use std::time::Instant;
-
+use clap::Parser;
 use fancy_analyzer::CircuitAnalyzer;
 use fancy_circuits::LinearOram;
 use fancy_garbling::WireMod2;
 use fancy_traits::{BinaryEncode, BinaryOutput, BinaryReceive, Circuit};
+use std::time::Instant;
 use swanky_channel::Channel;
 use swanky_error::Result;
 use swanky_ot_iknp::IKNP;
@@ -60,8 +57,6 @@ fn ev_linear_oram(input: u128, channel: &mut Channel) -> Result<u128> {
     Ok(result)
 }
 
-use clap::Parser;
-#[derive(Parser)]
 /// Compute an Oblivious RAM lookup using `twopac`.
 ///
 /// Example usage:
@@ -69,6 +64,7 @@ use clap::Parser;
 /// > cargo run --example linear_oram 5 1 2 3 7 7 25
 ///
 /// This looks up index 5 of RAM [1,2,3,7,7,25].
+#[derive(Parser)]
 struct Cli {
     /// The index to look up.
     query: u128,

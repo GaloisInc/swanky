@@ -1,6 +1,3 @@
-//! An example that computes the GCD of two secret numbers in a binary circuit
-//! using `fancy-garbling`.
-
 use clap::Parser;
 use core::cmp::{Ordering, max};
 use fancy_analyzer::CircuitAnalyzer;
@@ -90,7 +87,6 @@ fn gcd_in_clear(a: u128, b: u128, upper_bound: u128) -> u128 {
     r_1
 }
 
-#[derive(Parser)]
 /// Compute the GCD of two numbers using `twopac`.
 ///
 /// Example usage:
@@ -99,6 +95,7 @@ fn gcd_in_clear(a: u128, b: u128, upper_bound: u128) -> u128 {
 ///
 /// This computes GCD(2,3) where 2 is the garbler's input and 3 is the
 /// evaluator's input.
+#[derive(Parser)]
 struct Cli {
     /// The garbler's value.
     gb_value: u128,
