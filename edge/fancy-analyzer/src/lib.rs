@@ -4,9 +4,7 @@
 #![deny(missing_docs)]
 
 use core::cmp::max;
-use fancy_traits::{
-    CircuitInputMapper, Fancy, FancyBinary, FancyConstant, FancyOutput, FancyReceive,
-};
+use fancy_traits::{CircuitInputMapper, Fancy, FancyBinary, FancyConstant};
 use swanky_channel::Channel;
 use swanky_error::Result;
 use swanky_field_binary::F2;
@@ -112,9 +110,10 @@ impl CircuitAnalyzer {
     /// analysis is input-size-dependent.
     pub fn eval<C: CircuitInputMapper<CircuitAnalyzer>>(&mut self, circuit: &C) -> Result<()> {
         Channel::with(std::io::empty(), |channel| {
+            self.ninputs += circuit.ninputs();
             let inputs = (0..circuit.ninputs())
-                .map(|_| self.receive(channel))
-                .collect::<Result<Vec<_>>>()?;
+                .map(|_| AnalyzerItem::new())
+                .collect::<Vec<_>>();
             circuit.execute(self, circuit.map(inputs), channel)?;
             Ok(())
         })
@@ -150,20 +149,6 @@ impl FancyConstant<F2> for CircuitAnalyzer {
     fn constant(&mut self, _: F2) -> Self::Item {
         self.nconstants += 1;
         AnalyzerItem { depth: 0 }
-    }
-}
-
-impl FancyReceive<F2> for CircuitAnalyzer {
-    fn receive_many(&mut self, n: usize, _: &mut Channel) -> Result<Vec<Self::Item>> {
-        self.ninputs += n;
-        Ok((0..n).map(|_| AnalyzerItem::new()).collect())
-    }
-}
-
-impl FancyOutput<F2> for CircuitAnalyzer {
-    fn output(&mut self, x: &Self::Item, _: &mut Channel) -> Result<Option<F2>> {
-        self.mul_depth = max(self.mul_depth, x.depth);
-        Ok(None)
     }
 }
 
