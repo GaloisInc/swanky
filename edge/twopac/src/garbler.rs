@@ -11,27 +11,27 @@ use swanky_party::{either::PartyEither, private::PartyPrivate, ty_eq::Witness};
 use vectoreyes::U8x16;
 
 /// Semi-honest garbler.
-pub struct Garbler<RNG, OT, Wire> {
-    garbler: Gb<Wire, RNG>,
+pub struct Garbler<RNG, OT, W> {
+    garbler: Gb<W, RNG>,
     ot: OT,
     rng: RNG,
 }
 
-impl<OT, RNG, Wire> std::ops::Deref for Garbler<RNG, OT, Wire> {
-    type Target = Gb<Wire, RNG>;
+impl<OT, RNG, W> std::ops::Deref for Garbler<RNG, OT, W> {
+    type Target = Gb<W, RNG>;
     fn deref(&self) -> &Self::Target {
         &self.garbler
     }
 }
 
-impl<OT, RNG, Wire> std::ops::DerefMut for Garbler<RNG, OT, Wire> {
-    fn deref_mut(&mut self) -> &mut Gb<Wire, RNG> {
+impl<OT, RNG, W> std::ops::DerefMut for Garbler<RNG, OT, W> {
+    fn deref_mut(&mut self) -> &mut Gb<W, RNG> {
         &mut self.garbler
     }
 }
 
-impl<RNG: CryptoRng + SeedableRng, OT: ObliviousTransfer<Sender> + SemiHonest, Wire: WireLabel<F2>>
-    Garbler<RNG, OT, Wire>
+impl<RNG: CryptoRng + SeedableRng, OT: ObliviousTransfer<Sender> + SemiHonest, W: WireLabel<F2>>
+    Garbler<RNG, OT, W>
 {
     /// Make a new `Garbler`.
     pub fn new(channel: &mut Channel, mut rng: RNG) -> swanky_error::Result<Self> {
@@ -67,17 +67,17 @@ impl<RNG: CryptoRng + SeedableRng<Seed = U8x16>, OT: ObliviousTransfer<Sender> +
 impl<
     RNG: CryptoRng + SeedableRng<Seed = U8x16>,
     OT: ObliviousTransfer<Sender> + SemiHonest,
-    Wire: WireLabel<F2>,
-> Fancy for Garbler<RNG, OT, Wire>
+    W: WireLabel<F2>,
+> Fancy for Garbler<RNG, OT, W>
 {
-    type Item = Wire;
+    type Item = W;
 }
 
 impl<
     RNG: CryptoRng + SeedableRng<Seed = U8x16>,
     OT: ObliviousTransfer<Sender> + SemiHonest,
-    Wire: WireLabel<F2>,
-> FancyConstant<F2> for Garbler<RNG, OT, Wire>
+    W: WireLabel<F2>,
+> FancyConstant<F2> for Garbler<RNG, OT, W>
 {
     fn constant(&mut self, x: F2) -> Self::Item {
         self.garbler.constant(x)
@@ -87,14 +87,10 @@ impl<
 impl<
     RNG: CryptoRng + SeedableRng<Seed = U8x16>,
     OT: ObliviousTransfer<Sender> + SemiHonest,
-    Wire: WireLabel<F2>,
-> FancyEncode<F2> for Garbler<RNG, OT, Wire>
+    W: WireLabel<F2>,
+> FancyEncode<F2> for Garbler<RNG, OT, W>
 {
-    fn encode_many(
-        &mut self,
-        vals: &[F2],
-        channel: &mut Channel,
-    ) -> swanky_error::Result<Vec<Wire>> {
+    fn encode_many(&mut self, vals: &[F2], channel: &mut Channel) -> swanky_error::Result<Vec<W>> {
         self.garbler.encode_many(vals, channel)
     }
 }
@@ -102,16 +98,16 @@ impl<
 impl<
     RNG: CryptoRng + SeedableRng<Seed = U8x16>,
     OT: ObliviousTransfer<Sender> + SemiHonest,
-    Wire: WireLabel<F2>,
-> FancyReceive<F2> for Garbler<RNG, OT, Wire>
+    W: WireLabel<F2>,
+> FancyReceive<F2> for Garbler<RNG, OT, W>
 {
-    fn receive_many(&mut self, n: usize, channel: &mut Channel) -> swanky_error::Result<Vec<Wire>> {
+    fn receive_many(&mut self, n: usize, channel: &mut Channel) -> swanky_error::Result<Vec<W>> {
         let mut wires = Vec::with_capacity(n);
         let mut inputs = Vec::with_capacity(n);
 
         for _ in 0..n {
             let delta = self.garbler.delta();
-            let (zero, one) = Wire::constant(F2::ONE, delta, &mut self.rng);
+            let (zero, one) = W::constant(F2::ONE, delta, &mut self.rng);
             wires.push(zero);
             inputs.push([zero.to_repr(), one.to_repr()]);
         }
@@ -130,8 +126,8 @@ impl<
 impl<
     RNG: CryptoRng + SeedableRng<Seed = U8x16>,
     OT: ObliviousTransfer<Sender> + SemiHonest,
-    Wire: WireLabel<F2>,
-> FancyOutput<F2> for Garbler<RNG, OT, Wire>
+    W: WireLabel<F2>,
+> FancyOutput<F2> for Garbler<RNG, OT, W>
 {
     fn output(
         &mut self,
@@ -142,4 +138,4 @@ impl<
     }
 }
 
-impl<RNG, OT, Wire> SemiHonest for Garbler<RNG, OT, Wire> {}
+impl<RNG, OT, W> SemiHonest for Garbler<RNG, OT, W> {}
