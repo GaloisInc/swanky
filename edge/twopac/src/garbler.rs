@@ -17,19 +17,6 @@ pub struct Garbler<W, OT, RNG> {
     rng: RNG,
 }
 
-impl<W, OT, RNG> std::ops::Deref for Garbler<W, OT, RNG> {
-    type Target = Gb<W, RNG>;
-    fn deref(&self) -> &Self::Target {
-        &self.garbler
-    }
-}
-
-impl<W, OT, RNG> std::ops::DerefMut for Garbler<W, OT, RNG> {
-    fn deref_mut(&mut self) -> &mut Gb<W, RNG> {
-        &mut self.garbler
-    }
-}
-
 impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
     Garbler<W, OT, RNG>
 {
