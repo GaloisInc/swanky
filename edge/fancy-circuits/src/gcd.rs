@@ -1,6 +1,6 @@
 use crate::binary::{Eq, Mux, MuxBit, Sub};
 use core::marker::PhantomData;
-use fancy_traits::{BinaryBundle, Circuit, FancyBinary, FancyConstant};
+use fancy_traits::{BinaryBundle, Circuit, CircuitInputMapper, FancyBinary, FancyConstant};
 use swanky_channel::Channel;
 use swanky_error::Result;
 use swanky_field::FiniteRing;
@@ -84,5 +84,27 @@ where
         }
 
         Ok(a)
+    }
+}
+
+impl<F: FancyBinary + FancyConstant<F2>, const N: usize> CircuitInputMapper<F> for Gcd<'static, N>
+where
+    F::Item: 'static,
+{
+    /// Map a vector of wires into two [`BinaryBundle`]s.
+    ///
+    /// # ⚠️ Warning! ⚠️
+    /// This _leaks_ memory! Only use for testing!
+    fn map(&self, inputs: Vec<F::Item>) -> Self::Input {
+        assert_eq!(inputs.len(), 2 * N);
+        let a = Box::new(BinaryBundle::new(inputs[..N].to_vec().try_into().unwrap()));
+        let b = Box::new(BinaryBundle::new(inputs[N..].to_vec().try_into().unwrap()));
+        let a = Box::leak(a);
+        let b = Box::leak(b);
+        (a, b)
+    }
+
+    fn ninputs(&self) -> usize {
+        2 * N
     }
 }
