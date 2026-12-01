@@ -19,62 +19,60 @@ fn bench_circuit<
         + Send,
 >(
     circ: &C,
-    gb_inputs: Vec<F2>,
-    ev_inputs: Vec<F2>,
+    gb_inputs: &[F2],
+    ev_inputs: &[F2],
 ) {
     let n_gb_inputs = gb_inputs.len();
     let n_ev_inputs = ev_inputs.len();
     swanky_channel::local::local_channel_pair(
         |channel| {
             let rng = SwankyRng::new();
-            let mut gb = Garbler::<_, IKNP<Sender>, _>::new(channel, rng).unwrap();
-            let mut xs = gb.encode_many(&gb_inputs, channel).unwrap();
-            let ys = gb.receive_many(n_ev_inputs, channel).unwrap();
+            let mut gb = Garbler::<_, IKNP<Sender>, _>::new(channel, rng)?;
+            let mut xs = gb.encode_many(gb_inputs, channel)?;
+            let ys = gb.receive_many(n_ev_inputs, channel)?;
             xs.extend(ys);
             circ.execute(
                 &mut gb,
                 <C as CircuitInputMapper<Garbler<_, IKNP<Sender>, _>>>::map(circ, xs),
                 channel,
-            )
-            .unwrap();
+            )?;
             Ok(())
         },
         |channel| {
             let rng = SwankyRng::new();
-            let mut ev = Evaluator::<WireMod2, IKNP<Receiver>, _>::new(channel, rng).unwrap();
-            let mut xs = ev.receive_many(n_gb_inputs, channel).unwrap();
-            let ys = ev.encode_many(&ev_inputs, channel).unwrap();
+            let mut ev = Evaluator::<WireMod2, IKNP<Receiver>, _>::new(channel, rng)?;
+            let mut xs = ev.receive_many(n_gb_inputs, channel)?;
+            let ys = ev.encode_many(ev_inputs, channel)?;
             xs.extend(ys);
             circ.execute(
                 &mut ev,
                 <C as CircuitInputMapper<Evaluator<_, IKNP<Receiver>, _>>>::map(circ, xs),
                 channel,
-            )
-            .unwrap();
+            )?;
             Ok(())
         },
     )
     .unwrap();
 }
 
-fn bench_aes_binary(c: &mut Criterion) {
+fn bench_aes(c: &mut Criterion) {
     let circ = Aes128::new();
-    c.bench_function("twopac::semi-honest (AES-binary)", move |bench| {
-        bench.iter(|| bench_circuit(&circ, vec![F2::ZERO; 128], vec![F2::ZERO; 128]))
+    c.bench_function("twopac (AES128)", move |bench| {
+        bench.iter(|| bench_circuit(&circ, &[F2::ZERO; 128], &[F2::ZERO; 128]))
     });
 }
 
-fn bench_sha_256_binary(c: &mut Criterion) {
+fn bench_sha_256(c: &mut Criterion) {
     let circ = Sha256CompressionFunction::new();
-    c.bench_function("twopac::semi-honest (SHA-256-binary)", move |bench| {
-        bench.iter(|| bench_circuit(&circ, vec![F2::ZERO; 512], vec![F2::ZERO; 256]))
+    c.bench_function("twopac (SHA256 Compression Function)", move |bench| {
+        bench.iter(|| bench_circuit(&circ, &[F2::ZERO; 512], &[F2::ZERO; 256]))
     });
 }
 
 criterion_group! {
-    name = semihonest;
+    name = benches;
     config = Criterion::default().warm_up_time(Duration::from_millis(100)).sample_size(10);
-    targets = bench_aes_binary, bench_sha_256_binary
+    targets = bench_aes, bench_sha_256
 }
 
-criterion_main!(semihonest);
+criterion_main!(benches);
