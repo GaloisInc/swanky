@@ -17,7 +17,6 @@ workspace = true
 
 [dependencies]
 fancy-circuits.workspace = true
-fancy-garbling = { workspace = true, features = ["serde"] }
 fancy-traits.workspace = true
 swanky-adversary.workspace = true
 swanky-channel.workspace = true
@@ -31,18 +30,16 @@ swanky-oprf-kmprt.workspace = true
 swanky-oprf-traits.workspace = true
 swanky-ot-iknp.workspace = true
 swanky-ot-traits.workspace = true
-swanky-twopac.workspace = true
 vectoreyes.workspace = true
 
-aes-gcm.workspace = true
-itertools.workspace = true
 rand.workspace = true
 serde = { workspace = true, features = ["derive"] }
-serde_json = { workspace = true }
 sha2.workspace = true
 
 [dev-dependencies]
+fancy-garbling.workspace = true
 swanky-rng.workspace = true
+swanky-twopac.workspace = true
 
 criterion.workspace = true
 proptest.workspace = true
@@ -51,18 +48,14 @@ proptest.workspace = true
 name = "psz"
 harness = false
 
-[[bench]]
-name = "psty"
-harness = false
-
-[[example]]
-name = "psty"
-
-[[example]]
-name = "psty-payload"
-
 [[example]]
 name = "circuit_psi_cardinality"
 
 [[example]]
 name = "circuit_psi_payload_sum"
+
+[[example]]
+name = "psz-payload"
+
+[[example]]
+name = "psz"

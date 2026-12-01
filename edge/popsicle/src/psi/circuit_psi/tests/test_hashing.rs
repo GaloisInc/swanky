@@ -1,19 +1,25 @@
-//! Testing the hashing phase in Base Psi
+//! Testing the hashing phase in Base PSI.
+
 #[cfg(test)]
 mod tests {
     use rand::{RngExt, SeedableRng};
 
-    use crate::psi::circuit_psi::{
-        base_psi::{BasePsi, receiver::OpprfReceiver, sender::OpprfSender},
-        tests::{utils::*, *},
-        utils::*,
-        *,
+    use crate::{
+        circuit_psi::{
+            PAYLOAD_SIZE, PRIMARY_KEY_SIZE,
+            tests::{
+                DEFAULT_SEED, ELEMENT_MAX, PAYLOAD_MAX, SET_SIZE, TEST_TRIALS,
+                utils::{enum_ids, rand_u8_vec, rand_u128_vec},
+            },
+            utils::int_vec_block512,
+        },
+        psi::circuit_psi::base_psi::{BasePsi, receiver::OpprfReceiver, sender::OpprfSender},
     };
     use std::collections::HashSet;
     use swanky_oprf_kkrt::Block512;
     use swanky_rng::SwankyRng;
 
-    // Run the base psi up to hashing
+    // Run the base PSI up to hashing.
     fn psty_up_to_hashing(
         set: &[Vec<u8>],
         payloads: &[Block512],
@@ -81,139 +87,65 @@ mod tests {
     }
 
     #[test]
-    // Test that the OpprfSender produced no errors when
-    // set is arbitrary
-    fn test_psty_hashing_simple_sender_succeed_arbitrary_set() {
+    fn psty_hashing_succeeds_with_arbitrary_set() {
         for _ in 0..TEST_TRIALS {
             let mut rng = SwankyRng::new();
             let set = rand_u8_vec(SET_SIZE, ELEMENT_MAX, &mut rng);
             let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
-            let (_, _, result_hash_sender, _) =
+            let (_, _, result_hash_sender, result_hash_receiver) =
                 psty_up_to_hashing(&set, &payloads, DEFAULT_SEED, DEFAULT_SEED);
             assert!(
                 result_hash_sender.is_ok(),
-                "PSTY Simple Hashing failed on the Sender side"
+                "PSTY Simple Hashing failed on the Sender"
+            );
+            assert!(
+                result_hash_receiver.is_ok(),
+                "PSTY Cuckoo Hashing failed on the Receiver"
             );
         }
     }
+
     #[test]
-    // Test that the OpprfSender produced no errors when
-    // payloads are arbitrary
-    fn test_psty_hashing_simple_sender_succeed_arbitrary_payload() {
+    fn psty_hashing_succeeds_with_arbitrary_payload() {
         for _ in 0..TEST_TRIALS {
             let mut rng = SwankyRng::new();
             let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
             let payloads =
                 int_vec_block512(rand_u128_vec(SET_SIZE, PAYLOAD_MAX, &mut rng), PAYLOAD_SIZE);
-            let (_, _, result_hash_sender, _) =
+            let (_, _, result_hash_sender, result_hash_receiver) =
                 psty_up_to_hashing(&set, &payloads, DEFAULT_SEED, DEFAULT_SEED);
             assert!(
                 result_hash_sender.is_ok(),
-                "PSTY Simple Hashing failed on the Sender side"
+                "PSTY Simple Hashing failed on the Sender"
+            );
+            assert!(
+                result_hash_receiver.is_ok(),
+                "PSTY Simple Hashing failed on the Receiver"
             );
         }
     }
+
     #[test]
-    // Test that the OpprfSender produced no errors when
-    // payloads are arbitrary
-    fn test_psty_hashing_simple_sender_succeed_arbitrary_seed() {
+    fn psty_hashing_succeeds_with_arbitrary_seed() {
         for _ in 0..TEST_TRIALS {
             let mut rng = SwankyRng::new();
             let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
             let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
-            let (_, _, result_hash_sender, _) =
+            let (_, _, result_hash_sender, result_hash_receiver) =
                 psty_up_to_hashing(&set, &payloads, rng.random(), DEFAULT_SEED);
             assert!(
                 result_hash_sender.is_ok(),
-                "PSTY Simple Hashing failed on the Sender side"
+                "PSTY Simple Hashing failed on the Sender"
             );
-        }
-    }
-    #[test]
-    // Test that the OpprfSender produced no errors when
-    // payloads are arbitrary
-    fn test_psty_hashing_simple_sender_succeeded_arbitrary_payload() {
-        for _ in 0..TEST_TRIALS {
-            let mut rng = SwankyRng::new();
-            let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
-            let payloads =
-                int_vec_block512(rand_u128_vec(SET_SIZE, PAYLOAD_MAX, &mut rng), PAYLOAD_SIZE);
-            let (_, _, result_hash_sender, _) =
-                psty_up_to_hashing(&set, &payloads, DEFAULT_SEED, DEFAULT_SEED);
-            assert!(
-                result_hash_sender.is_ok(),
-                "PSTY Simple Hashing failed on the Sender side"
-            );
-        }
-    }
-    #[test]
-    // Test that the OpprfSender produced no errors when
-    // sx seed is arbitrary
-    fn test_psty_hashing_simple_sender_succeeded_arbitrary_seed() {
-        for _ in 0..TEST_TRIALS {
-            let mut rng = SwankyRng::new();
-            let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
-            let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
-            let (_, _, result_hash_sender, _) =
-                psty_up_to_hashing(&set, &payloads, rng.random(), DEFAULT_SEED);
-            assert!(
-                result_hash_sender.is_ok(),
-                "PSTY Simple Hashing failed on the Sender side"
-            );
-        }
-    }
-    #[test]
-    // Test that the OpprfReceiver produced no errors
-    // when set is arbitrary
-    fn test_psty_hashing_cuckoo_receiver_succeeded_arbitrary_set() {
-        for _ in 0..TEST_TRIALS {
-            let mut rng = SwankyRng::new();
-            let set = rand_u8_vec(SET_SIZE, ELEMENT_MAX, &mut rng);
-            let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
-            let (_, _, _, result_hash_receiver) =
-                psty_up_to_hashing(&set, &payloads, DEFAULT_SEED, DEFAULT_SEED);
             assert!(
                 result_hash_receiver.is_ok(),
-                "PSTY Cuckoo Hashing failed on the Receiver side"
+                "PSTY Simple Hashing failed on the Receiver"
             );
         }
     }
+
     #[test]
-    // Test that the OpprfReceiver produced no errors
-    // when payloads are arbitrary
-    fn test_psty_hashing_cuckoo_receiver_succeeded_arbitrary_payloads() {
-        for _ in 0..TEST_TRIALS {
-            let mut rng = SwankyRng::new();
-            let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
-            let payloads =
-                int_vec_block512(rand_u128_vec(SET_SIZE, PAYLOAD_MAX, &mut rng), PAYLOAD_SIZE);
-            let (_, _, _, result_hash_receiver) =
-                psty_up_to_hashing(&set, &payloads, DEFAULT_SEED, DEFAULT_SEED);
-            assert!(
-                result_hash_receiver.is_ok(),
-                "PSTY Cuckoo Hashing failed on the Receiver side"
-            );
-        }
-    }
-    #[test]
-    // Test that the OpprfReceiver produced no errors
-    // when rx seed is arbitrary
-    fn test_psty_hashing_cuckoo_receiver_succeeded_arbitrary_seed() {
-        for _ in 0..TEST_TRIALS {
-            let mut rng = SwankyRng::new();
-            let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
-            let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
-            let (_, _, _, result_hash_receiver) =
-                psty_up_to_hashing(&set, &payloads, DEFAULT_SEED, rng.random());
-            assert!(
-                result_hash_receiver.is_ok(),
-                "PSTY Cuckoo Hashing failed on the Receiver side"
-            );
-        }
-    }
-    #[test]
-    // Test that Simple Hashing preserved the original payloads
-    fn test_psty_hashing_simple_sender_payloads_preserved_arbitrary_payloads() {
+    fn psty_hashing_payloads_preserved_with_arbitrary_payloads() {
         for _ in 0..TEST_TRIALS {
             let mut rng = SwankyRng::new();
             let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
@@ -221,7 +153,7 @@ mod tests {
                 int_vec_block512(rand_u128_vec(SET_SIZE, PAYLOAD_MAX, &mut rng), PAYLOAD_SIZE);
             let (sender, receiver, _, _) =
                 psty_up_to_hashing(&set, &payloads, DEFAULT_SEED, DEFAULT_SEED);
-            let (intersection_payloads_sx, _, payloads_len) =
+            let (intersection_payloads_sx, intersection_payloads_rx, payloads_len) =
                 psty_check_hashing_payloads(sender, receiver, payloads);
 
             assert!(
@@ -230,18 +162,24 @@ mod tests {
                 payloads_len,
                 intersection_payloads_sx
             );
+            assert!(
+                intersection_payloads_rx == payloads_len,
+                "PSTY: Error in receiver's payloads hashing table : Expected to find {} payloads, found {}",
+                payloads_len,
+                intersection_payloads_rx
+            );
         }
     }
+
     #[test]
-    // Test that Simple Hashing preserved the original payloads
-    fn test_psty_hashing_simple_sender_payloads_preserved_arbitrary_seed() {
+    fn psty_hashing_payloads_preserved_with_arbitrary_seed() {
         for _ in 0..TEST_TRIALS {
             let mut rng = SwankyRng::new();
             let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
             let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
             let (sender, receiver, _, _) =
                 psty_up_to_hashing(&set, &payloads, rng.random(), DEFAULT_SEED);
-            let (intersection_payloads_sx, _, payloads_len) =
+            let (intersection_payloads_sx, intersection_payloads_rx, payloads_len) =
                 psty_check_hashing_payloads(sender, receiver, payloads);
 
             assert!(
@@ -250,88 +188,35 @@ mod tests {
                 payloads_len,
                 intersection_payloads_sx
             );
+            assert!(
+                intersection_payloads_rx == payloads_len,
+                "PSTY: Error in receiver's payloads hashing table : Expected to find {} payloads, found {}",
+                payloads_len,
+                intersection_payloads_rx
+            );
         }
     }
-    #[test]
-    // Test that Cuckoo Hashing preserved the original payloads
-    fn test_psty_hashing_cuckoo_receiver_payloads_preserved_arbitrary_payloads() {
-        for _ in 0..TEST_TRIALS {
-            let mut rng = SwankyRng::new();
-            let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
-            let payloads =
-                int_vec_block512(rand_u128_vec(SET_SIZE, PAYLOAD_MAX, &mut rng), PAYLOAD_SIZE);
 
-            let (sender, receiver, _, _) =
-                psty_up_to_hashing(&set, &payloads, DEFAULT_SEED, DEFAULT_SEED);
-            let (_, intersection_payloads_rx, payloads_len) =
-                psty_check_hashing_payloads(sender, receiver, payloads);
-            assert!(
-                intersection_payloads_rx == payloads_len,
-                "PSTY: Error in receiver's payloads hashing table : Expected to find {} payloads, found {}",
-                payloads_len,
-                intersection_payloads_rx
-            );
-        }
-    }
     #[test]
-    // Test that Simple Hashing preserved the original payloads
-    fn test_psty_hashing_cuckoo_receiver_payloads_preserved_arbitrary_seed() {
+    fn psty_hashing_states_are_valid() {
         for _ in 0..TEST_TRIALS {
             let mut rng = SwankyRng::new();
             let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
             let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
             let (sender, receiver, _, _) =
-                psty_up_to_hashing(&set, &payloads, DEFAULT_SEED, rng.random());
-            let (_, intersection_payloads_rx, payloads_len) =
-                psty_check_hashing_payloads(sender, receiver, payloads);
-            assert!(
-                intersection_payloads_rx == payloads_len,
-                "PSTY: Error in receiver's payloads hashing table : Expected to find {} payloads, found {}",
-                payloads_len,
-                intersection_payloads_rx
-            );
-        }
-    }
-    #[test]
-    // Test that the Sender's payload and set hash tables have the same size
-    fn test_psty_hashing_sizes_simple_sender_payload_set_same() {
-        for _ in 0..TEST_TRIALS {
-            let mut rng = SwankyRng::new();
-            let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
-            let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
-            let (sender, _, _, _) = psty_up_to_hashing(&set, &payloads, rng.random(), DEFAULT_SEED);
+                psty_up_to_hashing(&set, &payloads, rng.random(), DEFAULT_SEED);
             assert!(
                 sender.state.opprf_payloads_in.len() == sender.state.opprf_primary_keys_in.len(),
                 "PSTY Simple Hashing: the payloads and sets hash tables have different sizes, payloads: {}, set: {}",
                 sender.state.opprf_payloads_in.len(),
                 sender.state.opprf_primary_keys_in.len(),
             );
-        }
-    }
-    #[test]
-    // Test that the Sender's payload and set hash tables have the same size
-    fn test_psty_hashing_sizes_simple_sender_payload_in_out_same() {
-        for _ in 0..TEST_TRIALS {
-            let mut rng = SwankyRng::new();
-            let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
-            let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
-            let (sender, _, _, _) = psty_up_to_hashing(&set, &payloads, rng.random(), DEFAULT_SEED);
             assert!(
                 sender.state.opprf_payloads_in.len() == sender.state.opprf_payloads_out.len(),
                 "PSTY Simple Hashing: the payloads and payload mask tables have different sizes, payloads {}, masks {} ",
                 sender.state.opprf_payloads_in.len(),
                 sender.state.opprf_payloads_out.len(),
             );
-        }
-    }
-    #[test]
-    // Test that the Sender's payload and set hash tables have the same size
-    fn test_psty_hashing_sizes_simple_sender_set_in_out_same() {
-        for _ in 0..TEST_TRIALS {
-            let mut rng = SwankyRng::new();
-            let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
-            let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
-            let (sender, _, _, _) = psty_up_to_hashing(&set, &payloads, rng.random(), DEFAULT_SEED);
             assert!(
                 sender.state.opprf_primary_keys_in.len()
                     == sender.state.opprf_primary_keys_out.len(),
@@ -339,17 +224,6 @@ mod tests {
                 sender.state.opprf_primary_keys_in.len(),
                 sender.state.opprf_primary_keys_out.len(),
             );
-        }
-    }
-    #[test]
-    // Test that the Sender's payload and set hash tables have the same size
-    fn test_psty_hashing_sizes_receiver_cuckoo_payload_in_out_same() {
-        for _ in 0..TEST_TRIALS {
-            let mut rng = SwankyRng::new();
-            let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
-            let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
-            let (_, receiver, _, _) =
-                psty_up_to_hashing(&set, &payloads, rng.random(), DEFAULT_SEED);
             assert!(
                 receiver.state.opprf_payloads_in.len()
                     == receiver.state.opprf_primary_keys_in.len(),
@@ -357,17 +231,6 @@ mod tests {
                 receiver.state.opprf_payloads_in.len(),
                 receiver.state.opprf_primary_keys_in.len(),
             );
-        }
-    }
-    #[test]
-    // Test that the Sender's payload and set hash tables have the same size
-    fn test_psty_hashing_sizes_sender_receiver_set_tables_same() {
-        for _ in 0..TEST_TRIALS {
-            let mut rng = SwankyRng::new();
-            let set = enum_ids(SET_SIZE, 0, PRIMARY_KEY_SIZE);
-            let payloads = int_vec_block512(vec![1u128; SET_SIZE], PAYLOAD_SIZE);
-            let (sender, receiver, _, _) =
-                psty_up_to_hashing(&set, &payloads, rng.random(), DEFAULT_SEED);
             assert!(
                 sender.state.opprf_primary_keys_in.len()
                     == receiver.state.opprf_primary_keys_in.len(),

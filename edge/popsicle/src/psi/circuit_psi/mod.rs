@@ -1,12 +1,5 @@
 //! Implementation of the Pinkas-Schneider-Tkachenko-Yanai "extended" private
 //! set intersection protocol (cf. <https://eprint.iacr.org/2019/241>).
-use crate::{
-    circuit_psi::{
-        base_psi::BasePsi,
-        circuits::{BundlePayloads, IntersectionBitVector},
-    },
-    psi::circuit_psi::circuits::wires_to_bundle,
-};
 use fancy_traits::{BinaryBundle, Circuit, FancyBinary, FancyEncode, FancyReceive};
 use rand::{CryptoRng, SeedableRng};
 use swanky_channel::Channel;
@@ -15,75 +8,73 @@ use swanky_field_binary::F2;
 use swanky_oprf_kkrt::Block512;
 
 pub mod base_psi;
+use base_psi::BasePsi;
 pub mod circuits;
-#[cfg(test)]
-mod tests;
+use circuits::{BundlePayloads, IntersectionBitVector, wires_to_bundle};
 pub mod utils;
 
-/// The type of set primary keys to be used
-pub type PrimaryKey = Vec<u8>;
+#[cfg(test)]
+mod tests;
 
-/// The type of payloads to be used
-pub type Payload = Block512;
-/// The number of bytes representing a set primary key.
-pub const PRIMARY_KEY_SIZE: usize = 8;
+/// The type of the primary keys.
+type PrimaryKey = Vec<u8>;
+
+/// The type of the payloads.
+type Payload = Block512;
+/// The number of bytes representing a primary key.
+const PRIMARY_KEY_SIZE: usize = 8;
 /// The number of bytes representing a payload value.
 pub const PAYLOAD_SIZE: usize = 8;
 
-/// Encoded Garbled Circuit PsiInputs
-pub struct CircuitInputs<F> {
-    /// The sender's primary keys wires
-    pub sender_primary_keys: Vec<F>,
-    /// The receiver's primary keys wires
-    pub receiver_primary_keys: Vec<F>,
-    /// In psty, the sender's payload's are masked
-    /// or alternatively one-time padded
-    pub sender_payloads_masked: Vec<F>,
-    /// The receiver payloads wires
-    pub receiver_payloads: Vec<F>,
-    /// The receiver gets the correct masks/one time pads
-    /// when they share the same key with the sender
-    /// and otherwise receive a random mask
-    pub masks: Vec<F>,
+/// The inputs required to run the circuit portion of the protocol.
+pub struct CircuitInputs<T> {
+    /// The sender's primary keys.
+    pub sender_primary_keys: Vec<T>,
+    /// The receiver's primary keys.
+    pub receiver_primary_keys: Vec<T>,
+    /// The sender's masked payloads.
+    pub sender_payloads_masked: Vec<T>,
+    /// The receiver's payloads.
+    pub receiver_payloads: Vec<T>,
+    /// The sender's payload masks.
+    pub masks: Vec<T>,
 }
 
-/// Encoded Garbled Circuit PsiInputs
+/// The sender and receiver's payloads.
 #[derive(Default)]
-pub struct PrivateIntersectionPayloads<F> {
-    /// The sender's unmasked payloads wires
-    pub sender_payloads: Vec<BinaryBundle<F, { PAYLOAD_SIZE * 8 }>>,
-    /// The receiver payloads wires
-    pub receiver_payloads: Vec<BinaryBundle<F, { PAYLOAD_SIZE * 8 }>>,
+pub struct PrivateIntersectionPayloads<T> {
+    /// The sender's unmasked payloads.
+    pub sender_payloads: Vec<BinaryBundle<T, { PAYLOAD_SIZE * 8 }>>,
+    /// The receiver payloads.
+    pub receiver_payloads: Vec<BinaryBundle<T, { PAYLOAD_SIZE * 8 }>>,
 }
 
-/// Encoded Garbled Circuit PsiInputs
+/// The intersection result.
 #[derive(Default)]
-pub struct PrivateIntersection<F> {
-    /// The bit vector that indicates whether
-    /// a set primary key is in the intersection or not
-    pub existence_bit_vector: Vec<F>,
-    /// The sender set primary keys wires
-    pub primary_keys: Vec<BinaryBundle<F, { PRIMARY_KEY_SIZE * 8 }>>,
+pub struct PrivateIntersection<T> {
+    /// A bit vector indicating whether a primary key is in the intersection or
+    /// not.
+    pub existence_bit_vector: Vec<T>,
+    /// The sender's primary keys.
+    pub primary_keys: Vec<BinaryBundle<T, { PRIMARY_KEY_SIZE * 8 }>>,
 }
 
-/// A struct defining the intersection results, i.e. the bit vector
-/// that shows whether a primary key is in the intersection and the
-/// unmasked payloads in Circuit Psi
+/// The intersection result, containing the (unmasked) payloads.
 pub struct Intersection<T> {
-    /// The set of primary keys and intersection bit vector
+    /// The intersection result.
     pub intersection: PrivateIntersection<T>,
-    /// The unmasked payloads
+    /// The (unmasked) payloads.
     pub payloads: PrivateIntersectionPayloads<T>,
 }
 
 /// Computes the Circuit PSI on the parties' inputs (with payloads).
 ///
-/// `primary_keys`: The parties' set primary keys that we perform the
-///               intersection operation on (see example below).
+/// `primary_keys`: The parties' primary keys that we perform the intersection
+///               operation on (see example below).
 ///
 /// `payloads`: The payloads associated with primary keys of the intersection
 ///             (e.g. incomes associated with id's that we are intersecting on).
-///             Payloads are optional, and this function allows computing on set
+///             Payloads are optional, and this function allows computing on
 ///             primary keys alone (see example below).
 ///
 /// # Example
@@ -102,8 +93,8 @@ pub struct Intersection<T> {
 ///    constructs the intersection in a hidden form that only the garbled
 ///    circuit can read and operate on.
 /// 2. Turn the circuit inputs into bundles that are easier to operate on.
-/// 3. Take the output of the Base PSI and turns it into an intersection
-///    bit vector which indicates the presence or abscence of a primary key.
+/// 3. Take the output of the Base PSI and turns it into an intersection bit
+///    vector which indicates the presence or abscence of a primary key.
 /// 4. Computes the user defined circuit on the parties' inputs.
 pub fn intersect_with_payloads<
     F: FancyBinary + FancyEncode<F2> + FancyReceive<F2>,
@@ -132,8 +123,15 @@ pub fn intersect_with_payloads<
     // (2)
     let primary_keys =
         wires_to_bundle::<F, { PRIMARY_KEY_SIZE * 8 }>(&circuit_inputs.sender_primary_keys);
-    let (sender_payloads, receiver_payloads) =
-        BundlePayloads::default().execute(backend, &circuit_inputs, channel)?;
+    let (sender_payloads, receiver_payloads) = BundlePayloads::default().execute(
+        backend,
+        (
+            &circuit_inputs.sender_payloads_masked,
+            &circuit_inputs.masks,
+            &circuit_inputs.receiver_payloads,
+        ),
+        channel,
+    )?;
 
     // (3)
     let existence_bit_vector = IntersectionBitVector::default().execute(
