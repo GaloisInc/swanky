@@ -9,7 +9,6 @@ mod ring;
 pub use error::BiggerThanModulus;
 pub use field::{
     Degree, DegreeModulo, FiniteField, IsSubFieldOf, PrimeFiniteField, StatisticallySecureField,
-    standard_bit_decomposition,
 };
 pub use ring::{FiniteRing, IsSubRingOf};
 

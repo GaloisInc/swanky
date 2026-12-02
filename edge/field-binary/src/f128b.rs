@@ -448,10 +448,6 @@ impl FiniteField for F128b {
 
     type NumberOfBitsInBitDecomposition = hybrid_array::typenum::U128;
 
-    fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-        swanky_field::standard_bit_decomposition(self.0)
-    }
-
     fn inverse(&self) -> Self {
         if *self == Self::ZERO {
             panic!("Zero cannot be inverted");
