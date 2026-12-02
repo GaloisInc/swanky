@@ -151,9 +151,6 @@ pub type MaskLength<P> = <P as Params>::MaskLength;
 /// Convenience type to access [`Params::FLambda`].
 pub type FLambda<P> = <P as Params>::FLambda;
 
-/// Convenience type to access [`Params::Prng`].
-pub(crate) type Prng<P> = <P as Params>::Prng;
-
 /// Convenience type to access [`Params::Xof`].
 pub(crate) type Xof<P> = <P as Params>::Xof;
 

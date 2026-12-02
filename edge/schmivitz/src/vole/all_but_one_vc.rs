@@ -20,7 +20,7 @@
 //! [`SecurityParam`](crate::parameters::SecurityParam).
 
 use crate::parameters::Params;
-use crate::vole::crypto_primitives::{Com, H1, IV, Key, Prg, Seed, h0};
+use crate::vole::crypto_primitives::{Com, H1, IV, Key, Seed, h0};
 use rand::RngExt;
 use swanky_error::{ErrorKind, Result, bail};
 
@@ -85,7 +85,7 @@ fn tree<P: Params>(iv: IV, r: Key<P>, depth: usize) -> (Keys<P>, Vec<Seed<P>>, V
         for j in 0..n_previous_level {
             // This corresponds to the PRG calls in VC.Commit l. 3 and VC.Reconstruct l. 9 from the
             // paper. Note that the IV is given as PRG input.
-            let mut prg = Prg::<P>::new(ks.get(d - 1, j), iv);
+            let mut prg = P::new_prng_with_iv(&ks.get(d - 1, j), iv);
             // FIXME(hamlinb): This likely generates more bits than necessary (by 4x, since
             // generating `[u8; N]` generates N u64s). Additionally, skipping PRG bits does not
             // match the spec (see v1.1, Fig. 5.1). See the note about `[T; n]` here:
