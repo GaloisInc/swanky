@@ -285,11 +285,7 @@ impl F2BitDeserializer {
         src: &mut R,
         len: usize,
     ) -> Result<Vec<F2>, Error> {
-        let mut res = Vec::new();
-        for _ in 0..len {
-            res.push(self.read(src)?);
-        }
-        Ok(res)
+        (0..len).map(|_| self.read(src)).collect()
     }
 }
 
