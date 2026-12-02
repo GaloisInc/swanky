@@ -68,16 +68,6 @@ impl Transcript {
     pub fn new(label: &'static [u8]) -> Transcript {
         use crate::constants::MERLIN_PROTOCOL_LABEL;
 
-        #[cfg(feature = "debug-transcript")]
-        {
-            use std::str::from_utf8;
-            println!(
-                "Initialize STROBE-128({})\t# b\"{}\"",
-                hex::encode(MERLIN_PROTOCOL_LABEL),
-                from_utf8(MERLIN_PROTOCOL_LABEL).unwrap(),
-            );
-        }
-
         let mut transcript = Transcript {
             strobe: Strobe::new(MERLIN_PROTOCOL_LABEL, SecParam::B128),
         };
@@ -97,37 +87,6 @@ impl Transcript {
         self.strobe.meta_ad(label, false);
         self.strobe.meta_ad(&data_len, true);
         self.strobe.ad(message, false);
-
-        #[cfg(feature = "debug-transcript")]
-        {
-            use std::str::from_utf8;
-
-            match from_utf8(label) {
-                Ok(label_str) => {
-                    println!(
-                        "meta-AD : {} || LE32({})\t# b\"{}\"",
-                        hex::encode(label),
-                        message.len(),
-                        label_str
-                    );
-                }
-                Err(_) => {
-                    println!(
-                        "meta-AD : {} || LE32({})",
-                        hex::encode(label),
-                        message.len()
-                    );
-                }
-            }
-            match from_utf8(message) {
-                Ok(message_str) => {
-                    println!("     AD : {}\t# b\"{}\"", hex::encode(message), message_str);
-                }
-                Err(_) => {
-                    println!("     AD : {}", hex::encode(message));
-                }
-            }
-        }
     }
 
     /// Deprecated.  This function was renamed to
@@ -176,26 +135,6 @@ impl Transcript {
         self.strobe.meta_ad(label, false);
         self.strobe.meta_ad(&data_len, true);
         self.strobe.prf(dest, false);
-
-        #[cfg(feature = "debug-transcript")]
-        {
-            use std::str::from_utf8;
-
-            match from_utf8(label) {
-                Ok(label_str) => {
-                    println!(
-                        "meta-AD : {} || LE32({})\t# b\"{}\"",
-                        hex::encode(label),
-                        dest.len(),
-                        label_str
-                    );
-                }
-                Err(_) => {
-                    println!("meta-AD : {} || LE32({})", hex::encode(label), dest.len());
-                }
-            }
-            println!("     PRF: {}", hex::encode(dest));
-        }
     }
 
     /// Fork the current [`Transcript`] to construct an RNG whose output is bound

@@ -7,25 +7,14 @@ edition.workspace = true
 publish.workspace = true
 version.workspace = true
 
-[package.metadata.docs.rs]
-# We need nightly to build docs
-features = ["nightly"]
-
 [dependencies]
 byteorder.workspace = true
-hex = { workspace = true, optional = true }
 rand_core.workspace = true
 strobe-rs.workspace = true
 zeroize.workspace = true
 
 [lints]
 workspace = true
-
-[features]
-default = ["std"]
-nightly = []
-debug-transcript = ["hex"]
-std = ["byteorder/std"]
 
 [dev-dependencies]
 curve25519-dalek.workspace = true
