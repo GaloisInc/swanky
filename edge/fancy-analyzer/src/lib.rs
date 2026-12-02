@@ -11,15 +11,8 @@ use swanky_field_binary::F2;
 
 /// An instantiation of [`Fancy::Item`] used by [`CircuitAnalyzer`].
 #[derive(Clone, Copy, Debug, Default)]
-pub struct AnalyzerItem {
+pub struct Wire {
     depth: usize,
-}
-
-impl AnalyzerItem {
-    /// Create a new [`AnalyzerItem`].
-    pub fn new() -> Self {
-        Self { depth: 0 }
-    }
 }
 
 /// A [`Fancy`] object which computes gate counts and the multiplicative depth
@@ -131,7 +124,7 @@ impl CircuitAnalyzer {
         Channel::with(std::io::empty(), |channel| {
             self.ninputs += circuit.ninputs();
             let inputs = (0..circuit.ninputs())
-                .map(|_| AnalyzerItem::new())
+                .map(|_| Wire { depth: 0 })
                 .collect::<Vec<_>>();
             circuit.execute(self, circuit.map(inputs), channel)?;
             Ok(())
@@ -140,13 +133,13 @@ impl CircuitAnalyzer {
 }
 
 impl Fancy for CircuitAnalyzer {
-    type Item = AnalyzerItem;
+    type Item = Wire;
 }
 
 impl FancyBinary for CircuitAnalyzer {
     fn xor(&mut self, x: &Self::Item, y: &Self::Item) -> Self::Item {
         self.nxors += 1;
-        AnalyzerItem {
+        Wire {
             depth: max(x.depth, y.depth),
         }
     }
@@ -155,19 +148,19 @@ impl FancyBinary for CircuitAnalyzer {
         self.nands += 1;
         let depth = max(x.depth, y.depth) + 1;
         self.mul_depth = max(self.mul_depth, depth);
-        Ok(AnalyzerItem { depth })
+        Ok(Wire { depth })
     }
 
     fn negate(&mut self, x: &Self::Item) -> Self::Item {
         self.nnegs += 1;
-        AnalyzerItem { depth: x.depth }
+        Wire { depth: x.depth }
     }
 }
 
 impl FancyConstant<F2> for CircuitAnalyzer {
     fn constant(&mut self, _: F2) -> Self::Item {
         self.nconstants += 1;
-        AnalyzerItem { depth: 0 }
+        Wire { depth: 0 }
     }
 }
 
