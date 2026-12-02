@@ -7,7 +7,9 @@
 use std::time::Instant;
 
 use crate::Transcript;
-use crate::parameters::{FLambda, Params, RepetitionParam, SecurityParam, SecurityParamPadded};
+use crate::parameters::{
+    FLambda, MaskLength, Params, RepetitionParam, SecurityParam, SecurityParamPadded,
+};
 use crate::vole::AsSecretBytes;
 use crate::vole::DecommitmentSerde;
 use crate::vole::all_but_one_vc::{Decom, Pdecom};
@@ -21,6 +23,7 @@ use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 use rand::CryptoRng;
 use rayon::prelude::*;
+use swanky_error::{ErrorKind, Result, bail};
 use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F8b};
 
@@ -67,22 +70,22 @@ pub struct VoleProver<P: Params> {
 }
 
 impl<P: Params> VoleProver<P> {
-    /// Create VOLEs given a statement signature.
-    ///
-    /// Adapted from parts of `FAEST.sign`, Figure 8.2 from the FAEST spec.
+    /// Create witness and mask correlations for a proof, binding their consistency
+    /// values to the transcript. The transcript must already contain the public
+    /// statement context; the secret and external RNG derive the seed and IV.
     pub(crate) fn create<Secret: AsSecretBytes>(
-        statement_sig: &[u8],
-        // Corresponds to `sk` in the spec.
-        secret: &Secret,
-        // Corresponds to `ℓ` in the spec.
         extended_witness_len: usize,
         transcript: &mut Transcript,
+        secret: &Secret,
         rng: &mut impl CryptoRng,
     ) -> Self {
+        log::info!("NB VOLES {:?}", extended_witness_len);
+        let statement_sig = transcript.statement_signature::<P>();
+
         // Line 2: Hash the statement signature.
         //
         // The output corresponds to `μ` in the spec.
-        let hash_of_stmt = H1::hash(statement_sig);
+        let hash_of_stmt = H1::hash(&statement_sig);
 
         // Derive the seed and IV from a private transcript fork, the witness,
         // and fresh external randomness.
@@ -139,7 +142,7 @@ impl<P: Params> VoleProver<P> {
             .collect();
         log::info!("v_lifted running time: {:?}", t.elapsed());
 
-        Self {
+        let vole = Self {
             iv,
             decom,
             corrections,
@@ -148,7 +151,12 @@ impl<P: Params> VoleProver<P> {
             u_tilda,
             h_v,
             extended_witness_len,
-        }
+        };
+
+        // Part of line 13.
+        transcript.append_vole_consistency(&vole.u_tilda, &vole.h_v);
+
+        vole
     }
 
     /// Compute a partial decommitment to this set of random VOLEs.
@@ -175,6 +183,86 @@ impl<P: Params> VoleProver<P> {
             iv: self.iv,
             u_tilda: self.u_tilda,
             extended_witness_len: self.extended_witness_len,
+        }
+    }
+
+    /// Get the total number of VOLE correlations supported by this random VOLE instance.
+    ///
+    /// This should be $`\ell + r\tau`$, where $`\ell`$ is the `extended_witness_length` parameter
+    /// passed to [`Self::create()`];
+    /// $`r`$ is the [`SmallVoleSize`](crate::parameters::SmallVoleSize); and $`\tau`$ is the [`RepetitionParam`].
+    pub(crate) fn count(&self) -> usize {
+        self.u.len()
+    }
+
+    /// Get the number of extended witness elements supported by this random VOLE instance.
+    pub(crate) fn extended_witness_length(&self) -> usize {
+        self.count() - MaskLength::<P>::USIZE
+    }
+
+    /// Get the mask for the witness; this is $`\bf u_{[1..\ell]}`$ in the paper, where
+    /// $`\ell`$ is the value returned by [`Self::extended_witness_length()`].
+    ///
+    /// In the paper, this is used in Figure 7, Round 1, step 1.
+    ///
+    /// Important: the values returned from this method must not overlap with those returned by
+    /// [`Self::aggregate_commitment_values()`].
+    pub(crate) fn witness_mask(&self) -> &[F2] {
+        &self.u[0..self.extended_witness_length()]
+    }
+
+    /// Gets the VOLE values ($`u_i \text{ for } i \in [\ell + 1..\ell + r\tau]`$ in the paper),
+    /// embedded into [`FLambda`] from [`F2`].
+    ///
+    /// In the paper, this is defined in Figure 7, Round 1, step 2 and used in Round 3, step 2.
+    /// These are combined into a mask for the aggregated commitment $`\tilde a`$.
+    ///
+    /// Important: the values returned from this method must not overlap with those returned by
+    /// [`Self::witness_mask()`].
+    pub(crate) fn aggregate_commitment_values(&self) -> Array<FLambda<P>, MaskLength<P>> {
+        let ell = self.extended_witness_length();
+        self.u[ell..ell + MaskLength::<P>::USIZE]
+            .iter()
+            .map(|f2| P::f2_embed(*f2))
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap()
+    }
+
+    /// Gets the VOLE masks ($`v_i \text{ for } i \in [\ell + 1..\ell + r\tau]`$ in the paper),
+    /// lifted into [`FLambda`] from vectors of [`F8b`].
+    ///
+    /// In the paper, this is defined in Figure 7, Round 1, step 2 and used in Round 3, step 2.
+    /// These are combined into a mask for the aggregated commitment $`\tilde b`$.
+    ///
+    /// Important: the values returned from this method must not overlap with those returned by
+    /// [`Self::witness_mask()`].
+    pub(crate) fn aggregate_commitment_masks(&self) -> Array<FLambda<P>, MaskLength<P>> {
+        let ell = self.extended_witness_length();
+        self.v[ell..ell + MaskLength::<P>::USIZE]
+            .to_vec()
+            .try_into()
+            .unwrap()
+    }
+
+    /// Get the `i`th component of the VOLE mask (`v` in the paper), lifted into [`FLambda`] from
+    /// a [$`\tau`$](crate::parameters::RepetitionParam)-length vector in [`F8b`].
+    ///
+    /// In the paper, this is defined in Figure 7, Round 1, step 3 and used in Round 3, steps 1
+    /// and 2.
+    ///
+    /// The index `i` must be in the range $`[0, \ell)`$, where $`\ell`$ is the
+    /// value returned by [`Self::extended_witness_length()`].
+    pub(crate) fn vole_mask(&self, i: usize) -> Result<FLambda<P>> {
+        if i < self.extended_witness_length() {
+            Ok(self.v[i])
+        } else {
+            bail!(
+                ErrorKind::OtherError,
+                "vole mask index out of range: should be in [0, {}), but got {}",
+                self.extended_witness_length(),
+                i
+            );
         }
     }
 }
@@ -224,16 +312,21 @@ pub struct VoleVerifier<P: Params> {
 }
 
 impl<P: Params> VoleVerifier<P> {
-    /// Create VOLEs given a statement signature and a proof, on the verifier side.
+    /// Reconstruct the VOLE material from a decommitment in a proof.
     ///
-    /// Adapted from parts of FAEST.verify from Fig. 8.2
+    /// In the ideal functionality, this corresponds to the `get` function.
+    /// In practice, this "expands" the decommitment information, performs
+    /// any checks, corrections, challenge evaluations, and any other details
+    /// that need to happen before the VOLE key ∆ and the VOLE value tags `Q`
+    /// are computed.
     #[inline(never)]
-    pub(crate) fn create(
-        statement_sig: &[u8],
+    pub(crate) fn reconstruct(
         decommitment_prover: &PartialDecommitment<P>,
         chall3: &Chall3<P>,
         transcript: &mut Transcript,
     ) -> Self {
+        let statement_sig = transcript.statement_signature::<P>();
+
         // line 1
         let PartialDecommitment {
             corrections,
@@ -244,7 +337,7 @@ impl<P: Params> VoleVerifier<P> {
         } = decommitment_prover;
 
         // line 2
-        let mu: H1<P> = H1::hash(statement_sig);
+        let mu: H1<P> = H1::hash(&statement_sig);
 
         // lines 3-4
         let t = std::time::Instant::now();
@@ -299,20 +392,55 @@ impl<P: Params> VoleVerifier<P> {
         let mut q = q_f8arrs;
         q.truncate(extended_witness_len + SecurityParam::<P>::USIZE);
 
-        Self {
+        let verifier = Self {
             q,
             u_tilda: u_tilda.clone(),
             h_v,
             delta,
             l: *extended_witness_len,
-        }
+        };
+        assert_eq!(verifier.q.len(), verifier.l + SecurityParam::<P>::USIZE);
+
+        transcript.append_vole_consistency(&verifier.u_tilda, &verifier.h_v);
+
+        verifier
     }
 
-    pub(crate) fn u_tilda(&self) -> &HashConsistency<P> {
-        &self.u_tilda
+    /// Get the length of the extended witness.
+    pub(crate) fn extended_witness_length(&self) -> usize {
+        // by definition, this should be the same as self.q.len() - COMMITMENT_COUNT
+        self.l
     }
-    pub(crate) fn h_v(&self) -> &H1<P> {
-        &self.h_v
+
+    /// Get the verifier key array $`\mathbf \Delta`$.
+    pub(crate) fn verifier_key_array(&self) -> &Array<F8b, RepetitionParam<P>> {
+        &self.delta
+    }
+
+    /// Get the lifted verifier key $`\Delta`$.
+    pub(crate) fn verifier_key(&self) -> FLambda<P> {
+        P::f8_linear_bijection(&self.delta)
+    }
+
+    /// Get the value tags corresponding to the witness $`\mathbf Q_{[0..\ell)}`$,
+    /// where $`\ell`$ is the [`Self::extended_witness_length`].
+    pub(crate) fn witness_voles(&self) -> &[Array<F8b, RepetitionParam<P>>] {
+        let count = self.q.len();
+        &self.q[0..count - SecurityParam::<P>::USIZE]
+    }
+
+    /// Get the value tags corresponding to the mask
+    /// $`\mathbf Q_{[\ell..\ell + \lambda)}`$, where $`\ell`$ is the
+    /// [`Self::extended_witness_length`] and $`\lambda`$ is the security
+    /// parameter (and equal to [`RepetitionParam`]` * `[`SmallVoleSize`](crate::parameters::SmallVoleSize)).
+    pub(crate) fn mask_voles(&self) -> Array<FLambda<P>, MaskLength<P>> {
+        let count = self.q.len();
+        self.q[count - SecurityParam::<P>::USIZE..]
+            .iter()
+            .map(P::f8_linear_bijection)
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap()
     }
 }
 
@@ -324,9 +452,9 @@ mod test {
 
     use super::{VoleProver, VoleVerifier};
     use crate::Transcript;
-    use crate::parameters::{FLambda, SecurityParam, SecurityParamBytes};
+    use crate::parameters::{FLambda, MaskLength, SecurityParam, SecurityParamBytes};
     use hybrid_array::{Array, typenum::Unsigned};
-    use rand::Rng;
+    use rand::{Rng, rng};
     use swanky_field::FiniteRing;
     use swanky_field_binary::{F2, F8b};
     use swanky_serialization::CanonicalSerialize;
@@ -334,18 +462,11 @@ mod test {
     fn vole_round_trip_preserves_correlations<P: Params>() {
         let rng = &mut P::new_prng(&Array::from_fn(|_| 42));
         let witness_length = 100;
-        let statement_sig = [1u8];
         let secret = repeat_with(|| F2::random(rng))
             .take(witness_length)
             .collect::<Vec<_>>();
 
-        let prover = VoleProver::<P>::create(
-            &statement_sig,
-            &secret,
-            witness_length,
-            &mut Transcript::new(),
-            rng,
-        );
+        let prover = VoleProver::<P>::create(witness_length, &mut Transcript::new(), &secret, rng);
         let u = prover.u.clone();
         let v = prover.v.clone();
         let h_v = prover.h_v.clone();
@@ -355,12 +476,7 @@ mod test {
         let mut challenge = Array::default();
         rng.fill_bytes(&mut challenge);
         let decommitment = prover.decommit(&challenge);
-        let verifier = VoleVerifier::create(
-            &statement_sig,
-            &decommitment,
-            &challenge,
-            &mut Transcript::new(),
-        );
+        let verifier = VoleVerifier::reconstruct(&decommitment, &challenge, &mut Transcript::new());
 
         let count = witness_length + SecurityParam::<P>::USIZE;
         assert_eq!(u.len(), count);
@@ -375,6 +491,42 @@ mod test {
             assert_eq!(v[i] + P::f2_scale(u[i], delta), q, "correlation {i}");
         }
         assert_eq!(h_v.as_ref(), verifier.h_v.as_ref());
+    }
+
+    fn everything_is_the_expected_size<P: Params>() {
+        let transcript = &mut Transcript::new();
+        let secret: Vec<F2> = Vec::new();
+
+        let witness = 100;
+        let voles = VoleProver::<P>::create(witness, transcript, &secret, &mut rng());
+
+        assert_eq!(voles.count(), witness + MaskLength::<P>::USIZE);
+        assert_eq!(voles.witness_mask().len(), witness);
+        // These will panic if there's a length problem:
+        voles.aggregate_commitment_masks();
+        voles.aggregate_commitment_values();
+
+        for i in 0..voles.count() {
+            if i < witness {
+                assert!(voles.vole_mask(i).is_ok());
+            } else {
+                assert!(voles.vole_mask(i).is_err());
+            }
+        }
+
+        let challenge = transcript.extract_decommitment_challenge::<P>();
+        let decom = voles.decommit(&challenge);
+        let verifier_transcript = &mut Transcript::new();
+        let verifier = VoleVerifier::reconstruct(&decom, &challenge, verifier_transcript);
+
+        assert_eq!(verifier.extended_witness_length(), witness);
+        assert_eq!(verifier.witness_voles().len(), witness);
+        // This will panic if there's a length problem:
+        verifier.mask_voles();
+        assert_eq!(
+            challenge,
+            verifier_transcript.extract_decommitment_challenge::<P>()
+        );
     }
 
     fn test_form<P: Params>() {
@@ -396,6 +548,10 @@ mod test {
                 #[test]
                 fn vole_round_trip_preserves_correlations() {
                     super::vole_round_trip_preserves_correlations::<$params>();
+                }
+                #[test]
+                fn everything_is_the_expected_size() {
+                    super::everything_is_the_expected_size::<$params>();
                 }
                 #[test]
                 fn test_form() {

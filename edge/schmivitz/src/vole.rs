@@ -30,7 +30,6 @@ pub(crate) mod consistency_check;
 pub(crate) mod convert_to_vole;
 pub(crate) mod crypto_primitives;
 pub mod functionality;
-pub(crate) mod integration;
 
 /// Trait capturing the interface of serializable/deserializable Decommitment
 pub trait DecommitmentSerde {

@@ -141,13 +141,13 @@ where
         // TODO: serialize the circuit and add this to the transcript
 
         // Get a set of (l + mask count + SECURITY_PARAM) random VOLEs
-        let voles = VoleProver::create_for_proof(
+        let voles = VoleProver::create(
             witness.len() + mask_vole_count,
             &mut transcript,
             &witness,
             rng,
         );
-        log::info!("2: VoleProver::create_for_proof: {:?}", t.elapsed());
+        log::info!("2: VoleProver::create: {:?}", t.elapsed());
 
         let t = std::time::Instant::now();
         // Commit to extended witness (`d` in the paper)
