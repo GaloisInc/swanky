@@ -210,16 +210,6 @@ macro_rules! prime_field_using_ff {
                 type PrimeField = Self;
 
                 type NumberOfBitsInBitDecomposition = $num_bits;
-
-                fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-                    let mut out: Array<bool, Self::NumberOfBitsInBitDecomposition> = Default::default();
-                    let bytes = self.to_bytes();
-                    for (i, dst) in out.iter_mut().enumerate() {
-                        let bits = bytes[i / 8];
-                        *dst = (bits & (1 << ((i % 8) as u8))) != 0;
-                    }
-                    out
-                }
             }
 
             crate::try_from_helper!($name, $limbs, $($single_limb_modulus)?);

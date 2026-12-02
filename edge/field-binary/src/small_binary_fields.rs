@@ -161,10 +161,6 @@ macro_rules! small_binary_field {
 
             type NumberOfBitsInBitDecomposition = $num_bits;
 
-            fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-                swanky_field::standard_bit_decomposition(u128::from(self.0))
-            }
-
             fn inverse(&self) -> Self {
                 if *self == Self::ZERO {
                     panic!("Zero cannot be inverted");

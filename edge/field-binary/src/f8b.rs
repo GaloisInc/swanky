@@ -113,10 +113,6 @@ impl FiniteField for F8b {
     const GENERATOR: Self = Self(0b10011);
     type NumberOfBitsInBitDecomposition = hybrid_array::typenum::U8;
 
-    fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-        swanky_field::standard_bit_decomposition(self.0 as u128)
-    }
-
     fn inverse(&self) -> Self {
         if *self == Self::ZERO {
             panic!("Zero cannot be inverted");

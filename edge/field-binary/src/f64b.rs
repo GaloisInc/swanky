@@ -140,10 +140,6 @@ impl FiniteField for F64b {
 
     type NumberOfBitsInBitDecomposition = hybrid_array::typenum::U64;
 
-    fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-        swanky_field::standard_bit_decomposition(self.0 as u128)
-    }
-
     const GENERATOR: Self = Self(2);
 
     fn inverse(&self) -> Self {

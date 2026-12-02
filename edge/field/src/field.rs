@@ -32,7 +32,15 @@ pub trait FiniteField: FiniteRing + DivAssign<Self> + Div<Self, Output = Self> {
     /// Bit decomposition should be done according to [Weng et al., Section
     /// 5](https://eprint.iacr.org/2020/925.pdf#section.5). That is, in
     /// least-significant-bit-first order.
-    fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition>;
+    fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
+        let mut out: Array<bool, Self::NumberOfBitsInBitDecomposition> = Default::default();
+        let bytes = self.to_bytes();
+        for (i, dst) in out.iter_mut().enumerate() {
+            let bits = bytes[i / 8];
+            *dst = (bits & (1 << ((i % 8) as u8))) != 0;
+        }
+        out
+    }
 
     /// Compute the multiplicative inverse of self.
     ///
@@ -175,13 +183,4 @@ macro_rules! field_ops {
             }
         }
     };
-}
-
-/// Bit decomposition of `bits` into an array.
-pub fn standard_bit_decomposition<L: ArraySize>(bits: u128) -> Array<bool, L> {
-    let mut out: Array<bool, L> = Default::default();
-    for (i, dst) in out.iter_mut().enumerate() {
-        *dst = (bits & (1 << (i as u128))) != 0;
-    }
-    out
 }
