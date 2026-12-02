@@ -10,15 +10,18 @@ use vectoreyes::{
     array_utils::{ArrayUnrolledExt, ArrayUnrolledOps, UnrollableArraySize},
 };
 
-/// A GF(2) extension field such that:
+/// A $`\textsf{GF}(2)`$ extension field that fits into a `u64`.
+///
+/// A $`\textsf{GF}(2)`$ extension field fits if the following conditions hold:
 /// 1. `Self` is `repr(transparent)` to a `u64`
 /// 2. `Self` consists of 63 or fewer bits that are stored in the lower bits of the `u64`.
 /// 3. The upper bits of the `u64` are zero.
 /// 4. The lower bits of the `u64` match the [CLMUL](https://en.wikipedia.org/wiki/CLMUL_instruction_set) instruction (e.g. the lowest bit is the constant term of the polynomial).
+///
 /// # Safety
 /// All the requirements above _must_ be met when this trait is `unsafe impl`'d.
 ///
-/// Note that types which implement `SmallBinaryField`, do not need to (and probably should not)
+/// Note that types which implement `SmallBinaryField` do not need to (and probably should not)
 /// implement [`bytemuck::Pod`]. This type _wraps_ a POD `u64`, but this type has additional
 /// requirements on its set of values, compared to a `u64`.
 pub unsafe trait SmallBinaryField:
@@ -318,7 +321,7 @@ fn polynomial_modulus_f63b() -> Polynomial<F2> {
 }
 
 small_binary_field!(
-    /// An element of the finite field $`\textsf{GF}(2^{63})`$ reduced over $`x^{63} + x + 1`$
+    /// An element of the finite field $`\textsf{GF}(2^{63})`$ reduced over $`x^{63} + x + 1`$.
     F63b,
     f63b,
     num_bits = hybrid_array::typenum::U63,
@@ -366,7 +369,7 @@ fn polynomial_modulus_f56b() -> Polynomial<F2> {
 }
 
 small_binary_field!(
-    /// An element of the finite field $`\textsf{GF}(2^{56})`$ reduced over $`x^{56} + x^8 + x^3 + x^2 + 1`$
+    /// An element of the finite field $`\textsf{GF}(2^{56})`$ reduced over $`x^{56} + x^8 + x^3 + x^2 + 1`$.
     F56b,
     f56b,
     num_bits = hybrid_array::typenum::U56,
@@ -404,7 +407,7 @@ fn polynomial_modulus_f40b() -> Polynomial<F2> {
 }
 
 small_binary_field!(
-    /// An element of the finite field $`\textsf{GF}(2^{40})`$ reduced over $`x^{40} + x^5 + x^4 + x^3 + 1`$
+    /// An element of the finite field $`\textsf{GF}(2^{40})`$ reduced over $`x^{40} + x^5 + x^4 + x^3 + 1`$.
     F40b,
     f40b,
     num_bits = hybrid_array::typenum::U40,
@@ -449,7 +452,7 @@ fn polynomial_modulus_f45b() -> Polynomial<F2> {
 }
 
 small_binary_field!(
-    /// An element of the finite field $`\textsf{GF}(2^{45})`$ reduced over $`x^{45} + x^{28} + x^{17} + x^{11} + 1`$
+    /// An element of the finite field $`\textsf{GF}(2^{45})`$ reduced over $`x^{45} + x^{28} + x^{17} + x^{11} + 1`$.
     F45b,
     f45b,
     num_bits = hybrid_array::typenum::U45,

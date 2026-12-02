@@ -16,7 +16,7 @@ use swanky_field::{BiggerThanModulus, FiniteField, FiniteRing, PrimeFiniteField}
 use swanky_serialization::CanonicalSerialize;
 use swanky_serialization::{SequenceDeserializer, SequenceSerializer};
 
-/// A field element in the prime-order finite field $\textsf{GF}(2).$
+/// A field element in the prime-order finite field $`\textsf{GF}(2)`$.
 #[derive(Debug, Eq, Clone, Copy, Hash, bytemuck::Zeroable)]
 #[repr(transparent)]
 pub struct F2(pub(crate) u8);
@@ -49,7 +49,6 @@ impl ConditionallySelectable for F2 {
 }
 
 impl FiniteRing for F2 {
-    /// This uniformly generates a field element either 0 or 1 for `F2` type.
     fn random<R: Rng + ?Sized>(rng: &mut R) -> Self {
         // Grab the LSBit from a 32-bit integer. Rand's boolean generation doesn't do this,
         // since it's concerend about insecure random number generators.
@@ -207,7 +206,8 @@ impl PrimeFiniteField for F2 {
     }
 }
 
-/// A [`SequenceSerializer`] which will serialize a sequence of F2 values as bits.
+/// A [`SequenceSerializer`] which serializes a sequence of [`F2`] values as
+/// bits.
 ///
 /// This is more efficient than encoding each [`F2`] as a full byte.
 pub struct F2BitSerializer {
@@ -216,8 +216,9 @@ pub struct F2BitSerializer {
 }
 
 impl F2BitSerializer {
-    /// A wrapper around [`F2BitSerializer::write`] and [`F2BitSerializer::finish`] which writes a vector of
-    /// bits into the channel and finishes afterwards.
+    /// A wrapper around [`F2BitSerializer::write`] and
+    /// [`F2BitSerializer::finish`] which writes a vector of bits to the channel
+    /// and finishes afterwards.
     pub fn write_vec<W: std::io::Write>(
         mut self,
         dst: &mut W,
@@ -260,13 +261,15 @@ impl SequenceSerializer<F2> for F2BitSerializer {
         Ok(())
     }
 }
+
 impl std::ops::Drop for F2BitSerializer {
     fn drop(&mut self) {
         assert_eq!(self.num_bits, 0, "F2BitSerializer.finish() not called!");
     }
 }
 
-/// A [`SequenceDeserializer`] which will deserialize a sequence of F2 values as bits.
+/// A [`SequenceDeserializer`] which deserializes a sequence of [`F2`] values as
+/// bits.
 ///
 /// This is more efficient than decoding each [`F2`] as a full byte.
 pub struct F2BitDeserializer {
@@ -276,7 +279,7 @@ pub struct F2BitDeserializer {
 
 impl F2BitDeserializer {
     /// A wrapper around [`F2BitDeserializer::read`] which reads a specific number of
-    /// bits defined by len and returns those bits
+    /// bits defined by `len` and returns those bits as a vector.
     pub fn read_vec<R: std::io::Read>(
         &mut self,
         src: &mut R,
@@ -289,6 +292,7 @@ impl F2BitDeserializer {
         Ok(res)
     }
 }
+
 impl SequenceDeserializer<F2> for F2BitDeserializer {
     fn new<R: std::io::Read>(_dst: &mut R) -> std::io::Result<Self> {
         Ok(F2BitDeserializer {
