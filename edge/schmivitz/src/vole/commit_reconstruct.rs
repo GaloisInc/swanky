@@ -395,8 +395,8 @@ mod test {
     use rand::Rng;
 
     fn test_vole_commit_reconstruct<P: Params>() {
-        let rng = &mut P::new_prng(&Seed::<P>::from_fn(|_| 42));
-        let mut r = Seed::<P>::default();
+        let rng = &mut P::new_prng(&Array::from_fn(|_| 42));
+        let mut r = Array::default();
         let mut iv = IV::default();
         rng.fill_bytes(&mut r);
         rng.fill_bytes(&mut iv);

@@ -216,7 +216,7 @@ mod tests {
         let challenge = transcript.extract_decommitment_challenge::<P>();
         let decom = voles.decommit(&challenge);
         let verifier_transcript = &mut Transcript::new();
-        let verifier = VoleVerifier::<P>::reconstruct(&decom, &challenge, verifier_transcript);
+        let verifier = VoleVerifier::reconstruct(&decom, &challenge, verifier_transcript);
 
         assert_eq!(verifier.extended_witness_length(), witness);
         assert_eq!(verifier.witness_voles().len(), witness);

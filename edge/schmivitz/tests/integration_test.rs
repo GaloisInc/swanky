@@ -48,7 +48,7 @@ mod test {
         let rng = &mut rng();
 
         let t = std::time::Instant::now();
-        let t1 = Proof::prove_with_circuit::<_>(&circuit, rng);
+        let t1 = Proof::prove_with_circuit(&circuit, rng);
         log::info!("proof time: {:?}", t.elapsed());
         (t1, circuit)
     }

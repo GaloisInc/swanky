@@ -141,7 +141,7 @@ where
         // TODO: serialize the circuit and add this to the transcript
 
         // Get a set of (l + mask count + SECURITY_PARAM) random VOLEs
-        let voles = VoleProver::<P>::create_for_proof(
+        let voles = VoleProver::create_for_proof(
             witness.len() + mask_vole_count,
             &mut transcript,
             &witness,
@@ -261,13 +261,13 @@ where
 
         let t = std::time::Instant::now();
         // Reconstruct VOLEs and update transcript with any necessary components.
-        let reconstructed_voles = VoleVerifier::<P>::reconstruct(
+        let reconstructed_voles = VoleVerifier::reconstruct(
             &self.partial_decommitment,
             &self.decommitment_challenge,
             &mut transcript,
         );
         self.validate_proof(&reconstructed_voles)?;
-        log::info!("1: VoleVerifier::<P>::reconstruct: {:?}", t.elapsed());
+        log::info!("1: VoleVerifier::reconstruct: {:?}", t.elapsed());
 
         // Add `d` to transcript and generate challenges for each polynomial
         let t = std::time::Instant::now();
@@ -420,7 +420,7 @@ where
 {
     let rng = &mut rng();
     let t = Instant::now();
-    let proof = Proof::<P>::prove(circuit, private_input, None, rng)?;
+    let proof = Proof::prove(circuit, private_input, None, rng)?;
     log::info!("Elapsed prover: {:?}", t.elapsed());
     log::info!("proof size estimate: {}", proof.proof_size_estimate());
 
@@ -466,7 +466,7 @@ mod tests {
         let circuit = load_circuit_prover(&mut circuit_cursor, &private_input_path)?;
         let rng = &mut rng();
 
-        let proof = Proof::<P>::prove_with_circuit(&circuit, rng);
+        let proof = Proof::prove_with_circuit(&circuit, rng);
         Ok((proof, circuit))
     }
 
@@ -772,7 +772,7 @@ mod tests {
         let small_circuit = load_circuit_prover(small_circuit_text, &private_input_path)?;
         let rng = &mut rng();
 
-        let proof = Proof::<P>::prove_with_circuit::<_>(&small_circuit, rng)?;
+        let proof = Proof::<P>::prove_with_circuit(&small_circuit, rng)?;
 
         assert!(proof.verify_with_circuit(&small_circuit).is_ok());
 

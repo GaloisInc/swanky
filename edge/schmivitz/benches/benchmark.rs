@@ -36,13 +36,13 @@ where
     c.bench_function(&format!("{prefix}/aes256_prove_interp"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+            let proof = Proof::<P>::prove_with_circuit(&circuit, rng).unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+    let proof = Proof::<P>::prove_with_circuit(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/aes256_verify_interp"), |b| {
         b.iter(|| {
@@ -95,13 +95,13 @@ where
     c.bench_function(&format!("{prefix}/example_prove_interp"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+            let proof = Proof::<P>::prove_with_circuit(&circuit, rng).unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+    let proof = Proof::<P>::prove_with_circuit(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/example_verify_interp"), |b| {
         b.iter(|| {
@@ -154,13 +154,13 @@ where
     c.bench_function(&format!("{prefix}/example_100000_prove_interp"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+            let proof = Proof::<P>::prove_with_circuit(&circuit, rng).unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+    let proof = Proof::<P>::prove_with_circuit(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/example_100000_verify_interp"), |b| {
         b.iter(|| {
@@ -222,13 +222,13 @@ where
     c.bench_function(&format!("{prefix}/sha256_prove"), |b| {
         b.iter(|| {
             let rng = &mut thread_rng();
-            let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+            let proof = Proof::<P>::prove_with_circuit(&circuit, rng).unwrap();
             black_box(proof)
         })
     });
 
     let rng = &mut thread_rng();
-    let proof = Proof::<P>::prove_with_circuit::<_>(&circuit, rng).unwrap();
+    let proof = Proof::<P>::prove_with_circuit(&circuit, rng).unwrap();
 
     c.bench_function(&format!("{prefix}/sha256_verify"), |b| {
         b.iter(|| {

@@ -105,7 +105,7 @@ impl<P: Params> VoleProver<P> {
         log::info!("compute_chall_1 running time: {:?}", t.elapsed());
 
         let t = Instant::now();
-        let hasher = VoleHasher::<P>::from_seed(chall1, extended_witness_len);
+        let hasher = VoleHasher::from_seed(chall1, extended_witness_len);
         log::info!("VoleHasher::from_seed running time: {:?}", t.elapsed());
 
         // Line 8: Hash `u` --> `u~`.
@@ -325,7 +325,6 @@ mod test {
     use super::{VoleProver, VoleVerifier};
     use crate::Transcript;
     use crate::parameters::{FLambda, SecurityParam, SecurityParamBytes};
-    use crate::vole::crypto_primitives::Chall3;
     use hybrid_array::{Array, typenum::Unsigned};
     use rand::Rng;
     use swanky_field::FiniteRing;
@@ -353,10 +352,10 @@ mod test {
 
         // This component test supplies the opening challenge directly. Full proof tests
         // cover deriving it from the protocol transcript.
-        let mut challenge = Chall3::<P>::default();
+        let mut challenge = Array::default();
         rng.fill_bytes(&mut challenge);
         let decommitment = prover.decommit(&challenge);
-        let verifier = VoleVerifier::<P>::create(
+        let verifier = VoleVerifier::create(
             &statement_sig,
             &decommitment,
             &challenge,

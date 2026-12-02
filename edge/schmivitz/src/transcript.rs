@@ -92,7 +92,7 @@ impl Transcript {
             .build_rng()
             .rekey_with_witness_bytes(VOLE_WITNESS_LABEL, &secret.as_bytes())
             .finalize(external_rng);
-        let mut seed = Seed::<P>::default();
+        let mut seed = Array::default();
         let mut iv = IV::default();
         rng.fill_bytes(&mut seed);
         rng.fill_bytes(&mut iv);
@@ -114,7 +114,7 @@ impl Transcript {
             .append_message(VOLE_CORRECTIONS_LABEL, &corrections.to_bytes());
         self.0.append_message(VOLE_IV_LABEL, iv);
 
-        let mut challenge = Chall1::<P>::default();
+        let mut challenge = Array::default();
         self.0
             .challenge_bytes(VOLE_CHALLENGE_1_LABEL, &mut challenge);
         challenge
