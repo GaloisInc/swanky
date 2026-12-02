@@ -14,7 +14,7 @@ use vectoreyes::{SimdBase, U8x16};
 #[cfg(test)]
 use swanky_polynomial::Polynomial;
 
-/// An element of the finite field $\textsf{GF}(2^{128})$ reduced over $x^{128} + x^7 + x^2 + x + 1$
+/// An element of the finite field $`\textsf{GF}(2^{128})`$ reduced over $`x^{128} + x^7 + x^2 + x + 1`$.
 #[derive(Debug, Clone, Copy, Hash, Eq)]
 // We use a u128 since Rust will pass it in registers, unlike a __m128i
 pub struct F128b(pub(crate) u128);

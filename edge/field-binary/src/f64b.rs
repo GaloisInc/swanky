@@ -57,7 +57,7 @@ impl F64b {
     }
 }
 
-/// Convert a [`u64`] into an [`F64b`]
+/// Convert a [`u64`] into an [`F64b`].
 ///
 /// This conversion treats the $`i`$-th bit of the input number as the $`i`$-th coefficient of
 /// a polynomial. This polynomial form is then converted into the [`F64b`].
@@ -73,6 +73,7 @@ impl ConstantTimeEq for F64b {
         self.0.ct_eq(&other.0)
     }
 }
+
 impl ConditionallySelectable for F64b {
     #[inline]
     fn conditional_select(a: &Self, b: &Self, choice: Choice) -> Self {
@@ -87,6 +88,7 @@ impl<'a> AddAssign<&'a F64b> for F64b {
         self.0 ^= rhs.0;
     }
 }
+
 impl<'a> SubAssign<&'a F64b> for F64b {
     #[inline]
     #[allow(clippy::suspicious_op_assign_impl)]

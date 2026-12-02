@@ -139,7 +139,6 @@ impl From<u8> for F8b {
     }
 }
 
-// Prime subfield
 impl Mul<F8b> for F2 {
     type Output = F8b;
 
@@ -169,7 +168,6 @@ impl IsSubFieldOf<F8b> for F2 {
     }
 }
 
-// F128b superfield
 impl From<F8b> for F128b {
     fn from(value: F8b) -> Self {
         // TODO: performance optimize this
