@@ -67,14 +67,14 @@ pub(crate) use try_from_helper;
 /// * `$modulus`: The prime modulus, given as a string.
 /// * `$generator`: The multiplicative generator, given as a string.
 /// * `$limbs`: The number of `u64`s required to fit values of size `$modulus * 2` (where the `* 2`
-///    requirement comes from the `ff` library).
+///   requirement comes from the `ff` library).
 /// * `$actual_limbs`: The number of `u64`s required to fit values of size `$modulus`. This'll
-///    generally be the same as `$limbs` except in certain edge cases where `$modulus * 2`
-///    overflows `[u64; $actual_limbs]`.
+///   generally be the same as `$limbs` except in certain edge cases where `$modulus * 2`
+///   overflows `[u64; $actual_limbs]`.
 /// * `$num_bytes`: The number of bytes required to store `$modulus`, given as a `hybrid_array::typenum`.
 /// * `$num_bits`: The number of bits required to store `$modulus`, given as a `hybrid_array::typenum`.
 /// * \[Optional\] `$single_limb_modulus`: If `$limbs` is one, then this can contain `$modulus`
-///    (given as an _integer_ not a string!) to enable faster random value generation.
+///   (given as an _integer_ not a string!) to enable faster random value generation.
 macro_rules! prime_field_using_ff {
     (
         $(#[$m: meta])*
@@ -88,6 +88,7 @@ macro_rules! prime_field_using_ff {
         num_bits = $num_bits: ty,
         $(single_limb_modulus = $single_limb_modulus: expr)?
     ) => {
+        #[allow(clippy::all)]
         mod $mod_name {
             use swanky_field::{BiggerThanModulus, FiniteField, PrimeFiniteField, FiniteRing};
             use swanky_serialization::{CanonicalSerialize};
