@@ -68,7 +68,7 @@ pub trait FiniteRing:
     /// This function is constant time in `n`, but _not_ constant time in `bound`.
     ///
     /// # Panics
-    /// This function will panic in debug builds if `bound > 128`, or
+    /// This function panics in debug builds if `bound > 128`, or
     /// if the computation would overflow when `bound == 128`.
     #[inline]
     fn pow_bounded(&self, n: u128, bound: u16) -> Self {
