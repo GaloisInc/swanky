@@ -27,4 +27,3 @@ proptest.workspace = true
 [[bench]]
 name = "f61p"
 harness = false
-

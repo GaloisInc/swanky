@@ -11,6 +11,7 @@ CORE_CRATES=(
     swanky-channel
     swanky-channel-tracking
     swanky-error
+    swanky-field-traits
     swanky-party
     swanky-rng
     swanky-serialization

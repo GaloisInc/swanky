@@ -18,6 +18,7 @@ have a lesser stability guarantee.
 - **`swanky-channel`**: A channel abstraction to let users avoid manual flushing
 - **`swanky-channel-tracking`**: A full-duplex channel wrapper that tracks read/write statistics
 - **`swanky-error`**: A common error type for Swanky.
+- **`swanky-field-traits`**: Base types and traits for finite fields
 - **`swanky-party`**: Support for types indexed by a party.
 - **`swanky-rng`**: Pseudorandom number generators for use in Swanky.
 - **`swanky-serialization`**: Traits and utilities for compact serialization into a canonical byte representation
@@ -47,7 +48,6 @@ have a lesser stability guarantee.
 - **`swanky-field-ff-primes`**: Finite field implementations for large prime fields
 - **`swanky-field-fft`**: FFT implementations for finite fields
 - **`swanky-field-test`**: Utilitites for testing correctness of finite field implementations
-- **`swanky-field-traits`**: Base types and traits for finite fields
 - **`swanky-flatbuffer-build`**: Tooling to automate compiling flatbuffer schemas
 - **`swanky-keyed-arena`**: Bump allocator which allows for random access to its allocations
 - **`swanky-malicious-hooks`**: Hooks for testing malicious behavior in various cryptographic protocols.
