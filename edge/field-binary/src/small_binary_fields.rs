@@ -4,7 +4,7 @@ use hybrid_array::{Array, typenum::Unsigned};
 use std::iter::FromIterator;
 use std::ops::{AddAssign, MulAssign, SubAssign};
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq};
-use swanky_field::{Degree, FiniteField, FiniteRing};
+use swanky_field_traits::{Degree, FiniteField, FiniteRing};
 use vectoreyes::{
     SimdBase, U64x2,
     array_utils::{ArrayUnrolledExt, ArrayUnrolledOps, UnrollableArraySize},
@@ -63,7 +63,7 @@ macro_rules! small_binary_field {
         #[derive(Debug, Clone, Copy, Hash, Eq, Zeroable, TransparentWrapper)]
         #[repr(transparent)]
         pub struct $name(u64);
-        swanky_field::field_ops!($name);
+        swanky_field_traits::field_ops!($name);
         impl ConstantTimeEq for $name {
             #[inline]
             fn ct_eq(&self, other: &Self) -> Choice {
@@ -110,7 +110,7 @@ macro_rules! small_binary_field {
                 <hybrid_array::typenum::U7 as std::ops::Add<$num_bits>>::Output as
                 std::ops::Div<hybrid_array::typenum::U8>
             >::Output;
-            type FromBytesError = swanky_field::BiggerThanModulus;
+            type FromBytesError = swanky_field_traits::BiggerThanModulus;
 
             #[inline]
             fn from_bytes(
@@ -122,7 +122,7 @@ macro_rules! small_binary_field {
                 if (raw >> <$num_bits as Unsigned>::U64) == 0 {
                     Ok($name(raw))
                 } else {
-                    Err(swanky_field::BiggerThanModulus)
+                    Err(swanky_field_traits::BiggerThanModulus)
                 }
             }
 
@@ -139,7 +139,7 @@ macro_rules! small_binary_field {
 
         }
 
-        impl swanky_field::FiniteRing for $name {
+        impl swanky_field_traits::FiniteRing for $name {
             #[inline]
             fn from_uniform_bytes(x: &[u8; 16]) -> Self {
                 Self::from_lower_bits(u128::from_le_bytes(*x) as u64)
@@ -168,8 +168,8 @@ macro_rules! small_binary_field {
                 self.pow_var_time((1 << <$num_bits as Unsigned>::U64) - 2)
             }
         }
-        impl swanky_field::IsSubRingOf<$name> for F2 {}
-        impl swanky_field::IsSubFieldOf<$name> for F2 {
+        impl swanky_field_traits::IsSubRingOf<$name> for F2 {}
+        impl swanky_field_traits::IsSubFieldOf<$name> for F2 {
             type DegreeModulo = $num_bits;
             fn decompose_superfield(fe: &$name) -> hybrid_array::Array<Self, $num_bits> {
                 let x = fe.0;

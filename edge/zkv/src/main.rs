@@ -5,8 +5,8 @@ use std::fs::File;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use swanky_error::{ErrorKind, Result, WrapErr};
-use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F64b};
+use swanky_field_traits::FiniteRing;
 use swanky_rng::SwankyRng;
 
 const N: usize = 16; // Number of MPC parties

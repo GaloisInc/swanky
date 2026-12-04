@@ -174,8 +174,8 @@ mod test {
     use super::*;
     use fancy_plaintext::{Dummy, DummyVal};
     use rand::RngExt;
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
+    use swanky_field_traits::FiniteRing;
 
     #[test]
     fn add_bit_circuit_works() {

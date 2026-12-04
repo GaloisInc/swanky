@@ -21,7 +21,7 @@ use std::{
     marker::PhantomData,
 };
 use swanky_error::{ErrorKind, Result, bail, ensure, swanky_error};
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 use swanky_sieve_ir_parser::{Number, PluginTypeArg};
 
 /// A SIEVE IR wire identifier.

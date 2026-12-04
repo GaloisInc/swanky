@@ -11,9 +11,9 @@ use std::{
     time::Duration,
 };
 use swanky_channel::local::local_channel_pair;
-use swanky_field::FiniteField;
 use swanky_field_binary::F128b;
 use swanky_field_f61p::F61p;
+use swanky_field_traits::FiniteField;
 use swanky_rng::SwankyRng;
 
 // TODO: re-enable ggm_utils benchmarks once we've sorted out the private modules issue.

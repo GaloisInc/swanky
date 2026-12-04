@@ -21,8 +21,8 @@ mod test {
     use std::{sync::Once, time::Instant};
     use swanky_channel::Channel;
     use swanky_error::Result;
-    use swanky_field::{FiniteRing, IsSubFieldOf};
     use swanky_field_binary::F2;
+    use swanky_field_traits::{FiniteRing, IsSubFieldOf};
     use swanky_sieve_ir_codegen::compile_sieve_ir_str;
 
     static DO_LOGGING: bool = false;

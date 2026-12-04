@@ -3,8 +3,8 @@ use fancy_traits::{CircuitInputMapper, Fancy, FancyBinary, FancyConstant};
 use swanky_authenticated_bits::authshares::{AuthShare, AuthShareGenerator};
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 use swanky_party::GenericParty;
 use vectoreyes::U8x16;
 

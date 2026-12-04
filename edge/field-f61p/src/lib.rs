@@ -6,7 +6,7 @@ use hybrid_array::Array;
 use rand::Rng;
 use std::ops::{AddAssign, MulAssign, SubAssign};
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq, ConstantTimeLess, CtOption};
-use swanky_field::{BiggerThanModulus, FiniteField, FiniteRing, PrimeFiniteField};
+use swanky_field_traits::{BiggerThanModulus, FiniteField, FiniteRing, PrimeFiniteField};
 use swanky_serialization::CanonicalSerialize;
 
 /// A finite field over the Mersenne Prime $`2^{61} - 1`$.
@@ -196,7 +196,7 @@ impl PrimeFiniteField for F61p {
     }
 }
 
-swanky_field::field_ops!(F61p, SUM_ALREADY_DEFINED);
+swanky_field_traits::field_ops!(F61p, SUM_ALREADY_DEFINED);
 
 #[cfg(test)]
 mod tests {

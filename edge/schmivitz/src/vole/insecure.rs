@@ -14,8 +14,8 @@ use hybrid_array::typenum::Unsigned;
 use merlin::Transcript;
 use rand::CryptoRng;
 use swanky_error::{ErrorKind, Result, bail};
-use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F8b};
+use swanky_field_traits::FiniteRing;
 
 use super::{AsSecretBytes, Chall3, DecommitmentSerde, RandomVoleP, RandomVoleV};
 

@@ -1,4 +1,4 @@
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 use swanky_rng::SwankyRng;
 
 use crate::{

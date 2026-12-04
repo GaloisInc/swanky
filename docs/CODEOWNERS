@@ -8,6 +8,9 @@
 /core/error
 /core/error/
 
+/core/field-traits
+/core/field-traits/
+
 /core/party
 /core/party/
 
@@ -47,9 +50,6 @@
 
 /edge/fancy-garbling @amaloz @rissa
 /edge/fancy-garbling/ @amaloz @rissa
-
-/edge/field @cphifer
-/edge/field/ @cphifer
 
 /edge/field-binary @cphifer
 /edge/field-binary/ @cphifer

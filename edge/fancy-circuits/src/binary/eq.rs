@@ -41,8 +41,8 @@ where
 #[cfg(test)]
 mod test {
     use super::*;
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
+    use swanky_field_traits::FiniteRing;
 
     #[test]
     fn binary_equality() {

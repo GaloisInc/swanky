@@ -14,7 +14,7 @@ pub trait FiniteField: FiniteRing + DivAssign<Self> + Div<Self, Output = Self> {
     /// The prime-order subfield of the finite field.
     type PrimeField: PrimeFiniteField + IsSubFieldOf<Self>;
 
-    /// The generator for the multiplicative group.
+    /// The generator for the multiplicative group of the finite field.
     const GENERATOR: Self;
 
     /// The number of bits in the bit decomposition of any element of this finite field.
@@ -138,13 +138,13 @@ pub trait PrimeFiniteField:
     /// The modulus of this [`PrimeFiniteField`] as a [`Uint`].
     ///
     /// # Panics
-    /// This method should panic if `LIMBS` < `MIN_LIMBS_NEEDED`.
+    /// This method panics if `LIMBS` < `MIN_LIMBS_NEEDED`.
     fn modulus_int<const LIMBS: usize>() -> Uint<LIMBS>;
 
     /// Convert a [`PrimeFiniteField`] value into a [`Uint`].
     ///
     /// # Panics
-    /// This method should panic if `LIMBS` < `MIN_LIMBS_NEEDED`.
+    /// This method panics if `LIMBS` < `MIN_LIMBS_NEEDED`.
     fn as_int<const LIMBS: usize>(&self) -> Uint<LIMBS>;
 
     /// Try to convert a [`Uint`] into a [`PrimeFiniteField`] value, returning a

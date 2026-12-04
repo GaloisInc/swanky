@@ -22,8 +22,8 @@ use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 use rayon::prelude::*;
 use sha3::digest::Update;
-use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F8b};
+use swanky_field_traits::FiniteRing;
 
 #[cfg(test)]
 use crate::vole::crypto_primitives::{Chall2, h2_chall3};
@@ -380,8 +380,8 @@ mod test {
     use rand::rng;
     use rayon::prelude::*;
     use sha3::digest::{ExtendableOutput, Update, XofReader};
-    use swanky_field::FiniteRing;
     use swanky_field_binary::{F2, F8b};
+    use swanky_field_traits::FiniteRing;
     use swanky_serialization::CanonicalSerialize;
 
     static INIT: Once = Once::new();

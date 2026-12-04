@@ -21,7 +21,7 @@ rand.workspace = true
 rayon.workspace = true
 swanky-rng.workspace = true
 swanky-error.workspace = true
-swanky-field.workspace = true
+swanky-field-traits.workspace = true
 swanky-polynomial.workspace = true
 swanky-serialization.workspace = true
 serde = { workspace = true, features = ["derive"] }

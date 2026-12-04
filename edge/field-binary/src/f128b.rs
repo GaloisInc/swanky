@@ -4,7 +4,7 @@ use rand::Rng;
 use std::iter::FromIterator;
 use std::ops::{AddAssign, Mul, MulAssign, SubAssign};
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq};
-use swanky_field::{FiniteField, FiniteRing, IsSubFieldOf, IsSubRingOf};
+use swanky_field_traits::{FiniteField, FiniteRing, IsSubFieldOf, IsSubRingOf};
 use swanky_serialization::{
     ByteElementDeserializer, ByteElementSerializer, BytesDeserializationCannotFail,
     CanonicalSerialize,
@@ -332,7 +332,7 @@ pub(crate) mod multiplication {
         use super::{super::polynomial_modulus_f128b, *};
         use crate::{F2, F128b};
         use proptest::{prelude::*, prop_assert_eq, test_runner::TestCaseError};
-        use swanky_field::FiniteField;
+        use swanky_field_traits::FiniteField;
         use swanky_polynomial::Polynomial;
         use vectoreyes::U8x16;
 
@@ -498,7 +498,7 @@ impl IsSubFieldOf<F128b> for F2 {
     }
 }
 
-swanky_field::field_ops!(F128b);
+swanky_field_traits::field_ops!(F128b);
 
 #[cfg(test)]
 mod tests {

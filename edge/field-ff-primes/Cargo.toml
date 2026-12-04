@@ -12,7 +12,7 @@ workspace = true
 
 [dependencies]
 hybrid-array.workspace = true
-swanky-field.workspace = true
+swanky-field-traits.workspace = true
 swanky-serialization.workspace = true
 rand_core.workspace = true
 rand.workspace = true
@@ -41,4 +41,3 @@ num_cpus.workspace = true
 [[bench]]
 name = "field-ff-primes"
 harness = false
-

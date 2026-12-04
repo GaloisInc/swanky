@@ -61,8 +61,8 @@ use crate::authbits::{AuthBit, AuthBitGenerator};
 use rand::{CryptoRng, RngExt};
 use std::{iter::Copied, slice::Iter};
 use swanky_channel::Channel;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 use swanky_party::{
     GenericParty, GenericWhichParty, Party0, Party1,
     either::{PartyEither, PartyEitherCopy},

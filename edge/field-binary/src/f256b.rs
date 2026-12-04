@@ -4,7 +4,7 @@ use rand::{Rng, SeedableRng};
 use std::iter::FromIterator;
 use std::ops::{AddAssign, Mul, MulAssign, SubAssign};
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq};
-use swanky_field::{FiniteField, FiniteRing, IsSubFieldOf, IsSubRingOf};
+use swanky_field_traits::{FiniteField, FiniteRing, IsSubFieldOf, IsSubRingOf};
 use swanky_serialization::{
     ByteElementDeserializer, ByteElementSerializer, BytesDeserializationCannotFail,
     CanonicalSerialize,
@@ -148,7 +148,7 @@ mod multiplication {
         use super::{super::polynomial_modulus_f256b, *};
         use crate::{F2, F256b};
         use proptest::{prelude::*, prop_assert_eq, test_runner::TestCaseError};
-        use swanky_field::FiniteField;
+        use swanky_field_traits::FiniteField;
         use swanky_polynomial::Polynomial;
 
         fn poly_from_256(x: [u128; 2]) -> Polynomial<F2> {
@@ -293,7 +293,7 @@ impl FiniteField for F256b {
     type NumberOfBitsInBitDecomposition = typenum::U256;
 
     fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-        // `swanky_field::standard_bit_decomposition` only accepts a `u128`, so we walk the limbs.
+        // `swanky_field_traits::standard_bit_decomposition` only accepts a `u128`, so we walk the limbs.
         Array::from_iter((0..256).map(|shift| (self.0[shift / 128] >> (shift % 128)) & 1 == 1))
     }
 
@@ -356,7 +356,7 @@ impl IsSubFieldOf<F256b> for F2 {
     }
 }
 
-swanky_field::field_ops!(F256b);
+swanky_field_traits::field_ops!(F256b);
 
 #[cfg(test)]
 mod tests {
@@ -389,7 +389,7 @@ mod tests {
 #[test]
 fn test_generator() {
     use crypto_bigint::{NonZero, U256};
-    use swanky_field::FiniteRing;
+    use swanky_field_traits::FiniteRing;
 
     let prime_factors: Vec<u128> = vec![
         5704689200685129054721,

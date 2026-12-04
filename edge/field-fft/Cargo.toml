@@ -11,4 +11,4 @@ version.workspace = true
 workspace = true
 
 [dependencies]
-swanky-field.workspace = true
+swanky-field-traits.workspace = true

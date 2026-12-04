@@ -77,8 +77,8 @@ impl<F: FancyBinary> CircuitOutputMapper<F> for Aes128 {
 
 #[cfg(test)]
 mod test {
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
+    use swanky_field_traits::FiniteRing;
 
     use super::*;
 

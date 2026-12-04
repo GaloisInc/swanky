@@ -6,7 +6,7 @@ use parking_lot::{RwLock, RwLockUpgradableReadGuard};
 use rayon::iter::{ParallelDrainFull, ParallelIterator};
 use simple_arith_circuit::Circuit;
 use std::collections::{HashMap, HashSet};
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 use swanky_polynomial::NewtonPolynomial;
 
 /// Cached computations used by the prover and verifier.

@@ -15,7 +15,7 @@ use rand::SeedableRng;
 use rayon::prelude::*;
 use simple_arith_circuit::Circuit;
 use swanky_error::{ErrorKind, Result, bail, ensure};
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 use swanky_rng::SwankyRng;
 
 /// The inferno proof. `N` denotes the number of parties in each MPC execution.
@@ -170,8 +170,8 @@ mod tests {
     #[test]
     fn poc_frobenius_cancellation() {
         use simple_arith_circuit::{Circuit, Op};
-        use swanky_field::FiniteRing;
         use swanky_field_binary::F2;
+        use swanky_field_traits::FiniteRing;
 
         type F = F64b;
 

@@ -7,7 +7,7 @@ use crate::{
 use hybrid_array::{Array, typenum::Unsigned};
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, ensure};
-use swanky_field::{DegreeModulo, FiniteField, FiniteRing};
+use swanky_field_traits::{DegreeModulo, FiniteField, FiniteRing};
 
 /// A permutation check gadget that asserts that `xs = 𝛑(ys)`, erroring out if
 /// not.
@@ -141,9 +141,9 @@ pub(crate) fn permutation_check_binary<M: MacT, B: BackendLiftT<Wire = M>>(
 mod tests {
     use rand::{RngExt, seq::SliceRandom};
     use swanky_channel::local::local_channel_pair;
-    use swanky_field::{FiniteField, FiniteRing};
     use swanky_field_binary::{F2, F40b};
     use swanky_field_f61p::F61p;
+    use swanky_field_traits::{FiniteField, FiniteRing};
     use swanky_rng::SwankyRng;
     use swanky_svole_wykw::{LPN_EXTEND_SMALL, LPN_SETUP_SMALL};
 

@@ -8,8 +8,8 @@ use fancy_traits::{
 use rand::CryptoRng;
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::{FiniteField, FiniteRing};
 use swanky_field_binary::F2;
+use swanky_field_traits::{FiniteField, FiniteRing};
 
 /// Plaintext implementation of [`Fancy`].
 pub struct Dummy;

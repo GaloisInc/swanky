@@ -13,7 +13,7 @@ pub mod __internal_macro_exports {
     pub use hybrid_array;
     pub use proptest;
     pub use rand;
-    pub use swanky_field;
+    pub use swanky_field_traits;
     pub use swanky_polynomial;
     pub use swanky_rng;
     pub use swanky_serialization;

@@ -3,7 +3,7 @@
 use crate::mac::MacT;
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 
 /// An interface for computing a proof over a single [`FiniteField`].
 pub trait BackendT {

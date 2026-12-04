@@ -6,8 +6,8 @@ use fancy_traits::{
 };
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 
 /// For [`BinaryBundle`] inputs `x` and `y` with length `N`, output `x * y` with
 /// length `M = 2 * N`.

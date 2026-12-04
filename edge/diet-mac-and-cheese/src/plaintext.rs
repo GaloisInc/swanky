@@ -14,8 +14,8 @@ use hybrid_array::Array;
 use std::marker::PhantomData;
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, bail};
-use swanky_field::{DegreeModulo, FiniteField, FiniteRing, IsSubFieldOf, PrimeFiniteField};
 use swanky_field_binary::{F2, F40b};
+use swanky_field_traits::{DegreeModulo, FiniteField, FiniteRing, IsSubFieldOf, PrimeFiniteField};
 use swanky_party::private::PartyPrivateCopy;
 use swanky_rng::SwankyRng;
 

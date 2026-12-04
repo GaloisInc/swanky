@@ -10,8 +10,8 @@ use rand::{RngExt, SeedableRng};
 use subtle::{ConditionallySelectable, ConstantTimeEq};
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr, bail, ensure, swanky_error};
-use swanky_field::{FiniteField, FiniteRing};
 use swanky_field_binary::{F2, F40b};
+use swanky_field_traits::{FiniteField, FiniteRing};
 use swanky_party::{
     either::{PartyEither, PartyEitherCopy},
     private::{PartyPrivate, PartyPrivateCopy},
@@ -1080,10 +1080,10 @@ mod tests {
     use crate::party::{Prover, Verifier};
     use crate::svole_trait::Svole;
     use swanky_channel::local::local_channel_pair;
-    use swanky_field::FiniteField;
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
     use swanky_field_f61p::F61p;
+    use swanky_field_traits::FiniteField;
+    use swanky_field_traits::FiniteRing;
     use swanky_party::{
         either::PartyEither,
         private::{PartyPrivate, PartyPrivateCopy},

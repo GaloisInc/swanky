@@ -70,8 +70,8 @@ fn test_arithmetic_ram() {
 fn test_boolean_ram() {
     use rand::SeedableRng;
     use swanky_channel::local::local_channel_pair;
-    use swanky_field::FiniteRing;
     use swanky_field_binary::{F2, F40b};
+    use swanky_field_traits::FiniteRing;
     use swanky_rng::SwankyRng;
     use swanky_svole_wykw::{LPN_EXTEND_SMALL, LPN_SETUP_SMALL};
 

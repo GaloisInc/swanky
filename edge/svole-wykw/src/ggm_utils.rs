@@ -1,6 +1,6 @@
 //! Provides an implementation of the GGM construction.
 
-use swanky_field::{FiniteField, IsSubFieldOf};
+use swanky_field_traits::{FiniteField, IsSubFieldOf};
 use vectoreyes::{
     Aes128EncryptOnly, AesBlockCipher, SimdBase, U8x16, array_utils::ArrayUnrolledExt,
 };
@@ -331,9 +331,9 @@ pub fn ggm_prime<
 mod tests {
     use super::*;
     use proptest::prelude::*;
-    use swanky_field::FiniteField;
     use swanky_field_binary::{F2, F2BitDeserializer, F63b, F128b};
     use swanky_field_f61p::F61p;
+    use swanky_field_traits::FiniteField;
     use swanky_serialization::SequenceDeserializer;
 
     fn test_ggm_<VF: FiniteField + IsSubFieldOf<FE>, FE: FiniteField>(

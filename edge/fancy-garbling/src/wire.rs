@@ -8,8 +8,8 @@
 use rand::CryptoRng;
 use subtle::ConditionallySelectable;
 use swanky_cr_hash::TweakableCircularCorrelationRobustHash;
-use swanky_field::FiniteField;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteField;
 use vectoreyes::U8x16;
 
 pub(crate) mod mod2;

@@ -5,6 +5,7 @@ members = [
   "core/channel",
   "core/channel-tracking",
   "core/error",
+  "core/field-traits",
   "core/party",
   "core/rng",
   "core/serialization",
@@ -24,7 +25,6 @@ members = [
   "edge/fancy-garbling",
   "edge/fancy-plaintext",
   "edge/fancy-traits",
-  "edge/field",
   "edge/field-binary",
   "edge/field-f61p",
   "edge/field-ff-primes",
@@ -91,7 +91,7 @@ swanky-cr-hash = { path = "edge/cr-hash" }
 swanky-error = { path = "core/error" }
 swanky-f-eq = { path = "edge/f-eq" }
 swanky-f-rand = { path = "edge/f-rand" }
-swanky-field = { path = "edge/field" }
+swanky-field-traits = { path = "core/field-traits" }
 swanky-field-binary = { path = "edge/field-binary" }
 swanky-field-f61p = { path = "edge/field-f61p" }
 swanky-field-ff-primes = { path = "edge/field-ff-primes" }

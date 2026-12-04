@@ -1,5 +1,5 @@
 use hybrid_array::Array;
-use swanky_field::{Degree, FiniteField};
+use swanky_field_traits::{Degree, FiniteField};
 
 /// Generates powers of `FE::GENERATOR`.
 fn gen_pows<FE: FiniteField>() -> Array<FE, Degree<FE>> {

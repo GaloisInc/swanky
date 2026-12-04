@@ -16,8 +16,8 @@ use schmivitz::{
     },
     vole::functionality::{VoleProver, VoleVerifier},
 };
-use swanky_field::IsSubFieldOf;
 use swanky_field_binary::F2;
+use swanky_field_traits::IsSubFieldOf;
 
 use std::time::Instant;
 
