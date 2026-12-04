@@ -90,7 +90,7 @@ macro_rules! prime_field_using_ff {
     ) => {
         #[allow(clippy::all)]
         mod $mod_name {
-            use swanky_field::{BiggerThanModulus, FiniteField, PrimeFiniteField, FiniteRing};
+            use swanky_field_traits::{BiggerThanModulus, FiniteField, PrimeFiniteField, FiniteRing};
             use swanky_serialization::{CanonicalSerialize};
             use ff::{Field, PrimeField};
             use hybrid_array::{typenum::Unsigned, Array};
@@ -281,7 +281,7 @@ macro_rules! prime_field_using_ff {
                 }
             }
 
-            swanky_field::field_ops!($name);
+            swanky_field_traits::field_ops!($name);
 
             #[cfg(test)]
             swanky_field_test::test_field!(test_field, $name, Polynomial::x);

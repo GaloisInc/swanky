@@ -15,8 +15,8 @@ use hybrid_array::ArraySize;
 use hybrid_array::typenum::{U2, Unsigned};
 use itertools::izip;
 use rayon::prelude::*;
-use swanky_field::{FiniteField, FiniteRing};
 use swanky_field_binary::{F2, F8b};
+use swanky_field_traits::{FiniteField, FiniteRing};
 use swanky_serialization::CanonicalSerialize;
 
 /// Packs bits of the input into `FLambda<P>`s. This does not do a field-to-field transformation;
@@ -590,8 +590,8 @@ mod test {
     use hybrid_array::Array;
     use hybrid_array::typenum::Unsigned;
     use rand::rng;
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
+    use swanky_field_traits::FiniteRing;
     use swanky_serialization::CanonicalSerialize;
 
     fn test_padding_of_to_field_flambda_and_pad<P: Params>() {

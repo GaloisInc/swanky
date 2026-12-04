@@ -42,12 +42,12 @@ have a lesser stability guarantee.
 - **`swanky-cr-hash`**: Correlation-robust hashing.
 - **`swanky-f-eq`**: Two-party functionality for checking equality of inputs in an oblivious manner.
 - **`swanky-f-rand`**: Two-party functionality for generating unbiased random values.
-- **`swanky-field`**: Base types and traits for finite fields
 - **`swanky-field-binary`**: Binary finite (extension) fields
 - **`swanky-field-f61p`**: An implementation of `GF(2^61-1)`
 - **`swanky-field-ff-primes`**: Finite field implementations for large prime fields
 - **`swanky-field-fft`**: FFT implementations for finite fields
 - **`swanky-field-test`**: Utilitites for testing correctness of finite field implementations
+- **`swanky-field-traits`**: Base types and traits for finite fields
 - **`swanky-flatbuffer-build`**: Tooling to automate compiling flatbuffer schemas
 - **`swanky-keyed-arena`**: Bump allocator which allows for random access to its allocations
 - **`swanky-malicious-hooks`**: Hooks for testing malicious behavior in various cryptographic protocols.

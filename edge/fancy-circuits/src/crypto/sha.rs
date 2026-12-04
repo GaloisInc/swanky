@@ -7,8 +7,8 @@ use fancy_traits::{
 use std::io::Cursor;
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 
 /// Circuit for the SHA-256 compression function.
 pub struct Sha256CompressionFunction(BristolFashionCircuit);
@@ -179,8 +179,8 @@ impl<F: FancyBinary + FancyConstant<F2>> Circuit<F> for Sha256 {
 mod test {
     use crate::crypto::sha::{Sha256, Sha256CompressionFunction};
     use fancy_plaintext::{Dummy, DummyVal};
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
+    use swanky_field_traits::FiniteRing;
 
     fn string_to_bool_vec(str: &str) -> Vec<DummyVal<F2>> {
         str.chars()

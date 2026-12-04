@@ -1,8 +1,8 @@
 use crate::backend_trait::BackendT;
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 
 /// A "less-than-or-equal" gadget for [`F2`].
 ///
@@ -64,8 +64,8 @@ pub(crate) fn less_than_eq_with_public<B: BackendT<FieldElement = F2>>(
 mod tests {
     use rand::SeedableRng;
     use swanky_channel::{Channel, local::local_channel_pair};
-    use swanky_field::FiniteRing;
     use swanky_field_binary::{F2, F40b};
+    use swanky_field_traits::FiniteRing;
     use swanky_rng::SwankyRng;
     use swanky_svole_wykw::{LPN_EXTEND_SMALL, LPN_SETUP_SMALL};
 

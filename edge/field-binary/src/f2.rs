@@ -12,7 +12,7 @@ use std::{
     ops::{AddAssign, MulAssign, SubAssign},
 };
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq, CtOption};
-use swanky_field::{BiggerThanModulus, FiniteField, FiniteRing, PrimeFiniteField};
+use swanky_field_traits::{BiggerThanModulus, FiniteField, FiniteRing, PrimeFiniteField};
 use swanky_serialization::CanonicalSerialize;
 use swanky_serialization::{SequenceDeserializer, SequenceSerializer};
 
@@ -310,7 +310,7 @@ impl SequenceDeserializer<F2> for F2BitDeserializer {
     }
 }
 
-swanky_field::field_ops!(F2);
+swanky_field_traits::field_ops!(F2);
 
 // TODO: these prime finite field tests should be extracted into the test utils macros.
 #[cfg(test)]

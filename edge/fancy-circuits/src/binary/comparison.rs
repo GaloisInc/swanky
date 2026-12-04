@@ -3,8 +3,8 @@ use core::marker::PhantomData;
 use fancy_traits::{BinaryBundle, Circuit, FancyBinary, FancyConstant};
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 
 /// For [`BinaryBundle`]s `x` and `y`, return `x < y`.
 #[derive(Default)]

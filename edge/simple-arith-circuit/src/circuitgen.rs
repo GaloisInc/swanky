@@ -5,8 +5,8 @@ use rand::{
     Rng, RngExt,
     distr::{Distribution, Uniform},
 };
-use swanky_field::{FiniteField, FiniteRing};
 use swanky_field_binary::F2;
+use swanky_field_traits::{FiniteField, FiniteRing};
 
 fn rand_ix_pair(rng: &mut impl Rng, min: Index, max: Index) -> (Index, Index) {
     let s = max - min;
@@ -163,7 +163,7 @@ pub fn simple_test_circuit<F: PrimeFiniteField>() -> (Circuit<F>, Vec<F>) {
 #[cfg(any(feature = "proptest", test))]
 use proptest::{collection::vec as pvec, prelude::*};
 #[cfg(any(feature = "proptest", test))]
-use swanky_field::PrimeFiniteField;
+use swanky_field_traits::PrimeFiniteField;
 
 #[cfg(any(feature = "proptest", test))]
 fn any_fe<F: FiniteField>() -> BoxedStrategy<F> {

@@ -6,8 +6,8 @@ use crate::party::{Party, WhichParty};
 use subtle::{ConditionallySelectable, ConstantTimeEq};
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr, bail, ensure};
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 use swanky_sieve_ir_parser::PluginTypeArg;
 
 #[derive(Clone, Debug)]
@@ -444,9 +444,9 @@ mod tests {
         },
         circuit_ir::{FunStore, FuncDecl, GateM, TypeStore},
     };
-    use swanky_field::{FiniteRing, PrimeFiniteField};
     use swanky_field_binary::F2;
     use swanky_field_f61p::F61p;
+    use swanky_field_traits::{FiniteRing, PrimeFiniteField};
 
     // Simplest test for mux on f2
     #[test]

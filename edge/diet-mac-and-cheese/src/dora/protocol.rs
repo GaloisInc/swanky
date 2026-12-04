@@ -2,7 +2,7 @@ use swanky_channel::Channel;
 use swanky_error::Result;
 
 use swanky_error::{ErrorKind, WrapErr};
-use swanky_field::{FiniteField, IsSubFieldOf};
+use swanky_field_traits::{FiniteField, IsSubFieldOf};
 use swanky_party::private::{PartyPrivate, PartyPrivateCopy};
 
 use crate::{

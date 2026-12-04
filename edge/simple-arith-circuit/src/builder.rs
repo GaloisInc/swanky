@@ -1,8 +1,8 @@
 //! This module implements functions for building / extending circuits.
 
 use crate::{Circuit, Op};
-use swanky_field::{FiniteField, FiniteRing};
 use swanky_field_binary::F2;
+use swanky_field_traits::{FiniteField, FiniteRing};
 
 /// Adds an equality check to `circuit` such that the new circuit
 /// outputs zero if the output of the old circuit is `value`.

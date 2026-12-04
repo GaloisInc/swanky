@@ -12,8 +12,8 @@ use rand::{
 use swanky_adversary::Malicious;
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr, ensure};
-use swanky_field::{Degree, FiniteField as FF, FiniteRing};
 use swanky_field_binary::F2BitDeserializer;
+use swanky_field_traits::{Degree, FiniteField as FF, FiniteRing};
 use swanky_ot_kos::KOS;
 use swanky_ot_traits::{ObliviousTransfer, Receiver as OtReceiver, Sender as OtSender};
 use swanky_party::{either::PartyEither, private::PartyPrivate, ty_eq::Witness};
@@ -388,9 +388,9 @@ mod test {
     };
     use hybrid_array::typenum::Unsigned;
     use swanky_channel::local::local_channel_pair;
-    use swanky_field::{Degree, FiniteField as FF};
     use swanky_field_binary::{F40b, F128b};
     use swanky_field_f61p::F61p;
+    use swanky_field_traits::{Degree, FiniteField as FF};
     use swanky_rng::SwankyRng;
 
     fn test_spsvole_<FE: FF>(cols: usize, weight: usize) {

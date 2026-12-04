@@ -43,8 +43,8 @@ use rand::{CryptoRng, SeedableRng, seq::SliceRandom};
 use std::io::{Cursor, Seek};
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, WrapErr};
-use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F2BitDeserializer, F2BitSerializer};
+use swanky_field_traits::FiniteRing;
 use swanky_party::{
     GenericParty, GenericWhichParty, Party1, either::PartyEither, private::PartyPrivate,
 };

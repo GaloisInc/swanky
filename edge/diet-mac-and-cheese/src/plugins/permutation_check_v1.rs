@@ -207,9 +207,9 @@ mod tests {
         plugins::Plugin,
     };
     use rand::seq::SliceRandom;
-    use swanky_field::PrimeFiniteField;
     use swanky_field_binary::F2;
     use swanky_field_f61p::F61p;
+    use swanky_field_traits::PrimeFiniteField;
     use swanky_rng::SwankyRng;
     use swanky_sieve_ir_parser::{Number, PluginTypeArg};
 

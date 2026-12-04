@@ -16,8 +16,8 @@ mod tests {
     use fancy_traits::{
         Circuit, CircuitInputMapper, CircuitOutputMapper, FancyEncode, FancyOutput, FancyReceive,
     };
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
+    use swanky_field_traits::FiniteRing;
     use swanky_ot_chou_orlandi::ChouOrlandi;
     use swanky_ot_traits::{Receiver, Sender};
     use swanky_rng::SwankyRng;

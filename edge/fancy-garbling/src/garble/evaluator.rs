@@ -7,8 +7,8 @@ use subtle::{ConstantTimeEq, CtOption};
 use swanky_channel::Channel;
 use swanky_error::ErrorKind;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 use vectoreyes::U8x16;
 
 /// The garbled circuit evaluator.

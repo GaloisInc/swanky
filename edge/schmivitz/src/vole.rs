@@ -12,8 +12,8 @@ use hybrid_array::Array;
 use merlin::Transcript;
 use rand::CryptoRng;
 use swanky_error::Result;
-use swanky_field::FiniteField;
 use swanky_field_binary::{F2, F8b};
+use swanky_field_traits::FiniteField;
 
 use crate::parameters::{FLambda, MaskLength, Params, RepetitionParam, SecurityParamBytes};
 

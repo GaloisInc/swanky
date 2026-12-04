@@ -1,5 +1,5 @@
 use proptest::strategy::Strategy;
-use swanky_field::FiniteRing;
+use swanky_field_traits::FiniteRing;
 
 #[doc(hidden)]
 #[macro_export]
@@ -76,7 +76,7 @@ macro_rules! test_ring {
             mod tests {
                 use super::R;
                 use $crate::__internal_macro_exports::*;
-                use swanky_field::FiniteRing;
+                use swanky_field_traits::FiniteRing;
                 use swanky_serialization::CanonicalSerialize;
                 use proptest::prelude::*;
                 use std::ops::{Add, Mul, Sub, AddAssign, MulAssign, SubAssign};

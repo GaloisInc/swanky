@@ -3,8 +3,8 @@ use fancy_traits::{
 };
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, bail, swanky_error};
-use swanky_field::{FiniteRing, IsSubFieldOf};
 use swanky_field_binary::F2;
+use swanky_field_traits::{FiniteRing, IsSubFieldOf};
 use swanky_sieve_ir_api::FieldBackend;
 use swanky_sieve_ir_parser::WireId;
 

@@ -2,9 +2,9 @@
 
 use ndarray::{Array1, ArrayView1};
 
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 #[cfg(test)]
-use swanky_field::FiniteRing;
+use swanky_field_traits::FiniteRing;
 
 #[cfg(test)]
 use proptest::prelude::*;

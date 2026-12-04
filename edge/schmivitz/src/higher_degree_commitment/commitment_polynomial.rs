@@ -6,7 +6,7 @@
 
 use std::marker::PhantomData;
 
-use swanky_field::{FiniteField, IsSubFieldOf};
+use swanky_field_traits::{FiniteField, IsSubFieldOf};
 
 /// The prover's [VOLE commitment](crate::higher_degree_commitment#commitment-polynomials) to a value in `F`.
 /// The highest-degree coefficient holds that value; lower coefficients in `FE` mask it.
@@ -210,9 +210,9 @@ mod tests {
     use proptest::test_runner::TestCaseResult;
     use rand::SeedableRng;
     use rand::rng;
-    use swanky_field::FiniteRing;
-    use swanky_field::{FiniteField, IsSubFieldOf};
     use swanky_field_binary::{F2, F8b, F128b};
+    use swanky_field_traits::FiniteRing;
+    use swanky_field_traits::{FiniteField, IsSubFieldOf};
     use swanky_rng::SwankyRng;
 
     /// Reference polynomial evaluation independent of `evaluate_at_point`'s Horner

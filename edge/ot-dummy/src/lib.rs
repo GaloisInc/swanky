@@ -8,8 +8,8 @@ use subtle::{ConditionallySelectable, ConstantTimeEq};
 
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 use swanky_ot_traits::{OTInit, OTRandom, Party, Receiver, WhichParty};
 use swanky_party::{either::PartyEither, private::PartyPrivate};
 use vectoreyes::U8x16;

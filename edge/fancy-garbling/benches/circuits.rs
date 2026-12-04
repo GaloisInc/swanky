@@ -6,8 +6,8 @@ use fancy_circuits::crypto::{aes::Aes128, sha::Sha256CompressionFunction};
 use fancy_garbling::{Garbler, WireMod2, classic::GarbledCircuit};
 use fancy_traits::CircuitInputMapper;
 use std::hint::black_box;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 use swanky_rng::SwankyRng;
 
 fn bench_aes_new(c: &mut Criterion) {

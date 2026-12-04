@@ -11,7 +11,7 @@ use rand::{
 use swanky_adversary::{Malicious, SemiHonest};
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr};
-use swanky_field::{Degree, DegreeModulo, FiniteField, FiniteRing, IsSubFieldOf};
+use swanky_field_traits::{Degree, DegreeModulo, FiniteField, FiniteRing, IsSubFieldOf};
 use swanky_rng::SwankyRng;
 use vectoreyes::U8x16;
 
@@ -517,9 +517,9 @@ impl<FF: FiniteField> Malicious for Receiver<FF> {}
 mod tests {
     use super::{LPN_EXTEND_SMALL, LPN_SETUP_SMALL, Receiver, Sender};
     use swanky_channel::local::local_channel_pair;
-    use swanky_field::{FiniteField, IsSubFieldOf};
     use swanky_field_binary::{F2, F40b, F128b};
     use swanky_field_f61p::F61p;
+    use swanky_field_traits::{FiniteField, IsSubFieldOf};
     use swanky_rng::SwankyRng;
 
     fn test_lpn_svole_<V: IsSubFieldOf<T>, T: FiniteField>()

@@ -21,9 +21,9 @@ use diet_mac_and_cheese::party::{Prover, Verifier};
 use diet_mac_and_cheese::svole_trait::Svole;
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr, bail};
-use swanky_field::{FiniteField, FiniteRing};
 use swanky_field_binary::{F2, F40b};
 use swanky_field_f61p::F61p;
+use swanky_field_traits::{FiniteField, FiniteRing};
 use swanky_rng::SwankyRng;
 use swanky_sieve_ir_parser::Number;
 

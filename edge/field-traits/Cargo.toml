@@ -1,5 +1,5 @@
 [package]
-name = "swanky-field"
+name = "swanky-field-traits"
 description = "Base types and traits for finite fields"
 authors.workspace = true
 edition.workspace = true

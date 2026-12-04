@@ -3,8 +3,8 @@ use core::marker::PhantomData;
 use fancy_traits::{BinaryBundle, Circuit, CircuitInputMapper, FancyBinary, FancyConstant};
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 
 /// Given [`BinaryBundle`]s `a` and `b`, output `GCD(a, b)`.
 #[derive(Default)]

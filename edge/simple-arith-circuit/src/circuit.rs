@@ -1,4 +1,4 @@
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 
 #[cfg(feature = "serde")]
 use crate::serialization::serde_index;

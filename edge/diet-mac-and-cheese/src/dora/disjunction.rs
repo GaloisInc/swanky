@@ -1,6 +1,6 @@
 use std::cmp;
 
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 
 use crate::{
     circuit_ir::{FunStore, WireCount},

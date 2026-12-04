@@ -12,7 +12,7 @@ use std::{
 };
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr};
-use swanky_field::{FiniteField, IsSubFieldOf};
+use swanky_field_traits::{FiniteField, IsSubFieldOf};
 use swanky_party::{
     either::PartyEither,
     ty_eq::{EqualityProposition, Witness},

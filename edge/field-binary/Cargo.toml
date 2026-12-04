@@ -12,7 +12,7 @@ workspace = true
 
 [dependencies]
 swanky-serialization.workspace = true
-swanky-field.workspace = true
+swanky-field-traits.workspace = true
 vectoreyes.workspace = true
 subtle.workspace = true
 hybrid-array.workspace = true

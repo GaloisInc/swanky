@@ -6,7 +6,7 @@
 
 use digest::Digest as CryptoDigest;
 use ndarray::{Array2, ArrayView1, ArrayView2};
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 
 type HashOutput<T> = digest::Output<T>;
 

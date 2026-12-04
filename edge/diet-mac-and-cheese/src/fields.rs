@@ -6,10 +6,10 @@
 use hybrid_array::{Array, typenum::Unsigned};
 use std::any::{TypeId, type_name};
 use swanky_error::{ErrorKind, Result, WrapErr, bail, ensure};
-use swanky_field::PrimeFiniteField;
 use swanky_field_binary::{F2, F40b, F63b};
 use swanky_field_f61p::F61p;
 use swanky_field_ff_primes::{F127p, F128p, F384p, F384q, Secp256k1, Secp256k1order};
+use swanky_field_traits::PrimeFiniteField;
 use swanky_serialization::CanonicalSerialize;
 use swanky_sieve_ir_parser::Number;
 

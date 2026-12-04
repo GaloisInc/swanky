@@ -13,8 +13,8 @@ use schmivitz::{
     vole::functionality::{VoleProver, VoleVerifier},
 };
 use std::hint::black_box;
-use swanky_field::IsSubFieldOf;
 use swanky_field_binary::F2;
+use swanky_field_traits::IsSubFieldOf;
 
 // use crate::aes::AES256;
 use crate::example::ExampleCircuit;

@@ -14,8 +14,8 @@ use hybrid_array::typenum::{PartialQuot, Prod, Sub1, Sum, U2, U3, U6, U8, U16, U
 use hybrid_array::{Array, ArraySize};
 use rand::{CryptoRng, SeedableRng};
 use shake::{ExtendableOutput, Shake128, Shake256};
-use swanky_field::{FiniteField, IsSubFieldOf};
 use swanky_field_binary::{F2, F8b, F128b, F256b};
+use swanky_field_traits::{FiniteField, IsSubFieldOf};
 use swanky_rng::{Aes128Rng, Aes256Rng};
 use swanky_serialization::CanonicalSerialize;
 
@@ -220,7 +220,7 @@ macro_rules! declare_binary_extension_params {
             /// coefficients of the `i`th [`F8b`].
             ///
             /// Note that this is deliberately *not* the $`\mathbb F_{2^8}`$-tower isomorphism that
-            /// [`swanky_field::IsSubFieldOf`] provides via `F8b::form_superfield`. That map is additionally a
+            /// [`swanky_field_traits::IsSubFieldOf`] provides via `F8b::form_superfield`. That map is additionally a
             /// *ring* homomorphism, which this protocol never needs, and it costs a change-of-basis matrix
             /// multiply per lift rather than a copy.
             fn f8_linear_bijection(tags: &Array<F8b, Self::RepetitionParam>) -> Self::FLambda {

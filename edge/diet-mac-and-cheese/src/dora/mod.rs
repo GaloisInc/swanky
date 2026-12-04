@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 
 // handling of R1CS accumulators
 mod acc;
@@ -30,7 +30,7 @@ type WireId = usize;
 
 pub use disjunction::Disjunction;
 pub use protocol::Dora;
-use swanky_field::IsSubFieldOf;
+use swanky_field_traits::IsSubFieldOf;
 use swanky_party::private::PartyPrivate;
 use translate::translate;
 

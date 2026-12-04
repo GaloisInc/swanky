@@ -616,10 +616,10 @@ dependencies = [
  "subtle",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
  "swanky-field-f61p",
  "swanky-field-ff-primes",
+ "swanky-field-traits",
  "swanky-flatbuffer-build",
  "swanky-party",
  "swanky-polynomial",
@@ -709,8 +709,8 @@ dependencies = [
  "fancy-traits",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
 ]
 
 [[package]]
@@ -723,8 +723,8 @@ dependencies = [
  "rand",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-rng",
 ]
 
@@ -743,8 +743,8 @@ dependencies = [
  "swanky-channel",
  "swanky-cr-hash",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-rng",
  "vectoreyes",
 ]
@@ -757,8 +757,8 @@ dependencies = [
  "rand",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
 ]
 
 [[package]]
@@ -768,8 +768,8 @@ dependencies = [
  "rand",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
 ]
 
 [[package]]
@@ -987,9 +987,9 @@ dependencies = [
  "sha2",
  "simple-arith-circuit",
  "sprs",
- "swanky-field",
  "swanky-field-ff-primes",
  "swanky-field-fft",
+ "swanky-field-traits",
  "swanky-polynomial",
  "swanky-rng",
  "swanky-serialization",
@@ -1036,9 +1036,9 @@ dependencies = [
  "serde_json",
  "simple-arith-circuit",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
  "swanky-field-ff-primes",
+ "swanky-field-traits",
  "swanky-polynomial",
  "swanky-rng",
  "swanky-serialization",
@@ -1460,8 +1460,8 @@ dependencies = [
  "swanky-cointoss",
  "swanky-cr-hash",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-oprf-kkrt",
  "swanky-oprf-kmprt",
  "swanky-oprf-traits",
@@ -1832,8 +1832,8 @@ dependencies = [
  "shake",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-rng",
  "swanky-serialization",
  "swanky-sieve-ir-api",
@@ -1965,10 +1965,10 @@ dependencies = [
  "proptest",
  "rand",
  "serde",
- "swanky-field",
  "swanky-field-binary",
  "swanky-field-f61p",
  "swanky-field-ff-primes",
+ "swanky-field-traits",
  "swanky-rng",
  "tempfile",
  "vectoreyes",
@@ -2046,8 +2046,8 @@ dependencies = [
  "swanky-error",
  "swanky-f-eq",
  "swanky-f-rand",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-kos",
  "swanky-ot-traits",
  "swanky-party",
@@ -2070,8 +2070,8 @@ dependencies = [
  "swanky-authenticated-bits",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-party",
  "swanky-rng",
  "swanky-serialization",
@@ -2163,18 +2163,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "swanky-field"
-version = "0.6.0"
-dependencies = [
- "crypto-bigint",
- "hybrid-array",
- "num-traits",
- "rand",
- "subtle",
- "swanky-serialization",
-]
-
-[[package]]
 name = "swanky-field-binary"
 version = "0.6.0"
 dependencies = [
@@ -2185,8 +2173,8 @@ dependencies = [
  "proptest",
  "rand",
  "subtle",
- "swanky-field",
  "swanky-field-test",
+ "swanky-field-traits",
  "swanky-polynomial",
  "swanky-rng",
  "swanky-serialization",
@@ -2204,8 +2192,8 @@ dependencies = [
  "proptest",
  "rand",
  "subtle",
- "swanky-field",
  "swanky-field-test",
+ "swanky-field-traits",
  "swanky-serialization",
 ]
 
@@ -2229,9 +2217,9 @@ dependencies = [
  "rand_core 0.10.1",
  "sha2",
  "subtle",
- "swanky-field",
  "swanky-field-fft",
  "swanky-field-test",
+ "swanky-field-traits",
  "swanky-serialization",
  "tempfile",
 ]
@@ -2240,7 +2228,7 @@ dependencies = [
 name = "swanky-field-fft"
 version = "0.6.0"
 dependencies = [
- "swanky-field",
+ "swanky-field-traits",
 ]
 
 [[package]]
@@ -2251,9 +2239,21 @@ dependencies = [
  "hybrid-array",
  "proptest",
  "rand",
- "swanky-field",
+ "swanky-field-traits",
  "swanky-polynomial",
  "swanky-rng",
+ "swanky-serialization",
+]
+
+[[package]]
+name = "swanky-field-traits"
+version = "0.6.0"
+dependencies = [
+ "crypto-bigint",
+ "hybrid-array",
+ "num-traits",
+ "rand",
+ "subtle",
  "swanky-serialization",
 ]
 
@@ -2337,8 +2337,8 @@ dependencies = [
  "swanky-adversary",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-test",
  "swanky-ot-traits",
  "swanky-party",
@@ -2353,8 +2353,8 @@ dependencies = [
  "subtle",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-test",
  "swanky-ot-traits",
  "swanky-party",
@@ -2373,8 +2373,8 @@ dependencies = [
  "swanky-channel",
  "swanky-cr-hash",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-chou-orlandi",
  "swanky-ot-test",
  "swanky-ot-traits",
@@ -2396,8 +2396,8 @@ dependencies = [
  "swanky-cointoss",
  "swanky-cr-hash",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-chou-orlandi",
  "swanky-ot-iknp",
  "swanky-ot-test",
@@ -2420,8 +2420,8 @@ dependencies = [
  "swanky-adversary",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-test",
  "swanky-ot-traits",
  "swanky-party",
@@ -2450,8 +2450,8 @@ dependencies = [
  "subtle",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-party",
  "vectoreyes",
 ]
@@ -2470,7 +2470,7 @@ version = "0.6.0"
 dependencies = [
  "rand",
  "subtle",
- "swanky-field",
+ "swanky-field-traits",
 ]
 
 [[package]]
@@ -2514,8 +2514,8 @@ dependencies = [
  "proc-macro2",
  "quote",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-serialization",
  "swanky-sieve-ir-parser",
  "syn 3.0.10",
@@ -2548,9 +2548,9 @@ dependencies = [
  "swanky-channel",
  "swanky-cointoss",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
  "swanky-field-f61p",
+ "swanky-field-traits",
  "swanky-ot-kos",
  "swanky-ot-traits",
  "swanky-party",
@@ -2574,8 +2574,8 @@ dependencies = [
  "swanky-adversary",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-chou-orlandi",
  "swanky-ot-iknp",
  "swanky-ot-traits",
@@ -3093,8 +3093,8 @@ dependencies = [
  "log",
  "simple-arith-circuit",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-rng",
 ]
 

@@ -13,7 +13,7 @@ workspace = true
 [dependencies]
 rand.workspace = true
 swanky-serialization.workspace = true
-swanky-field.workspace = true
+swanky-field-traits.workspace = true
 subtle.workspace = true
 hybrid-array.workspace = true
 crypto-bigint.workspace = true
@@ -27,5 +27,4 @@ proptest.workspace = true
 [[bench]]
 name = "f61p"
 harness = false
-
 

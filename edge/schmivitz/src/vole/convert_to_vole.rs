@@ -108,7 +108,7 @@ fn convert_to_vole_prover_naive<P: Params>(
     iv: IV,
     l_hat: usize,
 ) -> (Vec<F2>, Vec<F8b>) {
-    use swanky_field::FiniteRing;
+    use swanky_field_traits::FiniteRing;
 
     let mut u_res = vec![F2::ZERO; l_hat];
     let mut v_res = vec![F8b::ZERO; l_hat];
@@ -171,7 +171,7 @@ fn convert_to_vole_verifier_naive<P: Params>(
     l_hat: usize,
     delta: u8,
 ) -> Vec<F8b> {
-    use swanky_field::FiniteRing;
+    use swanky_field_traits::FiniteRing;
 
     let mut v_res = vec![F8b::ZERO; l_hat];
 
