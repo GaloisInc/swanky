@@ -14,7 +14,7 @@ pub trait FiniteField: FiniteRing + DivAssign<Self> + Div<Self, Output = Self> {
     /// The prime-order subfield of the finite field.
     type PrimeField: PrimeFiniteField + IsSubFieldOf<Self>;
 
-    /// The generator for the multiplicative group.
+    /// The generator for the multiplicative group of the finite field.
     const GENERATOR: Self;
 
     /// The number of bits in the bit decomposition of any element of this finite field.
