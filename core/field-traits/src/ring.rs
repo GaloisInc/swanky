@@ -70,6 +70,9 @@ pub trait FiniteRing:
     /// # Panics
     /// This function panics in debug builds if `bound > 128`, or
     /// if the computation would overflow when `bound == 128`.
+    ///
+    /// In release builds, the behavior if those conditions aren't met
+    /// is undefined.
     #[inline]
     fn pow_bounded(&self, n: u128, bound: u16) -> Self {
         debug_assert!(bound <= 128);
