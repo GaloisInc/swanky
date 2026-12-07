@@ -9,8 +9,8 @@ use schmivitz::{
     Proof, circuit::load_circuit_from_strings_prover, circuit_validator::validate_circuit,
 };
 use std::hint::black_box;
-use swanky_field::IsSubFieldOf;
 use swanky_field_binary::F2;
+use swanky_field_traits::IsSubFieldOf;
 
 // use crate::aes::AES256;
 use crate::example::ExampleCircuit;

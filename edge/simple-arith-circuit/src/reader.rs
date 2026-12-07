@@ -6,8 +6,8 @@ use std::{
     io::{BufRead, BufReader},
     path::Path,
 };
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 
 /// Specifies what debug information `Circuit::read_bristol_fashion` emits.
 /// When specified, this emits information through `log::debug!`.

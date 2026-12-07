@@ -27,13 +27,15 @@ macro_rules! bench_field {
             // name.
             mod benches {
                 use super::FE;
-                use $crate::__internal_macro_exports::{criterion, swanky_field, swanky_rng};
+                use $crate::__internal_macro_exports::{
+                    criterion, swanky_field_traits, swanky_rng,
+                };
 
                 use std::hint::black_box;
 
                 use criterion::{BatchSize, Criterion, criterion_group};
 
-                use swanky_field::{FiniteField, FiniteRing};
+                use swanky_field_traits::{FiniteField, FiniteRing};
                 use swanky_rng::SwankyRng;
 
                 pub fn add(c: &mut Criterion) {

@@ -6,8 +6,8 @@ use fancy_traits::{
 use swanky_authenticated_bits::authshares::{AuthShare, AuthShareGenerator};
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr};
-use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F2BitSerializer, F128b};
+use swanky_field_traits::FiniteRing;
 use swanky_serialization::SequenceSerializer;
 use vectoreyes::U8x16;
 

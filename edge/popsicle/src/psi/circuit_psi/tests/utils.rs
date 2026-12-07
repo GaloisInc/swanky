@@ -2,11 +2,10 @@
 
 use rand::{CryptoRng, RngExt};
 use std::collections::HashSet;
-use swanky_block::Block;
 use vectoreyes::U8x16;
 
 /// Create a vector of Block, from a vector of vectors of u8
-pub(crate) fn u8_vec_block(values: &[Vec<u8>], size: usize) -> Vec<Block> {
+pub(crate) fn u8_vec_block(values: &[Vec<u8>], size: usize) -> Vec<U8x16> {
     values
         .iter()
         .map(|item| {

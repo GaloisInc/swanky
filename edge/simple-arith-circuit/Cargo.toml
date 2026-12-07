@@ -21,7 +21,7 @@ serde = { workspace = true, features = ["derive"], optional = true }
 proptest = { workspace = true, optional = true }
 log.workspace = true
 swanky-rng.workspace = true
-swanky-field.workspace = true
+swanky-field-traits.workspace = true
 swanky-field-binary.workspace = true
 
 [dev-dependencies]

@@ -14,16 +14,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "aead"
-version = "0.6.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1973cfbc1a2daf9cf550e74e1f088c28e7f7d8c1e1418fb6c9dc5184b7e84c99"
-dependencies = [
- "crypto-common",
- "inout",
-]
-
-[[package]]
 name = "aes"
 version = "0.9.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -32,20 +22,6 @@ dependencies = [
  "cipher",
  "cpubits",
  "cpufeatures",
-]
-
-[[package]]
-name = "aes-gcm"
-version = "0.11.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7f2b8006a0c83f52b62ba44a97b58bf76fe2f70a329e588f67f89691d93d498f"
-dependencies = [
- "aead",
- "aes",
- "cipher",
- "ctr",
- "ctutils",
- "ghash",
 ]
 
 [[package]]
@@ -358,7 +334,6 @@ version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e8cf2a2c93cd704877c0858356ed03480ff301ee950b43f1cbe4573b088bfa6c"
 dependencies = [
- "block-buffer",
  "crypto-common",
  "inout",
 ]
@@ -564,18 +539,8 @@ version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ce6e4c961d6cd6c9a86db418387425e8bdeaf05b3c8bc1411e6dca4c252f1453"
 dependencies = [
- "getrandom 0.4.3",
  "hybrid-array",
  "rand_core",
-]
-
-[[package]]
-name = "ctr"
-version = "0.10.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "baaca1c4b237092596f64d571e9db6ce4109c4ef9742e27590f1709594461f21"
-dependencies = [
- "cipher",
 ]
 
 [[package]]
@@ -642,10 +607,10 @@ dependencies = [
  "subtle",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
  "swanky-field-f61p",
  "swanky-field-ff-primes",
+ "swanky-field-traits",
  "swanky-flatbuffer-build",
  "swanky-party",
  "swanky-polynomial",
@@ -735,8 +700,8 @@ dependencies = [
  "fancy-traits",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
 ]
 
 [[package]]
@@ -749,8 +714,8 @@ dependencies = [
  "rand",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-rng",
 ]
 
@@ -769,8 +734,8 @@ dependencies = [
  "swanky-channel",
  "swanky-cr-hash",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-rng",
  "vectoreyes",
 ]
@@ -783,8 +748,8 @@ dependencies = [
  "rand",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
 ]
 
 [[package]]
@@ -794,8 +759,8 @@ dependencies = [
  "rand",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
 ]
 
 [[package]]
@@ -947,15 +912,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "ghash"
-version = "0.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2eecf2d5dc9b66b732b97707a0210906b1d30523eb773193ab777c0c84b3e8d5"
-dependencies = [
- "polyval",
-]
-
-[[package]]
 name = "half"
 version = "2.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1022,9 +978,9 @@ dependencies = [
  "sha2",
  "simple-arith-circuit",
  "sprs",
- "swanky-field",
  "swanky-field-ff-primes",
  "swanky-field-fft",
+ "swanky-field-traits",
  "swanky-polynomial",
  "swanky-rng",
  "swanky-serialization",
@@ -1071,9 +1027,9 @@ dependencies = [
  "serde_json",
  "simple-arith-circuit",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
  "swanky-field-ff-primes",
+ "swanky-field-traits",
  "swanky-polynomial",
  "swanky-rng",
  "swanky-serialization",
@@ -1214,14 +1170,6 @@ checksum = "d8f198d1db720e4940b5a493201d199d9f24f568f8f746bd13706243a2f71598"
 dependencies = [
  "cfg-if",
  "cpufeatures",
-]
-
-[[package]]
-name = "keyed_arena"
-version = "0.6.0"
-dependencies = [
- "bumpalo",
- "crossbeam-queue",
 ]
 
 [[package]]
@@ -1466,39 +1414,24 @@ dependencies = [
 ]
 
 [[package]]
-name = "polyval"
-version = "0.7.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f0fa31d631f2b2cb2a544d0aa321ce847a94764d701ca2becc411138b93d49cd"
-dependencies = [
- "cpubits",
- "cpufeatures",
- "universal-hash",
-]
-
-[[package]]
 name = "popsicle"
 version = "0.6.0"
 dependencies = [
- "aes-gcm",
  "criterion",
  "fancy-circuits",
  "fancy-garbling",
  "fancy-traits",
- "itertools 0.15.0",
  "proptest",
  "rand",
  "serde",
- "serde_json",
  "sha2",
  "swanky-adversary",
- "swanky-block",
  "swanky-channel",
  "swanky-cointoss",
  "swanky-cr-hash",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-oprf-kkrt",
  "swanky-oprf-kmprt",
  "swanky-oprf-traits",
@@ -1859,8 +1792,8 @@ dependencies = [
  "shake",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-merlin",
  "swanky-rng",
  "swanky-serialization",
@@ -1993,10 +1926,10 @@ dependencies = [
  "proptest",
  "rand",
  "serde",
- "swanky-field",
  "swanky-field-binary",
  "swanky-field-f61p",
  "swanky-field-ff-primes",
+ "swanky-field-traits",
  "swanky-rng",
  "tempfile",
  "vectoreyes",
@@ -2087,8 +2020,8 @@ dependencies = [
  "swanky-error",
  "swanky-f-eq",
  "swanky-f-rand",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-kos",
  "swanky-ot-traits",
  "swanky-party",
@@ -2111,8 +2044,8 @@ dependencies = [
  "swanky-authenticated-bits",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-party",
  "swanky-rng",
  "swanky-serialization",
@@ -2125,18 +2058,6 @@ version = "0.6.0"
 dependencies = [
  "cc",
  "rand",
-]
-
-[[package]]
-name = "swanky-block"
-version = "0.6.0"
-dependencies = [
- "bytemuck",
- "criterion",
- "rand",
- "serde",
- "swanky-rng",
- "vectoreyes",
 ]
 
 [[package]]
@@ -2216,18 +2137,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "swanky-field"
-version = "0.6.0"
-dependencies = [
- "crypto-bigint",
- "hybrid-array",
- "num-traits",
- "rand",
- "subtle",
- "swanky-serialization",
-]
-
-[[package]]
 name = "swanky-field-binary"
 version = "0.6.0"
 dependencies = [
@@ -2238,8 +2147,8 @@ dependencies = [
  "proptest",
  "rand",
  "subtle",
- "swanky-field",
  "swanky-field-test",
+ "swanky-field-traits",
  "swanky-polynomial",
  "swanky-rng",
  "swanky-serialization",
@@ -2257,8 +2166,8 @@ dependencies = [
  "proptest",
  "rand",
  "subtle",
- "swanky-field",
  "swanky-field-test",
+ "swanky-field-traits",
  "swanky-serialization",
 ]
 
@@ -2282,9 +2191,9 @@ dependencies = [
  "rand_core",
  "sha2",
  "subtle",
- "swanky-field",
  "swanky-field-fft",
  "swanky-field-test",
+ "swanky-field-traits",
  "swanky-serialization",
  "tempfile",
 ]
@@ -2293,7 +2202,7 @@ dependencies = [
 name = "swanky-field-fft"
 version = "0.6.0"
 dependencies = [
- "swanky-field",
+ "swanky-field-traits",
 ]
 
 [[package]]
@@ -2304,9 +2213,21 @@ dependencies = [
  "hybrid-array",
  "proptest",
  "rand",
- "swanky-field",
+ "swanky-field-traits",
  "swanky-polynomial",
  "swanky-rng",
+ "swanky-serialization",
+]
+
+[[package]]
+name = "swanky-field-traits"
+version = "0.6.0"
+dependencies = [
+ "crypto-bigint",
+ "hybrid-array",
+ "num-traits",
+ "rand",
+ "subtle",
  "swanky-serialization",
 ]
 
@@ -2316,6 +2237,14 @@ version = "0.6.0"
 dependencies = [
  "blake3",
  "tempfile",
+]
+
+[[package]]
+name = "swanky-keyed-arena"
+version = "0.6.0"
+dependencies = [
+ "bumpalo",
+ "crossbeam-queue",
 ]
 
 [[package]]
@@ -2338,10 +2267,11 @@ dependencies = [
 name = "swanky-oprf-kkrt"
 version = "0.6.0"
 dependencies = [
+ "bytemuck",
  "rand",
+ "serde",
  "swanky-adversary",
  "swanky-bit-matrix-transpose",
- "swanky-block",
  "swanky-channel",
  "swanky-channel-tracking",
  "swanky-cointoss",
@@ -2363,7 +2293,6 @@ dependencies = [
  "criterion",
  "rand",
  "swanky-adversary",
- "swanky-block",
  "swanky-channel",
  "swanky-channel-tracking",
  "swanky-error",
@@ -2394,8 +2323,8 @@ dependencies = [
  "swanky-adversary",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-test",
  "swanky-ot-traits",
  "swanky-party",
@@ -2410,8 +2339,8 @@ dependencies = [
  "subtle",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-test",
  "swanky-ot-traits",
  "swanky-party",
@@ -2430,8 +2359,8 @@ dependencies = [
  "swanky-channel",
  "swanky-cr-hash",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-chou-orlandi",
  "swanky-ot-test",
  "swanky-ot-traits",
@@ -2453,8 +2382,8 @@ dependencies = [
  "swanky-cointoss",
  "swanky-cr-hash",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-chou-orlandi",
  "swanky-ot-iknp",
  "swanky-ot-test",
@@ -2477,8 +2406,8 @@ dependencies = [
  "swanky-adversary",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-test",
  "swanky-ot-traits",
  "swanky-party",
@@ -2507,8 +2436,8 @@ dependencies = [
  "subtle",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-party",
  "vectoreyes",
 ]
@@ -2527,7 +2456,7 @@ version = "0.6.0"
 dependencies = [
  "rand",
  "subtle",
- "swanky-field",
+ "swanky-field-traits",
 ]
 
 [[package]]
@@ -2571,8 +2500,8 @@ dependencies = [
  "proc-macro2",
  "quote",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-serialization",
  "swanky-sieve-ir-parser",
  "syn 3.0.10",
@@ -2605,9 +2534,9 @@ dependencies = [
  "swanky-channel",
  "swanky-cointoss",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
  "swanky-field-f61p",
+ "swanky-field-traits",
  "swanky-ot-kos",
  "swanky-ot-traits",
  "swanky-party",
@@ -2631,8 +2560,8 @@ dependencies = [
  "swanky-adversary",
  "swanky-channel",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-ot-chou-orlandi",
  "swanky-ot-iknp",
  "swanky-ot-traits",
@@ -2817,16 +2746,6 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
-
-[[package]]
-name = "universal-hash"
-version = "0.6.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f4987bdc12753382e0bec4a65c50738ffaabc998b9cdd1f952fb5f39b0048a96"
-dependencies = [
- "crypto-common",
- "ctutils",
-]
 
 [[package]]
 name = "untrusted"
@@ -3160,8 +3079,8 @@ dependencies = [
  "log",
  "simple-arith-circuit",
  "swanky-error",
- "swanky-field",
  "swanky-field-binary",
+ "swanky-field-traits",
  "swanky-rng",
 ]
 

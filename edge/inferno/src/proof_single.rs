@@ -12,8 +12,8 @@ use rand::{RngExt, SeedableRng};
 use serde::{Deserialize, Serialize};
 use simple_arith_circuit::Circuit;
 use swanky_error::{ErrorKind, Result, ensure};
-use swanky_field::FiniteField;
-use swanky_field::FiniteRing;
+use swanky_field_traits::FiniteField;
+use swanky_field_traits::FiniteRing;
 use swanky_rng::SwankyRng;
 use vectoreyes::U8x16;
 
@@ -497,8 +497,8 @@ mod tests {
     #[test]
     fn poc_check_equality_ignores_correction() {
         use simple_arith_circuit::{Circuit, Op};
-        use swanky_field::FiniteRing;
         use swanky_field_ff_primes::F128p;
+        use swanky_field_traits::FiniteRing;
 
         type F = F128p;
 
@@ -532,8 +532,8 @@ mod tests {
     // Thanks to @rot256 for pointing this out!
     #[test]
     fn ensure_dot_product_checked() {
-        use swanky_field::FiniteRing;
         use swanky_field_ff_primes::F128p;
+        use swanky_field_traits::FiniteRing;
 
         type F = F128p;
 

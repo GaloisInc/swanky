@@ -18,6 +18,7 @@ have a lesser stability guarantee.
 - **`swanky-channel`**: A channel abstraction to let users avoid manual flushing
 - **`swanky-channel-tracking`**: A full-duplex channel wrapper that tracks read/write statistics
 - **`swanky-error`**: A common error type for Swanky.
+- **`swanky-field-traits`**: Base types and traits for finite fields
 - **`swanky-party`**: Support for types indexed by a party.
 - **`swanky-rng`**: Pseudorandom number generators for use in Swanky.
 - **`swanky-serialization`**: Traits and utilities for compact serialization into a canonical byte representation
@@ -32,25 +33,23 @@ have a lesser stability guarantee.
 - **`fancy-traits`**: Traits for writing circuits
 - **`humidor`**: A test-bed for Ligero-like protocols
 - **`inferno`**: An implementation of the Limbo zero knowledge proof protocol
-- **`keyed_arena`**: Bump allocator which allows for random access to its allocations
 - **`popsicle`**: A library for private set intersection
 - **`schmivitz`**: A library for zero-knowledge protocols using VOLE-in-the-head
 - **`simple-arith-circuit`**: Simple arithmetic circuit library
 - **`swanky-authenticated-bits`**: Authenticated bits, shares, and AND triples
 - **`swanky-authenticated-garbling`**: Authenticated malicious garbling in the presence of a malicious garbler and evaluator
 - **`swanky-bit-matrix-transpose`**: Transpose a bit matrix
-- **`swanky-block`**: 128-, 256-, and  512-bit data blocks.
 - **`swanky-cointoss`**: A simple coin-tossing protocol.
 - **`swanky-cr-hash`**: Correlation-robust hashing.
 - **`swanky-f-eq`**: Two-party functionality for checking equality of inputs in an oblivious manner.
 - **`swanky-f-rand`**: Two-party functionality for generating unbiased random values.
-- **`swanky-field`**: Definitions of the core `FiniteField` and `FiniteRing` traits
 - **`swanky-field-binary`**: Binary finite (extension) fields
 - **`swanky-field-f61p`**: An implementation of `GF(2^61-1)`
 - **`swanky-field-ff-primes`**: Finite field implementations for large prime fields
 - **`swanky-field-fft`**: FFT implementations for finite fields
 - **`swanky-field-test`**: Utilitites for testing correctness of finite field implementations
 - **`swanky-flatbuffer-build`**: Tooling to automate compiling flatbuffer schemas
+- **`swanky-keyed-arena`**: Bump allocator which allows for random access to its allocations
 - **`swanky-malicious-hooks`**: Hooks for testing malicious behavior in various cryptographic protocols.
 - **`swanky-merlin`**: Composable transcripts for public-coin arguments of knowledge. Forked from dalek-cryptography/merlin.
 - **`swanky-oprf-kkrt`**: An implementation of the kkrt OPRF protocol
@@ -68,7 +67,7 @@ have a lesser stability guarantee.
 - **`swanky-sieve-ir-codegen`**: A library providing macros to statically parse SIEVE IR zero-knowledge circuits.
 - **`swanky-sieve-ir-parser`**: A parser for SIEVE IR (a zero knowledge proof circuit format)
 - **`swanky-svole-wykw`**: An implementation of the WYKW svole protocol
-- **`swanky-twopac`**: Two-party secure computation using garbled circuits.
+- **`swanky-twopac`**: Semi-honest two-party secure computation using garbled circuits
 - **`web-mac-n-cheese-wasm`**: Web Mac'n'Cheese, the wasm part
 - **`web-mac-n-cheese-websocket`**: Web Mac'n'Cheese, the websocket part
 - **`zkv`**: Zero knowledge proofs for verilog files generated using saw / abc

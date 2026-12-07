@@ -13,8 +13,8 @@ use rayon::iter::{IndexedParallelIterator, IntoParallelRefIterator, ParallelIter
 use std::iter::zip;
 use std::time::Instant;
 use swanky_error::{ErrorKind, Result, bail};
-use swanky_field::IsSubFieldOf;
 use swanky_field_binary::{F2, F8b};
+use swanky_field_traits::IsSubFieldOf;
 
 use crate::higher_degree_commitment::{BatchProverAccumulator, BatchVerifierAccumulator};
 use crate::vole::combine;
@@ -439,8 +439,8 @@ mod tests {
     use std::io::Write;
     use std::{fs::File, io::Cursor};
     use swanky_error::{ErrorKind, Result, WrapErr};
-    use swanky_field::{FiniteRing, IsSubFieldOf};
     use swanky_field_binary::F2;
+    use swanky_field_traits::{FiniteRing, IsSubFieldOf};
     use tempfile::tempdir;
 
     use crate::circuit::{load_circuit_from_strings_prover, load_circuit_prover};

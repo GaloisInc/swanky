@@ -4,7 +4,7 @@ use rand::Rng;
 use std::iter::FromIterator;
 use std::ops::{AddAssign, Mul, MulAssign, SubAssign};
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq};
-use swanky_field::{FiniteField, FiniteRing, IsSubFieldOf, IsSubRingOf};
+use swanky_field_traits::{FiniteField, FiniteRing, IsSubFieldOf, IsSubRingOf};
 use swanky_serialization::{
     ByteElementDeserializer, ByteElementSerializer, BytesDeserializationCannotFail,
     CanonicalSerialize,
@@ -14,7 +14,7 @@ use vectoreyes::{SimdBase, U8x16};
 #[cfg(test)]
 use swanky_polynomial::Polynomial;
 
-/// An element of the finite field $\textsf{GF}(2^{128})$ reduced over $x^{128} + x^7 + x^2 + x + 1$
+/// An element of the finite field $`\textsf{GF}(2^{128})`$ reduced over $`x^{128} + x^7 + x^2 + x + 1`$.
 #[derive(Debug, Clone, Copy, Hash, Eq)]
 // We use a u128 since Rust will pass it in registers, unlike a __m128i
 pub struct F128b(pub(crate) u128);
@@ -332,7 +332,7 @@ pub(crate) mod multiplication {
         use super::{super::polynomial_modulus_f128b, *};
         use crate::{F2, F128b};
         use proptest::{prelude::*, prop_assert_eq, test_runner::TestCaseError};
-        use swanky_field::FiniteField;
+        use swanky_field_traits::FiniteField;
         use swanky_polynomial::Polynomial;
         use vectoreyes::U8x16;
 
@@ -448,10 +448,6 @@ impl FiniteField for F128b {
 
     type NumberOfBitsInBitDecomposition = hybrid_array::typenum::U128;
 
-    fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-        swanky_field::standard_bit_decomposition(self.0)
-    }
-
     fn inverse(&self) -> Self {
         if *self == Self::ZERO {
             panic!("Zero cannot be inverted");
@@ -502,7 +498,7 @@ impl IsSubFieldOf<F128b> for F2 {
     }
 }
 
-swanky_field::field_ops!(F128b);
+swanky_field_traits::field_ops!(F128b);
 
 #[cfg(test)]
 mod tests {

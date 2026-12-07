@@ -67,14 +67,14 @@ pub(crate) use try_from_helper;
 /// * `$modulus`: The prime modulus, given as a string.
 /// * `$generator`: The multiplicative generator, given as a string.
 /// * `$limbs`: The number of `u64`s required to fit values of size `$modulus * 2` (where the `* 2`
-///    requirement comes from the `ff` library).
+///   requirement comes from the `ff` library).
 /// * `$actual_limbs`: The number of `u64`s required to fit values of size `$modulus`. This'll
-///    generally be the same as `$limbs` except in certain edge cases where `$modulus * 2`
-///    overflows `[u64; $actual_limbs]`.
+///   generally be the same as `$limbs` except in certain edge cases where `$modulus * 2`
+///   overflows `[u64; $actual_limbs]`.
 /// * `$num_bytes`: The number of bytes required to store `$modulus`, given as a `hybrid_array::typenum`.
 /// * `$num_bits`: The number of bits required to store `$modulus`, given as a `hybrid_array::typenum`.
 /// * \[Optional\] `$single_limb_modulus`: If `$limbs` is one, then this can contain `$modulus`
-///    (given as an _integer_ not a string!) to enable faster random value generation.
+///   (given as an _integer_ not a string!) to enable faster random value generation.
 macro_rules! prime_field_using_ff {
     (
         $(#[$m: meta])*
@@ -88,8 +88,9 @@ macro_rules! prime_field_using_ff {
         num_bits = $num_bits: ty,
         $(single_limb_modulus = $single_limb_modulus: expr)?
     ) => {
+        #[allow(clippy::all)]
         mod $mod_name {
-            use swanky_field::{BiggerThanModulus, FiniteField, PrimeFiniteField, FiniteRing};
+            use swanky_field_traits::{BiggerThanModulus, FiniteField, PrimeFiniteField, FiniteRing};
             use swanky_serialization::{CanonicalSerialize};
             use ff::{Field, PrimeField};
             use hybrid_array::{typenum::Unsigned, Array};
@@ -210,16 +211,6 @@ macro_rules! prime_field_using_ff {
                 type PrimeField = Self;
 
                 type NumberOfBitsInBitDecomposition = $num_bits;
-
-                fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-                    let mut out: Array<bool, Self::NumberOfBitsInBitDecomposition> = Default::default();
-                    let bytes = self.to_bytes();
-                    for (i, dst) in out.iter_mut().enumerate() {
-                        let bits = bytes[i / 8];
-                        *dst = (bits & (1 << ((i % 8) as u8))) != 0;
-                    }
-                    out
-                }
             }
 
             crate::try_from_helper!($name, $limbs, $($single_limb_modulus)?);
@@ -290,7 +281,7 @@ macro_rules! prime_field_using_ff {
                 }
             }
 
-            swanky_field::field_ops!($name);
+            swanky_field_traits::field_ops!($name);
 
             #[cfg(test)]
             swanky_field_test::test_field!(test_field, $name, Polynomial::x);

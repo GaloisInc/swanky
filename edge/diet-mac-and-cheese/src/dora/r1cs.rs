@@ -4,7 +4,7 @@ use std::{
 };
 
 use swanky_error::Result;
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 
 use crate::{backend_trait::BackendT, circuit_ir::WireCount};
 

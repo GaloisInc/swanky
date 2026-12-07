@@ -9,7 +9,7 @@ use hybrid_array::typenum::Unsigned;
 use rand::{CryptoRng, RngExt, SeedableRng};
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr, ensure};
-use swanky_field::{Degree, FiniteField as FF, FiniteRing};
+use swanky_field_traits::{Degree, FiniteField as FF, FiniteRing};
 use swanky_rng::SwankyRng;
 
 /// The base VOLE sender
@@ -139,9 +139,9 @@ impl<FE: FF> Receiver<FE> {
 mod tests {
     use super::{super::utils::Powers, Receiver, Sender};
     use swanky_channel::local::local_channel_pair;
-    use swanky_field::FiniteField as FF;
     use swanky_field_binary::{F40b, F128b};
     use swanky_field_f61p::F61p;
+    use swanky_field_traits::FiniteField as FF;
     use swanky_rng::SwankyRng;
 
     fn test_base_svole<FE: FF>(len: usize) {

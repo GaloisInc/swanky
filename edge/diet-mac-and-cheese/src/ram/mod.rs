@@ -6,8 +6,8 @@ use std::marker::PhantomData;
 use protocol::DoraRam;
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::{FiniteField, FiniteRing, IsSubFieldOf};
 use swanky_field_binary::F2;
+use swanky_field_traits::{FiniteField, FiniteRing, IsSubFieldOf};
 
 use crate::{
     DietMacAndCheese, backend_trait::BackendT, mac::Mac, party::Party, svole_trait::SvoleT,

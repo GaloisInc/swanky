@@ -1,5 +1,5 @@
 [package]
-name = "keyed_arena"
+name = "swanky-keyed-arena"
 description = "Bump allocator which allows for random access to its allocations"
 authors.workspace = true
 edition.workspace = true

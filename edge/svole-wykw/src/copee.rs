@@ -9,8 +9,8 @@ use subtle::{Choice, ConditionallySelectable};
 use swanky_adversary::Malicious;
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::{Degree, FiniteField as FF, FiniteRing};
 use swanky_field_binary::F2;
+use swanky_field_traits::{Degree, FiniteField as FF, FiniteRing};
 use swanky_ot_kos::KOS;
 use swanky_ot_traits::{OTRandom, Receiver as OtReceiver, Sender as OtSender};
 use swanky_party::{either::PartyEither, ty_eq::Witness};
@@ -184,10 +184,10 @@ impl<ROT: OTRandom<OtReceiver> + Malicious, FE: FF> Receiver<ROT, FE> {
 mod tests {
     use super::{super::utils::Powers, CopeeReceiver, CopeeSender};
     use swanky_channel::local::local_channel_pair;
-    use swanky_field::FiniteField as FF;
-    use swanky_field::FiniteRing;
     use swanky_field_binary::{F2, F128b};
     use swanky_field_f61p::F61p;
+    use swanky_field_traits::FiniteField as FF;
+    use swanky_field_traits::FiniteRing;
     use swanky_rng::SwankyRng;
 
     fn test_copee_<FE: FF>(len: usize) {

@@ -3,7 +3,7 @@ use rand::RngExt;
 
 use std::ops::{AddAssign, Mul, MulAssign, SubAssign};
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq};
-use swanky_field::{FiniteField, FiniteRing, IsSubFieldOf, IsSubRingOf};
+use swanky_field_traits::{FiniteField, FiniteRing, IsSubFieldOf, IsSubRingOf};
 use swanky_serialization::{BytesDeserializationCannotFail, CanonicalSerialize};
 use vectoreyes::{SimdBase, U64x2};
 
@@ -113,10 +113,6 @@ impl FiniteField for F8b {
     const GENERATOR: Self = Self(0b10011);
     type NumberOfBitsInBitDecomposition = hybrid_array::typenum::U8;
 
-    fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-        swanky_field::standard_bit_decomposition(self.0 as u128)
-    }
-
     fn inverse(&self) -> Self {
         if *self == Self::ZERO {
             panic!("Zero cannot be inverted");
@@ -125,7 +121,7 @@ impl FiniteField for F8b {
     }
 }
 
-swanky_field::field_ops!(F8b);
+swanky_field_traits::field_ops!(F8b);
 
 impl From<F2> for F8b {
     fn from(value: F2) -> Self {
@@ -139,7 +135,6 @@ impl From<u8> for F8b {
     }
 }
 
-// Prime subfield
 impl Mul<F8b> for F2 {
     type Output = F8b;
 
@@ -169,7 +164,6 @@ impl IsSubFieldOf<F8b> for F2 {
     }
 }
 
-// F128b superfield
 impl From<F8b> for F128b {
     fn from(value: F8b) -> Self {
         // TODO: performance optimize this
@@ -241,8 +235,8 @@ mod tests {
     use super::*;
     use hybrid_array::{Array, typenum::U16};
     use proptest::{array::uniform16, prelude::*};
-    use swanky_field::IsSubFieldOf;
     use swanky_field_test::arbitrary_ring;
+    use swanky_field_traits::IsSubFieldOf;
     use swanky_polynomial::Polynomial;
     use vectoreyes::array_utils::ArrayUnrolledExt;
 

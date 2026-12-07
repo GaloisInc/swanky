@@ -13,7 +13,6 @@ workspace = true
 [dependencies]
 swanky-adversary.workspace = true
 swanky-bit-matrix-transpose.workspace = true
-swanky-block.workspace = true
 swanky-channel.workspace = true
 swanky-cointoss.workspace = true
 swanky-error.workspace = true
@@ -26,7 +25,9 @@ swanky-rng.workspace = true
 swanky-serialization.workspace = true
 vectoreyes.workspace = true
 
+bytemuck.workspace = true
 rand.workspace = true
+serde.workspace = true
 
 [dev-dependencies]
 swanky-channel-tracking.workspace = true

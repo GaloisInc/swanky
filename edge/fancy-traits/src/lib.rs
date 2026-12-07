@@ -41,7 +41,7 @@
 
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 
 mod bundle;
 pub use bundle::{BinaryBundle, BinaryEncode, BinaryOutput, BinaryReceive};

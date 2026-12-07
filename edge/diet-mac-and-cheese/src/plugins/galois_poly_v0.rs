@@ -355,9 +355,9 @@ mod tests {
         plugins::Plugin,
     };
     use rand::Rng;
-    use swanky_field::FiniteRing;
-    use swanky_field::PrimeFiniteField;
     use swanky_field_f61p::F61p;
+    use swanky_field_traits::FiniteRing;
+    use swanky_field_traits::PrimeFiniteField;
     use swanky_polynomial::Polynomial;
     use swanky_rng::SwankyRng;
     use swanky_sieve_ir_parser::Number;

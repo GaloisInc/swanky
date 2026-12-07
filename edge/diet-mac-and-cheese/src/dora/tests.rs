@@ -1,8 +1,8 @@
 use std::iter;
 
 use swanky_channel::local::local_channel_pair;
-use swanky_field::FiniteRing;
 use swanky_field_f61p::F61p;
+use swanky_field_traits::FiniteRing;
 use swanky_party::{private::PartyPrivateCopy, ty_eq::Witness};
 use swanky_rng::SwankyRng;
 use swanky_svole_wykw::{LPN_EXTEND_SMALL, LPN_SETUP_SMALL};

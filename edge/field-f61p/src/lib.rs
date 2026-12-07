@@ -1,15 +1,15 @@
-//! This crate contains [`F61p`], an implementation of $`\mathbb{F}_{2^{61}-1}`$
-
+//! This crate contains [`F61p`], an implementation of $`\mathbb{F}_{2^{61}-1}`$.
 #![deny(missing_docs)]
+
 use crypto_bigint::Uint;
 use hybrid_array::Array;
 use rand::Rng;
 use std::ops::{AddAssign, MulAssign, SubAssign};
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq, ConstantTimeLess, CtOption};
-use swanky_field::{BiggerThanModulus, FiniteField, FiniteRing, PrimeFiniteField};
+use swanky_field_traits::{BiggerThanModulus, FiniteField, FiniteRing, PrimeFiniteField};
 use swanky_serialization::CanonicalSerialize;
 
-/// A finite field over the Mersenne Prime 2^61 - 1
+/// A finite field over the Mersenne Prime $`2^{61} - 1`$.
 #[derive(Clone, Copy, Eq, Debug, Hash)]
 pub struct F61p(u64);
 
@@ -30,7 +30,9 @@ impl ConditionallySelectable for F61p {
 }
 
 impl FiniteRing for F61p {
-    /// This has a 2^-61 probability of being a biased draw.
+    /// Construct an element from the given uniformly chosen random bytes.
+    ///
+    /// This has a $`2^{-61}`$ probability of being a biased draw.
     #[inline]
     fn from_uniform_bytes(x: &[u8; 16]) -> Self {
         F61p(reduce(
@@ -38,7 +40,9 @@ impl FiniteRing for F61p {
         ))
     }
 
-    /// This has a 2^-61 probability of being a biased draw.
+    /// Generate a random element.
+    ///
+    /// This has a $`2^{-61}`$ probability of being a biased draw.
     #[inline]
     fn random<R: Rng + ?Sized>(rng: &mut R) -> Self {
         F61p(reduce(rng.next_u64() as u128))
@@ -78,9 +82,6 @@ impl FiniteField for F61p {
 
     type NumberOfBitsInBitDecomposition = hybrid_array::typenum::U61;
 
-    fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-        swanky_field::standard_bit_decomposition(u128::from(self.0))
-    }
     fn inverse(&self) -> Self {
         if *self == Self::ZERO {
             panic!("Zero cannot be inverted");
@@ -195,7 +196,7 @@ impl PrimeFiniteField for F61p {
     }
 }
 
-swanky_field::field_ops!(F61p, SUM_ALREADY_DEFINED);
+swanky_field_traits::field_ops!(F61p, SUM_ALREADY_DEFINED);
 
 #[cfg(test)]
 mod tests {

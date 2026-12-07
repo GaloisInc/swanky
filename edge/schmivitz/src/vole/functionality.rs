@@ -24,8 +24,8 @@ use hybrid_array::typenum::Unsigned;
 use rand::CryptoRng;
 use rayon::prelude::*;
 use swanky_error::{ErrorKind, Result, bail};
-use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F8b};
+use swanky_field_traits::FiniteRing;
 
 fn bits_to_u8_many(bits: &[F2]) -> Vec<u8> {
     let mut idx = 0;
@@ -455,8 +455,8 @@ mod test {
     use crate::parameters::{FLambda, MaskLength, SecurityParam, SecurityParamBytes};
     use hybrid_array::{Array, typenum::Unsigned};
     use rand::{Rng, rng};
-    use swanky_field::FiniteRing;
     use swanky_field_binary::{F2, F8b};
+    use swanky_field_traits::FiniteRing;
     use swanky_serialization::CanonicalSerialize;
 
     fn vole_round_trip_preserves_correlations<P: Params>() {

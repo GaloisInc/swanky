@@ -1,7 +1,7 @@
 use crate::Fancy;
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 
 /// Extension trait for [`crate::Fancy`] supporting operations used for
 /// zero-knowledge proofs.

@@ -483,7 +483,7 @@ use {
     crate::util::{TestField, arb_test_field, psub},
     proptest::{collection::vec as pvec, prelude::*, *},
     rand::prelude::{SeedableRng, StdRng},
-    swanky_field::FiniteRing,
+    swanky_field_traits::FiniteRing,
 };
 
 #[cfg(test)]

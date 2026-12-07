@@ -5,6 +5,7 @@ members = [
   "core/channel",
   "core/channel-tracking",
   "core/error",
+  "core/field-traits",
   "core/party",
   "core/rng",
   "core/serialization",
@@ -12,7 +13,6 @@ members = [
   "edge/authenticated-bits",
   "edge/authenticated-garbling",
   "edge/bit-matrix-transpose",
-  "edge/block",
   "edge/cointoss",
   "edge/cr-hash",
   "edge/diet-mac-and-cheese",
@@ -25,7 +25,6 @@ members = [
   "edge/fancy-garbling",
   "edge/fancy-plaintext",
   "edge/fancy-traits",
-  "edge/field",
   "edge/field-binary",
   "edge/field-f61p",
   "edge/field-ff-primes",
@@ -34,7 +33,7 @@ members = [
   "edge/flatbuffer-build",
   "edge/humidor",
   "edge/inferno",
-  "edge/keyed_arena",
+  "edge/keyed-arena",
   "edge/malicious-hooks",
   "edge/merlin",
   "edge/oprf-kkrt",
@@ -86,7 +85,6 @@ simple-arith-circuit = { path = "edge/simple-arith-circuit" }
 swanky-adversary = { path = "core/adversary" }
 swanky-authenticated-bits = { path = "edge/authenticated-bits" }
 swanky-bit-matrix-transpose = { path = "edge/bit-matrix-transpose" }
-swanky-block = { path = "edge/block" }
 swanky-channel = { path = "core/channel" }
 swanky-channel-tracking = { path = "core/channel-tracking" }
 swanky-cointoss = { path = "edge/cointoss" }
@@ -94,7 +92,7 @@ swanky-cr-hash = { path = "edge/cr-hash" }
 swanky-error = { path = "core/error" }
 swanky-f-eq = { path = "edge/f-eq" }
 swanky-f-rand = { path = "edge/f-rand" }
-swanky-field = { path = "edge/field" }
+swanky-field-traits = { path = "core/field-traits" }
 swanky-field-binary = { path = "edge/field-binary" }
 swanky-field-f61p = { path = "edge/field-f61p" }
 swanky-field-ff-primes = { path = "edge/field-ff-primes" }
@@ -130,7 +128,6 @@ ff_codegen = { git = "https://github.com/GaloisInc/ff", rev = "91d0746bdfd3b5a3c
 
 # External Dependencies
 aes = "0.9.4"
-aes-gcm = "0.11.1"
 bincode = "=1.3.3" # See https://sr.ht/~stygianentity/bincode/
 # We disable avx512 since we typically run on skylake.
 blake3 = { version = "1.8.7", features = ["no_avx512"] }

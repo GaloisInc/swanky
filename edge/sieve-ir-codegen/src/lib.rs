@@ -9,7 +9,7 @@ use proc_macro2::{Ident, Literal, Span, TokenStream};
 use quote::quote;
 use std::io::{Read, Seek};
 use std::path::PathBuf;
-use swanky_field::PrimeFiniteField;
+use swanky_field_traits::PrimeFiniteField;
 use swanky_serialization::CanonicalSerialize;
 use swanky_sieve_ir_parser::{
     ConversionSemantics, FunctionBodyVisitor, Identifier, Number, PluginBinding, RelationVisitor,

@@ -4,7 +4,7 @@ use rand::Rng;
 use std::iter::FromIterator;
 use std::ops::{AddAssign, MulAssign, SubAssign};
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq};
-use swanky_field::{FiniteField, FiniteRing, IsSubFieldOf, IsSubRingOf};
+use swanky_field_traits::{FiniteField, FiniteRing, IsSubFieldOf, IsSubRingOf};
 use swanky_serialization::{BytesDeserializationCannotFail, CanonicalSerialize};
 use vectoreyes::{SimdBase, U64x2};
 
@@ -57,7 +57,7 @@ impl F64b {
     }
 }
 
-/// Convert a [`u64`] into an [`F64b`]
+/// Convert a [`u64`] into an [`F64b`].
 ///
 /// This conversion treats the $`i`$-th bit of the input number as the $`i`$-th coefficient of
 /// a polynomial. This polynomial form is then converted into the [`F64b`].
@@ -73,6 +73,7 @@ impl ConstantTimeEq for F64b {
         self.0.ct_eq(&other.0)
     }
 }
+
 impl ConditionallySelectable for F64b {
     #[inline]
     fn conditional_select(a: &Self, b: &Self, choice: Choice) -> Self {
@@ -87,6 +88,7 @@ impl<'a> AddAssign<&'a F64b> for F64b {
         self.0 ^= rhs.0;
     }
 }
+
 impl<'a> SubAssign<&'a F64b> for F64b {
     #[inline]
     #[allow(clippy::suspicious_op_assign_impl)]
@@ -138,10 +140,6 @@ impl FiniteField for F64b {
 
     type NumberOfBitsInBitDecomposition = hybrid_array::typenum::U64;
 
-    fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-        swanky_field::standard_bit_decomposition(self.0 as u128)
-    }
-
     const GENERATOR: Self = Self(2);
 
     fn inverse(&self) -> Self {
@@ -152,7 +150,7 @@ impl FiniteField for F64b {
     }
 }
 
-swanky_field::field_ops!(F64b);
+swanky_field_traits::field_ops!(F64b);
 
 impl From<F2> for F64b {
     fn from(pf: F2) -> Self {

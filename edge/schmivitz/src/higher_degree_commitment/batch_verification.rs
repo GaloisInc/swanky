@@ -9,7 +9,7 @@ use std::marker::PhantomData;
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 use swanky_error::{ErrorKind, Result, ensure};
-use swanky_field::{FiniteField, IsSubFieldOf};
+use swanky_field_traits::{FiniteField, IsSubFieldOf};
 
 use crate::vole::combine;
 

@@ -7,7 +7,7 @@ use std::{
     ops::{AddAssign, Index, IndexMut, MulAssign, SubAssign},
 };
 use subtle::{Choice, ConstantTimeEq};
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 
 // TODO: a lot of these algorithms are the naive implementations. We should improve them if speed
 // becomes an issue.

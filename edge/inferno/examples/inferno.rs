@@ -4,8 +4,8 @@ use rand::SeedableRng;
 use simple_arith_circuit::Circuit;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use swanky_field::FiniteField;
 use swanky_field_binary::F64b;
+use swanky_field_traits::FiniteField;
 use swanky_rng::SwankyRng;
 
 const N: usize = 16;

@@ -1,32 +1,31 @@
-use crate::{BinaryWireLabel, WireLabel, util::tweak2, wire::hash_wires};
+use crate::{BinaryWireLabel, WireLabel};
 use rand::{CryptoRng, RngExt};
 use subtle::ConditionallySelectable;
+use swanky_cr_hash::TweakableCircularCorrelationRobustHash;
 use swanky_field_binary::F2;
-use vectoreyes::{SimdBase, U8x16};
+use vectoreyes::{
+    SimdBase, U8x16,
+    array_utils::{ArrayUnrolledExt, ArrayUnrolledOps, UnrollableArraySize},
+};
 
 /// Representation of a `mod-2` wire.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
-pub struct WireMod2 {
-    /// A 128-bit value.
-    pub(crate) val: U8x16,
-}
+pub struct WireMod2(U8x16);
 
 impl core::ops::Add for WireMod2 {
     type Output = Self;
 
     #[allow(clippy::suspicious_arithmetic_impl)]
     fn add(self, rhs: Self) -> Self::Output {
-        Self {
-            val: self.val ^ rhs.val,
-        }
+        Self(self.0 ^ rhs.0)
     }
 }
 
 impl core::ops::AddAssign for WireMod2 {
     #[allow(clippy::suspicious_op_assign_impl)]
     fn add_assign(&mut self, rhs: Self) {
-        self.val ^= rhs.val;
+        self.0 ^= rhs.0;
     }
 }
 
@@ -57,10 +56,8 @@ impl core::ops::Mul<u16> for WireMod2 {
     type Output = Self;
 
     fn mul(self, rhs: u16) -> Self::Output {
-        if rhs & 1 == 0 {
-            Self {
-                val: Default::default(),
-            }
+        if rhs == 0 {
+            Self(Default::default())
         } else {
             self
         }
@@ -69,8 +66,8 @@ impl core::ops::Mul<u16> for WireMod2 {
 
 impl core::ops::MulAssign<u16> for WireMod2 {
     fn mul_assign(&mut self, rhs: u16) {
-        if rhs & 1 == 0 {
-            self.val = Default::default();
+        if rhs == 0 {
+            self.0 = Default::default();
         }
     }
 }
@@ -88,110 +85,83 @@ impl ConditionallySelectable for WireMod2 {
 impl WireLabel<F2> for WireMod2 {
     fn rand_delta<R: CryptoRng>(rng: &mut R) -> Self {
         let mut w = Self::rand(rng);
-        w.val |= U8x16::set_lo(1);
+        w.0 |= U8x16::set_lo(1);
         w
     }
 
     fn to_repr(&self) -> U8x16 {
-        // This function converts a [`WireMod2`] into its [`U8x16`] representation.
-        // Since the value of a [`WireMod2`] is a 128b value, its directly returned
-        // as a [`U8x16`].
-        self.val
+        self.0
     }
 
     fn color(&self) -> u16 {
-        // This extracts the least-significant bit of the U8x16.
-        (self.val.extract::<0>() & 1) as u16
+        (self.0.extract::<0>() & 1) as u16
     }
 
-    fn from_repr(inp: U8x16) -> Self {
-        // This function converts a Block into its WireLabel representation
-        // by just setting the value of WireMod2 to the Block (i.e. the
-        // wire's 128b value).
-        Self { val: inp }
+    fn from_repr(repr: U8x16) -> Self {
+        Self(repr)
     }
 
     fn rand<R: CryptoRng>(rng: &mut R) -> Self {
-        Self { val: rng.random() }
+        Self(rng.random())
     }
 
-    fn hash_to_mod(hash: U8x16) -> Self {
-        Self::from_repr(hash)
-    }
-
-    fn constant<RNG: CryptoRng>(x: F2, delta: &Self, rng: &mut RNG) -> (Self, Self) {
+    fn constant<RNG: CryptoRng>(x: F2, delta: Self, rng: &mut RNG) -> (Self, Self) {
         let zero = Self::rand(rng);
-        let wire = zero + *delta * x.into();
+        let wire = zero + delta * x.into();
         (zero, wire)
     }
 }
 
 impl BinaryWireLabel for WireMod2 {
-    fn garble_and_gate(gate_num: usize, A: &Self, B: &Self, delta: &Self) -> (U8x16, U8x16, Self) {
-        let D = delta;
+    fn garble_and_gate(gate_num: usize, a: Self, b: Self, delta: Self) -> (U8x16, U8x16, Self) {
+        let a_color = (a.color() as u8).into();
+        let b_color = (b.color() as u8).into();
+        let j = tweak(gate_num as u64, 0);
 
-        let r = B.color(); // secret value known only to the garbler (ev knows r+b)
+        let [a_hash, b_hash, a_plus_one_hash, b_plus_one_hash] =
+            hash_wires([&a, &b, &(a + delta), &(b + delta)], j);
 
-        let g = tweak2(gate_num as u64, 0);
+        let gate0 = U8x16::conditional_select(
+            &(a_hash ^ a_plus_one_hash),
+            &(a_hash ^ a_plus_one_hash ^ delta.to_repr()),
+            b_color,
+        );
+        let gate1 = b_hash ^ b_plus_one_hash ^ a.to_repr();
 
-        // X = H(A+aD) + arD such that a + A.color == 0
-        let alpha = A.color(); // alpha = -A.color
-        let X1 = *A + *D * alpha;
+        let zero = U8x16::conditional_select(&a_hash, &(a_hash ^ gate0), a_color)
+            ^ U8x16::conditional_select(&b_hash, &(b_hash ^ gate1 ^ a.to_repr()), b_color);
 
-        // Y = H(B + bD) + (b + r)A such that b + B.color == 0
-        let beta = (2 - B.color()) % 2;
-        let Y1 = *B + *D * beta;
-
-        let AD = *A + *D;
-        let BD = *B + *D;
-
-        // idx is always boolean for binary gates, so it can be represented as a `u8`
-        let a_selector = (A.color() as u8).into();
-        let b_selector = (B.color() as u8).into();
-
-        let B = Self::conditional_select(&BD, B, b_selector);
-        let newA = Self::conditional_select(&AD, A, a_selector);
-        let idx = u8::conditional_select(&(r as u8), &0u8, a_selector);
-
-        let [hashA, hashB, hashX, hashY] = hash_wires([&newA, &B, &X1, &Y1], g);
-
-        let X = Self::hash_to_mod(hashX) + *D * (alpha * r % 2);
-        let Y = Self::hash_to_mod(hashY);
-
-        let gate0 =
-            hashA ^ U8x16::conditional_select(&X.to_repr(), &(X + *D).to_repr(), idx.into());
-        let gate1 = hashB ^ (Y + *A).to_repr();
-
-        (gate0, gate1, X + Y)
+        (gate0, gate1, Self::from_repr(zero))
     }
 
-    fn evaluate_and_gate(
-        gate_num: usize,
-        A: &Self,
-        B: &Self,
-        gate0: &U8x16,
-        gate1: &U8x16,
-    ) -> Self {
-        let g = tweak2(gate_num as u64, 0);
+    fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, gate0: U8x16, gate1: U8x16) -> Self {
+        let a_color = (a.color() as u8).into();
+        let b_color = (b.color() as u8).into();
+        let j = tweak(gate_num as u64, 0);
 
-        let [hashA, hashB] = hash_wires([A, B], g);
+        let [a_hash, b_hash] = hash_wires([&a, &b], j);
 
-        // garbler's half gate
-        let L = Self::from_repr(U8x16::conditional_select(
-            &hashA,
-            &(hashA ^ *gate0),
-            (A.color() as u8).into(),
-        ));
-
-        // evaluator's half gate
-        let R = Self::from_repr(U8x16::conditional_select(
-            &hashB,
-            &(hashB ^ *gate1),
-            (B.color() as u8).into(),
-        ));
-
-        L + R + *A * B.color()
+        let left = U8x16::conditional_select(&a_hash, &(a_hash ^ gate0), a_color);
+        let right = U8x16::conditional_select(&b_hash, &(b_hash ^ gate1 ^ a.to_repr()), b_color);
+        Self::from_repr(left ^ right)
     }
+}
+
+/// Compute a hash tweak from two counters.
+///
+/// We use `u64` for the counters here (instead of `u128`) to make it clear that
+/// we only support up to $`2^{64}`$ values for each counter.
+pub(crate) fn tweak(i: u64, j: u64) -> u128 {
+    (j as u128) << 64 | (i as u128)
+}
+
+/// Hash a batch of wires, using the same tweak for each wire.
+fn hash_wires<W: WireLabel<F2>, const N: usize>(wires: [&W; N], tweak: u128) -> [U8x16; N]
+where
+    ArrayUnrolledOps: UnrollableArraySize<N>,
+{
+    let batch = wires.array_map(|x| x.to_repr());
+    TweakableCircularCorrelationRobustHash::fixed_key().hash_many(batch, tweak)
 }
 
 #[cfg(test)]

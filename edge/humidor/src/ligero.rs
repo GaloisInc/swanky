@@ -70,8 +70,8 @@ use rand::CryptoRng;
 use rand::SeedableRng;
 use sprs::{CsMat, TriMat};
 use std::ops::Range;
-use swanky_field::FiniteField;
 use swanky_field_fft::FieldForFFT;
+use swanky_field_traits::FiniteField;
 #[cfg(test)]
 use swanky_rng::SwankyRng;
 #[cfg(test)]
@@ -412,7 +412,7 @@ impl Arbitrary for Secret<TestField, TestHash> {
 }
 
 #[cfg(test)]
-use swanky_field::FiniteRing;
+use swanky_field_traits::FiniteRing;
 
 #[cfg(test)]
 proptest! {
@@ -983,7 +983,7 @@ pub mod interactive {
 
     use simple_arith_circuit::Circuit;
     #[cfg(test)]
-    use swanky_field::FiniteRing;
+    use swanky_field_traits::FiniteRing;
     #[cfg(test)]
     use swanky_rng::SwankyRng;
     #[cfg(test)]
@@ -1408,7 +1408,7 @@ pub mod noninteractive {
 
     use simple_arith_circuit::Circuit;
     #[cfg(test)]
-    use swanky_field::FiniteRing;
+    use swanky_field_traits::FiniteRing;
     use swanky_rng::SwankyRng;
     #[cfg(test)]
     use swanky_serialization::CanonicalSerialize;

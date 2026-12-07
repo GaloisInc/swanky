@@ -3,8 +3,8 @@ use fancy_traits::{
 };
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 use swanky_sieve_ir_api::FieldBackend;
 
 /// Values produced by a completed prover preparation.
@@ -245,8 +245,8 @@ mod tests {
     use fancy_traits::FancyHigherDegree;
     use rand::rng;
     use std::io::Cursor;
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
+    use swanky_field_traits::FiniteRing;
     use swanky_sieve_ir_parser::text_parser::RelationReader;
 
     /// Take a string description of a circuit and parse it.

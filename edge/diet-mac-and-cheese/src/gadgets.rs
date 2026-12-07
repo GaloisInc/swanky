@@ -19,7 +19,7 @@
 
 use crate::backend_trait::BackendT;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
+use swanky_field_traits::FiniteRing;
 
 mod less_than_eq;
 pub(crate) use less_than_eq::less_than_eq_with_public;

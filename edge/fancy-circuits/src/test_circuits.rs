@@ -3,8 +3,8 @@
 use fancy_traits::{Circuit, CircuitInputMapper, CircuitOutputMapper, FancyBinary, FancyConstant};
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 
 /// Circuit for testing [`FancyConstant::constant`].
 pub struct TestBinaryConstant;

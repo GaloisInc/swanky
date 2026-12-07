@@ -40,7 +40,7 @@ mod helpers {
 #[cfg(test)]
 mod nonstreaming {
     use crate::{Evaluator, Garbler, WireLabel, WireMod2, classic::GarbledCircuit};
-    use fancy_circuits::binary::TestOrMany;
+    use fancy_circuits::binary::{TestMul, TestOrMany, TestTwosComplement};
     use fancy_plaintext::Dummy;
     use fancy_traits::{CircuitInputMapper, CircuitOutputMapper};
     use swanky_field_binary::F2;
@@ -52,45 +52,42 @@ mod nonstreaming {
         W: WireLabel<F2>,
         Ex: CircuitInputMapper<Dummy>
             + CircuitOutputMapper<Dummy>
-            + CircuitInputMapper<Garbler<SwankyRng, W>>
-            + CircuitOutputMapper<Garbler<SwankyRng, W>>
+            + CircuitInputMapper<Garbler<W, SwankyRng>>
+            + CircuitOutputMapper<Garbler<W, SwankyRng>>
             + CircuitInputMapper<Evaluator<W>>
             + CircuitOutputMapper<Evaluator<W>>,
     >(
         circuit: &Ex,
     ) {
+        let mut rng = SwankyRng::new();
         for _ in 0..16 {
             let (inputs, expected) = super::helpers::plaintext(circuit);
 
-            let (en, ev, output_mapping) =
-                GarbledCircuit::garble::<W, _, _>(circuit, SwankyRng::new()).unwrap();
+            let (en, ev) = GarbledCircuit::garble(circuit, &mut rng).unwrap();
 
             let xs = en.encode_inputs(&inputs);
-            let wirelabels = ev
-                .eval_to_wirelabels(
+            let decoded = ev
+                .eval(
                     circuit,
                     <Ex as CircuitInputMapper<Evaluator<W>>>::map(circuit, xs),
                 )
-                .unwrap();
-            let decoded = output_mapping
-                .to_outputs(&<Ex as CircuitOutputMapper<Evaluator<W>>>::flatten(
-                    wirelabels,
-                ))
                 .unwrap();
             assert_eq!(decoded, expected);
         }
     }
 
     #[test]
-    fn or_many() {
+    fn non_streaming_garbled_circuits_work() {
         garble_test_helper::<WireMod2, _>(&TestOrMany(16));
+        garble_test_helper::<WireMod2, _>(&TestMul::<16, 32>::default());
+        garble_test_helper::<WireMod2, _>(&TestTwosComplement::<16>);
     }
 }
 
 #[cfg(test)]
 mod streaming {
     use crate::{Evaluator, Garbler, WireLabel, WireMod2};
-    use fancy_circuits::binary::TestOrMany;
+    use fancy_circuits::binary::{TestMul, TestOrMany, TestTwosComplement};
     use fancy_plaintext::Dummy;
     use fancy_traits::{CircuitInputMapper, CircuitOutputMapper};
     use fancy_traits::{FancyEncode, FancyOutput, FancyReceive};
@@ -103,8 +100,8 @@ mod streaming {
         W: WireLabel<F2> + Send,
         Ex: CircuitInputMapper<Dummy>
             + CircuitOutputMapper<Dummy>
-            + CircuitInputMapper<Garbler<SwankyRng, W>>
-            + CircuitOutputMapper<Garbler<SwankyRng, W>>
+            + CircuitInputMapper<Garbler<W, SwankyRng>>
+            + CircuitOutputMapper<Garbler<W, SwankyRng>>
             + CircuitInputMapper<Evaluator<W>>
             + CircuitOutputMapper<Evaluator<W>>
             + Send
@@ -153,7 +150,9 @@ mod streaming {
     }
 
     #[test]
-    fn or_many() {
+    fn streaming_garbled_circuits_work() {
         streaming_test_helper::<WireMod2, _>(&TestOrMany(16));
+        streaming_test_helper::<WireMod2, _>(&TestMul::<16, 32>::default());
+        streaming_test_helper::<WireMod2, _>(&TestTwosComplement::<16>);
     }
 }

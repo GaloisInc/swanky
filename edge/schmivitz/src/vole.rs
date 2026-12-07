@@ -4,7 +4,7 @@
 //! finished computing its responses: opening reveals the verifier's choice bits.
 //! See Baum et al., Section 3.2, for the protocol's ordering requirements.
 
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 
 /// Combine field elements using successive powers of the extension field's generator.
 ///

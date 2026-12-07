@@ -3,7 +3,7 @@
 
 use blake3::Hasher;
 use rand::CryptoRng;
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 use swanky_polynomial::{lagrange_denominator, lagrange_numerator};
 use swanky_serialization::{SequenceDeserializer, SequenceSerializer};
 
@@ -492,9 +492,9 @@ impl<F: FiniteField, const N: usize> From<SecretSharing<F, N>> for CorrectionSha
 mod tests {
     use super::*;
     use rand::SeedableRng;
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
     use swanky_field_ff_primes::F128p;
+    use swanky_field_traits::FiniteRing;
     use swanky_polynomial::Polynomial;
     use swanky_rng::SwankyRng;
 

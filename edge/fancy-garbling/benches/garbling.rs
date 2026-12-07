@@ -9,24 +9,25 @@ use swanky_error::Result;
 use swanky_rng::SwankyRng;
 
 fn bench_garble_binary<
-    C: CircuitInputMapper<Garbler<SwankyRng, WireMod2>>
-        + CircuitOutputMapper<Garbler<SwankyRng, WireMod2>>,
+    C: CircuitInputMapper<Garbler<WireMod2, SwankyRng>>
+        + CircuitOutputMapper<Garbler<WireMod2, SwankyRng>>,
 >(
     c: &mut Criterion,
     name: &str,
     circuit: &C,
 ) {
     c.bench_function(&format!("garble::{name} (2)"), move |bench| {
+        let mut rng = SwankyRng::new();
         bench.iter(|| {
-            let gb = GarbledCircuit::garble::<WireMod2, _, _>(circuit, SwankyRng::new()).unwrap();
+            let gb = GarbledCircuit::garble(circuit, &mut rng).unwrap();
             black_box(gb);
         });
     });
 }
 
 fn bench_eval_binary<
-    C: CircuitInputMapper<Garbler<SwankyRng, WireMod2>>
-        + CircuitOutputMapper<Garbler<SwankyRng, WireMod2>>
+    C: CircuitInputMapper<Garbler<WireMod2, SwankyRng>>
+        + CircuitOutputMapper<Garbler<WireMod2, SwankyRng>>
         + CircuitInputMapper<Evaluator<WireMod2>>
         + CircuitOutputMapper<Evaluator<WireMod2>>,
 >(
@@ -35,16 +36,15 @@ fn bench_eval_binary<
     circuit: &C,
 ) {
     c.bench_function(&format!("eval::{name} (2)"), move |bench| {
-        let mut rng = rand::rng();
-        let (encoder, gc, _) =
-            GarbledCircuit::garble::<WireMod2, _, _>(circuit, SwankyRng::new()).unwrap();
+        let mut rng = SwankyRng::new();
+        let (encoder, gc) = GarbledCircuit::garble(circuit, &mut rng).unwrap();
         let inputs = (0..<C as CircuitInputMapper<Garbler<_, _>>>::ninputs(circuit))
             .map(|_| rng.random())
             .collect::<Vec<_>>();
         let xs = encoder.encode_inputs(&inputs);
         bench.iter(|| {
             let ys = gc
-                .eval_to_wirelabels(
+                .eval(
                     circuit,
                     <C as CircuitInputMapper<Evaluator<_>>>::map(circuit, xs.clone()),
                 )

@@ -161,7 +161,6 @@ MISNAMED_CRATES = {
     "diet-mac-and-cheese",
     "humidor",
     "inferno",
-    "keyed_arena",
     "fancy-analyzer",
     "fancy-circuits",
     "fancy-garbling",
@@ -312,7 +311,6 @@ LIBS_NOT_YET_DOCUMENTED = {
     "edge/diet-mac-and-cheese/web-mac-and-cheese/wasm/src/lib.rs",
     "edge/diet-mac-and-cheese/web-mac-and-cheese/websocket/src/lib.rs",
     "edge/sieve-ir-parser/src/lib.rs",
-    "edge/keyed_arena/src/lib.rs",
 }
 
 

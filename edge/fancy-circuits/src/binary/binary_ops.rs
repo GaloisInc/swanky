@@ -275,8 +275,8 @@ pub mod test {
     use super::*;
     use fancy_plaintext::{Dummy, DummyVal};
     use rand::RngExt;
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
+    use swanky_field_traits::FiniteRing;
 
     #[test]
     fn and_many_circuit_works() {

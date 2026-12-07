@@ -1,8 +1,7 @@
 //! Errors that may occur during ring / field operations or
 //! serialization.
 
-/// The error which occurs if the inputted value or bit pattern doesn't correspond to
-/// an element.
+/// The error that occurs if the inputted value is bigger than the modulus.
 #[derive(Debug, Clone, Copy)]
 pub struct BiggerThanModulus;
 impl std::error::Error for BiggerThanModulus {}

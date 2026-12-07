@@ -1,5 +1,5 @@
 use blake3::{Hash, Hasher, OutputReader};
-use swanky_field::FiniteField;
+use swanky_field_traits::FiniteField;
 
 use crate::secretsharing::LinearSharing;
 

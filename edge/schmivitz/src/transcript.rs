@@ -1,8 +1,8 @@
 //! Protocol transcript operations shared by the proof and VOLE implementations.
 
 use rand::{CryptoRng, Rng};
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 use swanky_serialization::CanonicalSerialize;
 
 use crate::parameters::{
@@ -222,8 +222,8 @@ mod tests {
     use super::Transcript;
     use crate::parameters::{Binary128Bit, Params};
     use hybrid_array::Array;
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
+    use swanky_field_traits::FiniteRing;
 
     #[test]
     fn vole_rng_binds_witness_and_transcript() {

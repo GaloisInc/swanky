@@ -7,8 +7,8 @@ use std::{
 };
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq, CtOption};
 use swanky_error::{ErrorKind, bail};
-use swanky_field::{DegreeModulo, FiniteField, FiniteRing, IsSubFieldOf};
 use swanky_field_binary::{F2, F40b};
+use swanky_field_traits::{DegreeModulo, FiniteField, FiniteRing, IsSubFieldOf};
 use swanky_party::{
     private::PartyPrivateCopy,
     ty_eq::{EqualityProposition, Witness},
@@ -209,8 +209,8 @@ pub(crate) fn validate<V: IsSubFieldOf<T>, T: FiniteField>(
 #[cfg(test)]
 mod tests {
     use hybrid_array::Array;
-    use swanky_field::{FiniteField, FiniteRing, IsSubFieldOf};
     use swanky_field_binary::{F2, F40b};
+    use swanky_field_traits::{FiniteField, FiniteRing, IsSubFieldOf};
     use swanky_party::{private::PartyPrivateCopy, ty_eq::Witness};
     use swanky_rng::SwankyRng;
 

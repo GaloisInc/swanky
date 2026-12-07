@@ -12,8 +12,8 @@ use hybrid_array::typenum::Unsigned;
 use rand::RngExt;
 use rayon::iter::{IntoParallelIterator, ParallelIterator};
 use std::{sync::mpsc::channel, thread};
-use swanky_field::{FiniteRing, IsSubFieldOf};
 use swanky_field_binary::{F2, F8b};
+use swanky_field_traits::{FiniteRing, IsSubFieldOf};
 
 use super::consistency_check::HashConsistency;
 

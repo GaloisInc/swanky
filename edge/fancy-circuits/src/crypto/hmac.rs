@@ -8,8 +8,8 @@ use core::marker::PhantomData;
 use fancy_traits::{Circuit, FancyBinary, FancyConstant};
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 
 /// Circuit for HMAC-SHA256.
 ///

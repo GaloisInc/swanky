@@ -2,9 +2,9 @@ use crate::Proof;
 use proptest::prelude::*;
 use simple_arith_circuit::Circuit;
 use std::path::PathBuf;
-use swanky_field::FiniteField;
-use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F64b};
+use swanky_field_traits::FiniteField;
+use swanky_field_traits::FiniteRing;
 use swanky_rng::SwankyRng;
 use vectoreyes::U8x16;
 

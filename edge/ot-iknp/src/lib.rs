@@ -15,8 +15,8 @@ use swanky_adversary::SemiHonest;
 use swanky_channel::Channel;
 use swanky_cr_hash::CorrelationRobustHash;
 use swanky_error::{ErrorKind, Result, WrapErr};
-use swanky_field::FiniteRing;
 use swanky_field_binary::{F2, F2BitDeserializer, F2BitSerializer};
+use swanky_field_traits::FiniteRing;
 use swanky_ot_traits::{
     OTCorrelated, OTInit, OTRandom, ObliviousTransfer, Party, Receiver, Sender, WhichParty,
 };

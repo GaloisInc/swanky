@@ -16,9 +16,9 @@ use swanky_channel::Channel;
 use swanky_error::ErrorKind;
 use swanky_error::Result;
 use swanky_error::WrapErr;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2BitSerializer;
 use swanky_field_binary::{F2, F128b};
+use swanky_field_traits::FiniteRing;
 use swanky_serialization::SequenceSerializer;
 use vectoreyes::U8x16;
 

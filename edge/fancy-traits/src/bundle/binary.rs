@@ -161,10 +161,7 @@ pub trait BinaryOutput: FancyOutput<F2> {
         x: &BinaryBundle<Self::Item, N>,
         channel: &mut Channel,
     ) -> Result<Option<u128>> {
-        let bits =
-            x.0.iter()
-                .map(|wire| self.output(wire, channel))
-                .collect::<Result<Option<Vec<_>>>>()?;
+        let bits = self.outputs(&x.0, channel)?;
         Ok(bits.map(|bits| u128_from_bits(&bits)))
     }
 

@@ -21,8 +21,8 @@ use hybrid_array::Array;
 use rand::SeedableRng;
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::{FiniteField, FiniteRing, IsSubFieldOf};
 use swanky_field_binary::{F2, F40b};
+use swanky_field_traits::{FiniteField, FiniteRing, IsSubFieldOf};
 use swanky_party::private::PartyPrivate;
 use swanky_rng::SwankyRng;
 

@@ -15,7 +15,7 @@ use log::{debug, warn};
 use rand::{RngExt, SeedableRng};
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr, bail, ensure};
-use swanky_field::{DegreeModulo, FiniteField, IsSubFieldOf};
+use swanky_field_traits::{DegreeModulo, FiniteField, IsSubFieldOf};
 use swanky_party::{
     either::PartyEither,
     private::{PartyPrivate, PartyPrivateCopy},
@@ -774,9 +774,9 @@ mod tests {
     use rand::SeedableRng;
     use swanky_channel::Channel;
     use swanky_channel::local::{LocalSocket, local_channel_pair};
-    use swanky_field::{FiniteField, IsSubFieldOf};
     use swanky_field_binary::{F2, F40b};
     use swanky_field_f61p::F61p;
+    use swanky_field_traits::{FiniteField, IsSubFieldOf};
     use swanky_party::{
         private::{PartyPrivate, PartyPrivateCopy},
         ty_eq::Witness,

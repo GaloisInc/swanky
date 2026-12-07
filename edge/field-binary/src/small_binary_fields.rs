@@ -4,21 +4,24 @@ use hybrid_array::{Array, typenum::Unsigned};
 use std::iter::FromIterator;
 use std::ops::{AddAssign, MulAssign, SubAssign};
 use subtle::{Choice, ConditionallySelectable, ConstantTimeEq};
-use swanky_field::{Degree, FiniteField, FiniteRing};
+use swanky_field_traits::{Degree, FiniteField, FiniteRing};
 use vectoreyes::{
     SimdBase, U64x2,
     array_utils::{ArrayUnrolledExt, ArrayUnrolledOps, UnrollableArraySize},
 };
 
-/// A GF(2) extension field such that:
+/// A $`\textsf{GF}(2)`$ extension field that fits into a `u64`.
+///
+/// A $`\textsf{GF}(2)`$ extension field fits if the following conditions hold:
 /// 1. `Self` is `repr(transparent)` to a `u64`
 /// 2. `Self` consists of 63 or fewer bits that are stored in the lower bits of the `u64`.
 /// 3. The upper bits of the `u64` are zero.
 /// 4. The lower bits of the `u64` match the [CLMUL](https://en.wikipedia.org/wiki/CLMUL_instruction_set) instruction (e.g. the lowest bit is the constant term of the polynomial).
+///
 /// # Safety
 /// All the requirements above _must_ be met when this trait is `unsafe impl`'d.
 ///
-/// Note that types which implement `SmallBinaryField`, do not need to (and probably should not)
+/// Note that types which implement `SmallBinaryField` do not need to (and probably should not)
 /// implement [`bytemuck::Pod`]. This type _wraps_ a POD `u64`, but this type has additional
 /// requirements on its set of values, compared to a `u64`.
 pub unsafe trait SmallBinaryField:
@@ -60,7 +63,7 @@ macro_rules! small_binary_field {
         #[derive(Debug, Clone, Copy, Hash, Eq, Zeroable, TransparentWrapper)]
         #[repr(transparent)]
         pub struct $name(u64);
-        swanky_field::field_ops!($name);
+        swanky_field_traits::field_ops!($name);
         impl ConstantTimeEq for $name {
             #[inline]
             fn ct_eq(&self, other: &Self) -> Choice {
@@ -107,7 +110,7 @@ macro_rules! small_binary_field {
                 <hybrid_array::typenum::U7 as std::ops::Add<$num_bits>>::Output as
                 std::ops::Div<hybrid_array::typenum::U8>
             >::Output;
-            type FromBytesError = swanky_field::BiggerThanModulus;
+            type FromBytesError = swanky_field_traits::BiggerThanModulus;
 
             #[inline]
             fn from_bytes(
@@ -119,7 +122,7 @@ macro_rules! small_binary_field {
                 if (raw >> <$num_bits as Unsigned>::U64) == 0 {
                     Ok($name(raw))
                 } else {
-                    Err(swanky_field::BiggerThanModulus)
+                    Err(swanky_field_traits::BiggerThanModulus)
                 }
             }
 
@@ -136,7 +139,7 @@ macro_rules! small_binary_field {
 
         }
 
-        impl swanky_field::FiniteRing for $name {
+        impl swanky_field_traits::FiniteRing for $name {
             #[inline]
             fn from_uniform_bytes(x: &[u8; 16]) -> Self {
                 Self::from_lower_bits(u128::from_le_bytes(*x) as u64)
@@ -158,10 +161,6 @@ macro_rules! small_binary_field {
 
             type NumberOfBitsInBitDecomposition = $num_bits;
 
-            fn bit_decomposition(&self) -> Array<bool, Self::NumberOfBitsInBitDecomposition> {
-                swanky_field::standard_bit_decomposition(u128::from(self.0))
-            }
-
             fn inverse(&self) -> Self {
                 if *self == Self::ZERO {
                     panic!("Zero cannot be inverted");
@@ -169,8 +168,8 @@ macro_rules! small_binary_field {
                 self.pow_var_time((1 << <$num_bits as Unsigned>::U64) - 2)
             }
         }
-        impl swanky_field::IsSubRingOf<$name> for F2 {}
-        impl swanky_field::IsSubFieldOf<$name> for F2 {
+        impl swanky_field_traits::IsSubRingOf<$name> for F2 {}
+        impl swanky_field_traits::IsSubFieldOf<$name> for F2 {
             type DegreeModulo = $num_bits;
             fn decompose_superfield(fe: &$name) -> hybrid_array::Array<Self, $num_bits> {
                 let x = fe.0;
@@ -318,7 +317,7 @@ fn polynomial_modulus_f63b() -> Polynomial<F2> {
 }
 
 small_binary_field!(
-    /// An element of the finite field $`\textsf{GF}(2^{63})`$ reduced over $`x^{63} + x + 1`$
+    /// An element of the finite field $`\textsf{GF}(2^{63})`$ reduced over $`x^{63} + x + 1`$.
     F63b,
     f63b,
     num_bits = hybrid_array::typenum::U63,
@@ -366,7 +365,7 @@ fn polynomial_modulus_f56b() -> Polynomial<F2> {
 }
 
 small_binary_field!(
-    /// An element of the finite field $`\textsf{GF}(2^{56})`$ reduced over $`x^{56} + x^8 + x^3 + x^2 + 1`$
+    /// An element of the finite field $`\textsf{GF}(2^{56})`$ reduced over $`x^{56} + x^8 + x^3 + x^2 + 1`$.
     F56b,
     f56b,
     num_bits = hybrid_array::typenum::U56,
@@ -404,7 +403,7 @@ fn polynomial_modulus_f40b() -> Polynomial<F2> {
 }
 
 small_binary_field!(
-    /// An element of the finite field $`\textsf{GF}(2^{40})`$ reduced over $`x^{40} + x^5 + x^4 + x^3 + 1`$
+    /// An element of the finite field $`\textsf{GF}(2^{40})`$ reduced over $`x^{40} + x^5 + x^4 + x^3 + 1`$.
     F40b,
     f40b,
     num_bits = hybrid_array::typenum::U40,
@@ -449,7 +448,7 @@ fn polynomial_modulus_f45b() -> Polynomial<F2> {
 }
 
 small_binary_field!(
-    /// An element of the finite field $`\textsf{GF}(2^{45})`$ reduced over $`x^{45} + x^{28} + x^{17} + x^{11} + 1`$
+    /// An element of the finite field $`\textsf{GF}(2^{45})`$ reduced over $`x^{45} + x^{28} + x^{17} + x^{11} + 1`$.
     F45b,
     f45b,
     num_bits = hybrid_array::typenum::U45,

@@ -53,8 +53,8 @@ mod test {
     use crate::binary::ToUnary;
     use fancy_plaintext::Dummy;
     use rand::{RngExt, rng};
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
+    use swanky_field_traits::FiniteRing;
 
     #[test]
     fn to_unary_circuit_works() {

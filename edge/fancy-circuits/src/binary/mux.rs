@@ -2,8 +2,8 @@ use core::marker::PhantomData;
 use fancy_traits::{BinaryBundle, Circuit, FancyBinary, FancyConstant, u128_to_bits};
 use swanky_channel::Channel;
 use swanky_error::Result;
-use swanky_field::FiniteRing;
 use swanky_field_binary::F2;
+use swanky_field_traits::FiniteRing;
 
 /// For input `(b, x, y)` return `x` if `b == 0`, otherwise return `y`.
 #[derive(Default)]
@@ -134,8 +134,8 @@ mod test {
     use crate::binary::mux::{Mux, MuxBitConstants};
     use fancy_plaintext::{Dummy, DummyVal};
     use rand::RngExt;
-    use swanky_field::FiniteRing;
     use swanky_field_binary::F2;
+    use swanky_field_traits::FiniteRing;
 
     #[test]
     fn mux_bit_circuit_works() {
