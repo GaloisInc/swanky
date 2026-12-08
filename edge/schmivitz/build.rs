@@ -1,3 +1,9 @@
+/// This build script reads the build-time environment variable SCHMIVITZ_VERSION or defaults to the
+/// latest git hash and uses this value for domain separation. This is an extremely conservative
+/// choice which ensures that any change to transcript generation will result in domain separation.
+/// In production builds, one would want to set SCHMIVITZ_VERSION and only change it when a change
+/// is made that affects transcript generation, with the understanding that this will break
+/// compatibility with older proofs.
 use std::process::Command;
 
 fn main() {
