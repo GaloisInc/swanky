@@ -80,13 +80,6 @@ impl<P: Params> VoleProver<P> {
         rng: &mut impl CryptoRng,
     ) -> Self {
         log::info!("NB VOLES {:?}", extended_witness_len);
-        let statement_sig = transcript.statement_signature::<P>();
-
-        // Line 2: Hash the statement signature.
-        //
-        // The output corresponds to `μ` in the spec.
-        let hash_of_stmt = H1::hash(&statement_sig);
-
         // Derive the seed and IV from a private transcript fork, the witness,
         // and fresh external randomness.
         let (seed, iv) = transcript.vole_seed_and_iv::<P>(secret, rng);
@@ -104,7 +97,7 @@ impl<P: Params> VoleProver<P> {
 
         // Line 6: Compute first challenge.
         let t = Instant::now();
-        let chall1 = transcript.vole_challenge_1(&hash_of_stmt, &h_com, &corrections, &iv);
+        let chall1 = transcript.vole_challenge_1(&h_com, &corrections, &iv);
         log::info!("compute_chall_1 running time: {:?}", t.elapsed());
 
         let t = Instant::now();
@@ -325,8 +318,6 @@ impl<P: Params> VoleVerifier<P> {
         chall3: &Chall3<P>,
         transcript: &mut Transcript,
     ) -> Self {
-        let statement_sig = transcript.statement_signature::<P>();
-
         // line 1
         let PartialDecommitment {
             corrections,
@@ -336,16 +327,13 @@ impl<P: Params> VoleVerifier<P> {
             extended_witness_len,
         } = decommitment_prover;
 
-        // line 2
-        let mu: H1<P> = H1::hash(&statement_sig);
-
         // lines 3-4
         let t = std::time::Instant::now();
         let (h, q) = vole_reconstruct::<P>(chall3, pdecom, *iv, l_hat::<P>(*extended_witness_len));
         log::info!("vole_reconstruct running time: {:?}", t.elapsed());
 
         // line 5
-        let chall1 = transcript.vole_challenge_1(&mu, &h, corrections, iv);
+        let chall1 = transcript.vole_challenge_1(&h, corrections, iv);
 
         // lines 6-14
         let t = std::time::Instant::now();

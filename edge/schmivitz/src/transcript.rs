@@ -27,9 +27,9 @@ const SECURITY_PARAMETER_LABEL: &[u8] = b"lambda: security parameter";
 const FIELD_SIZE_LABEL: &[u8] = b"p: field size";
 const VOLE_SIZE_LABEL: &[u8] = b"r: VOLE size parameter";
 const REPETITION_PARAMETER_LABEL: &[u8] = b"tau: repetition parameter";
-const STATEMENT_SIGNATURE_LABEL: &[u8] = b"statement signature";
+const CIRCUIT_HASH_LABEL: &[u8] = b"circuit hash";
+const PUBLIC_CIRCUIT_INPUTS_HASH_LABEL: &[u8] = b"public circuit inputs hash";
 const VOLE_WITNESS_LABEL: &[u8] = b"vole witness";
-const STATEMENT_HASH_LABEL: &[u8] = b"mu0";
 const VOLE_COMMITMENT_LABEL: &[u8] = b"hcom";
 const VOLE_CORRECTIONS_LABEL: &[u8] = b"corrections";
 const VOLE_IV_LABEL: &[u8] = b"iv";
@@ -69,14 +69,11 @@ impl Transcript {
         );
     }
 
-    /// Derive the statement signature used to initialize the VOLE protocol.
-    pub(crate) fn statement_signature<P: Params>(&mut self) -> Array<u8, SecurityParam<P>> {
-        // FIXME(hamlinb): This uses SECURITY_PARAM bytes rather than bits.
-        // Clarify the intended statement signature length.
-        let mut signature = Array::default();
+    /// Bind the circuit and its public inputs before any VOLE operations.
+    pub(crate) fn append_circuit_hashes(&mut self, circuit_hash: &[u8], public_inputs_hash: &[u8]) {
+        self.0.append_message(CIRCUIT_HASH_LABEL, circuit_hash);
         self.0
-            .challenge_bytes(STATEMENT_SIGNATURE_LABEL, &mut signature);
-        signature
+            .append_message(PUBLIC_CIRCUIT_INPUTS_HASH_LABEL, public_inputs_hash);
     }
 
     /// Derive private VOLE randomness from the current transcript, witness, and
@@ -102,13 +99,10 @@ impl Transcript {
     /// Commit to the VOLE setup and derive the first FAEST challenge.
     pub(crate) fn vole_challenge_1<P: Params>(
         &mut self,
-        statement_hash: &H1<P>,
         commitment: &Com<P>,
         corrections: &Corrections<P>,
         iv: &IV,
     ) -> Chall1<P> {
-        self.0
-            .append_message(STATEMENT_HASH_LABEL, statement_hash.as_ref());
         self.0.append_message(VOLE_COMMITMENT_LABEL, commitment);
         self.0
             .append_message(VOLE_CORRECTIONS_LABEL, &corrections.to_bytes());

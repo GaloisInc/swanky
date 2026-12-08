@@ -137,8 +137,10 @@ where
         let t = std::time::Instant::now();
         // Update transcript with general public information
         transcript.append_public_values::<P>();
-
-        // TODO: serialize the circuit and add this to the transcript
+        // TODO: Replace these placeholders with hashes of the circuit and its public inputs.
+        let circuit_hash = [0u8; 32];
+        let public_inputs_hash = [0u8; 32];
+        transcript.append_circuit_hashes(&circuit_hash, &public_inputs_hash);
 
         // Get a set of (l + mask count + SECURITY_PARAM) random VOLEs
         let voles = VoleProver::create(
@@ -258,6 +260,10 @@ where
     {
         let mut transcript = Transcript::new();
         transcript.append_public_values::<P>();
+        // TODO: Replace these placeholders with hashes of the circuit and its public inputs.
+        let circuit_hash = [0u8; 32];
+        let public_inputs_hash = [0u8; 32];
+        transcript.append_circuit_hashes(&circuit_hash, &public_inputs_hash);
 
         let t = std::time::Instant::now();
         // Reconstruct VOLEs and update transcript with any necessary components.
