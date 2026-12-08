@@ -226,16 +226,14 @@ mod tests {
         let mut transcript = Transcript::new();
         transcript.append_public_values::<Binary128Bit>();
         let secret = vec![F2::ONE, F2::ZERO];
+        let secret2 = vec![F2::ZERO, F2::ONE];
         let derive_vole_seed_and_iv = |transcript: &Transcript, secret: &Vec<F2>| {
             let rng = &mut Binary128Bit::new_prng(&Array::from_fn(|_| 42));
             transcript.vole_seed_and_iv::<Binary128Bit>(secret, rng)
         };
 
         let baseline = derive_vole_seed_and_iv(&transcript, &secret);
-        assert_ne!(
-            baseline,
-            derive_vole_seed_and_iv(&transcript, &vec![F2::ZERO, F2::ONE])
-        );
+        assert_ne!(baseline, derive_vole_seed_and_iv(&transcript, &secret2));
 
         transcript.append_witness_commitment(&[F2::ONE]);
         assert_ne!(baseline, derive_vole_seed_and_iv(&transcript, &secret));

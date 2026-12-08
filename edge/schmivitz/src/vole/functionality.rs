@@ -135,7 +135,10 @@ impl<P: Params> VoleProver<P> {
             .collect();
         log::info!("v_lifted running time: {:?}", t.elapsed());
 
-        let vole = Self {
+        // Part of line 13.
+        transcript.append_vole_consistency(&u_tilda, &h_v);
+
+        Self {
             iv,
             decom,
             corrections,
@@ -144,12 +147,7 @@ impl<P: Params> VoleProver<P> {
             u_tilda,
             h_v,
             extended_witness_len,
-        };
-
-        // Part of line 13.
-        transcript.append_vole_consistency(&vole.u_tilda, &vole.h_v);
-
-        vole
+        }
     }
 
     /// Compute a partial decommitment to this set of random VOLEs.
@@ -380,18 +378,17 @@ impl<P: Params> VoleVerifier<P> {
         let mut q = q_f8arrs;
         q.truncate(extended_witness_len + SecurityParam::<P>::USIZE);
 
-        let verifier = Self {
+        assert_eq!(q.len(), extended_witness_len + SecurityParam::<P>::USIZE);
+
+        transcript.append_vole_consistency(u_tilda, &h_v);
+
+        Self {
             q,
             u_tilda: u_tilda.clone(),
             h_v,
             delta,
             l: *extended_witness_len,
-        };
-        assert_eq!(verifier.q.len(), verifier.l + SecurityParam::<P>::USIZE);
-
-        transcript.append_vole_consistency(&verifier.u_tilda, &verifier.h_v);
-
-        verifier
+        }
     }
 
     /// Get the length of the extended witness.
