@@ -89,16 +89,6 @@ impl Transcript {
         self.strobe.ad(message, false);
     }
 
-    /// Deprecated.  This function was renamed to
-    /// [`append_message`](Transcript::append_message).
-    ///
-    /// This is intended to avoid any possible confusion between the
-    /// transcript-level messages and protocol-level commitments.
-    #[deprecated(since = "1.1.0", note = "renamed to append_message for clarity.")]
-    pub fn commit_bytes(&mut self, label: &'static [u8], message: &[u8]) {
-        self.append_message(label, message);
-    }
-
     /// Convenience method for appending a `u64` to the transcript.
     ///
     /// The `label` parameter is metadata about the message, and is
@@ -112,16 +102,6 @@ impl Transcript {
     /// of `x`.
     pub fn append_u64(&mut self, label: &'static [u8], x: u64) {
         self.append_message(label, &encode_u64(x));
-    }
-
-    /// Deprecated.  This function was renamed to
-    /// [`append_u64`](Transcript::append_u64).
-    ///
-    /// This is intended to avoid any possible confusion between the
-    /// transcript-level messages and protocol-level commitments.
-    #[deprecated(since = "1.1.0", note = "renamed to append_u64 for clarity.")]
-    pub fn commit_u64(&mut self, label: &'static [u8], x: u64) {
-        self.append_u64(label, x);
     }
 
     /// Fill the supplied buffer with the verifier's challenge bytes.
@@ -236,23 +216,6 @@ impl TranscriptRngBuilder {
         self.strobe.key(witness, false);
 
         self
-    }
-
-    /// Deprecated.  This function was renamed to
-    /// [`rekey_with_witness_bytes`](TranscriptRngBuilder::rekey_with_witness_bytes).
-    ///
-    /// This is intended to avoid any possible confusion between the
-    /// transcript-level messages and protocol-level commitments.
-    #[deprecated(
-        since = "1.1.0",
-        note = "renamed to rekey_with_witness_bytes for clarity."
-    )]
-    pub fn commit_witness_bytes(
-        self,
-        label: &'static [u8],
-        witness: &[u8],
-    ) -> TranscriptRngBuilder {
-        self.rekey_with_witness_bytes(label, witness)
     }
 
     /// Use the supplied external `rng` to rekey the transcript, so
