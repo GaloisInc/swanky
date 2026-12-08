@@ -63,8 +63,6 @@ pub struct VoleProver<P: Params> {
     pub(crate) v: Vec<FLambda<P>>,
     /// Consistency hash of `u`.
     pub(crate) u_tilda: HashConsistency<P>,
-    /// Hash of the consistency hash of `V`.
-    pub(crate) h_v: H1<P>,
     /// Length of the extended witness. Corresponds to `ℓ` in the paper.
     extended_witness_len: usize,
 }
@@ -145,7 +143,6 @@ impl<P: Params> VoleProver<P> {
             u: u_mut,
             v: v_lifted,
             u_tilda,
-            h_v,
             extended_witness_len,
         }
     }
@@ -292,10 +289,6 @@ impl<P: Params> DecommitmentSerde for PartialDecommitment<P> {
 pub struct VoleVerifier<P: Params> {
     /// correlations on verifier side. This should have length `l + SecurityParam`.
     pub(crate) q: Vec<Array<F8b, RepetitionParam<P>>>,
-    /// Consistency check.
-    u_tilda: HashConsistency<P>,
-    /// Consistency check. TODO: update challenge appropriately!!
-    h_v: H1<P>,
     /// secret key
     pub(crate) delta: Array<F8b, RepetitionParam<P>>,
     /// Size of extended witness. `ell` in the paper.
@@ -384,8 +377,6 @@ impl<P: Params> VoleVerifier<P> {
 
         Self {
             q,
-            u_tilda: u_tilda.clone(),
-            h_v,
             delta,
             l: *extended_witness_len,
         }
@@ -451,17 +442,19 @@ mod test {
             .take(witness_length)
             .collect::<Vec<_>>();
 
-        let prover = VoleProver::<P>::create(witness_length, &mut Transcript::new(), &secret, rng);
+        let mut prover_transcript = Transcript::new();
+        let prover = VoleProver::<P>::create(witness_length, &mut prover_transcript, &secret, rng);
         let u = prover.u.clone();
         let v = prover.v.clone();
-        let h_v = prover.h_v.clone();
 
         // This component test supplies the opening challenge directly. Full proof tests
         // cover deriving it from the protocol transcript.
         let mut challenge = Array::default();
         rng.fill_bytes(&mut challenge);
         let decommitment = prover.decommit(&challenge);
-        let verifier = VoleVerifier::reconstruct(&decommitment, &challenge, &mut Transcript::new());
+        let mut verifier_transcript = Transcript::new();
+        let verifier =
+            VoleVerifier::reconstruct(&decommitment, &challenge, &mut verifier_transcript);
 
         let count = witness_length + SecurityParam::<P>::USIZE;
         assert_eq!(u.len(), count);
@@ -475,7 +468,10 @@ mod test {
             let q = P::f8_linear_bijection(&verifier.q[i]);
             assert_eq!(v[i] + P::f2_scale(u[i], delta), q, "correlation {i}");
         }
-        assert_eq!(h_v.as_ref(), verifier.h_v.as_ref());
+        assert_eq!(
+            prover_transcript.extract_decommitment_challenge::<P>(),
+            verifier_transcript.extract_decommitment_challenge::<P>(),
+        );
     }
 
     fn everything_is_the_expected_size<P: Params>() {
