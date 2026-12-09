@@ -228,24 +228,6 @@ impl<P: Params> HashConsistency<P> {
         SecurityParamPadded::<P>::USIZE
     }
 
-    /// Convert a consistency hash to a vector of bytes
-    ///
-    /// packing the `F2` values in `u8`.
-    #[cfg(test)]
-    pub(crate) fn pack_to_bytes(&self) -> Vec<u8> {
-        let mut out = vec![];
-        for chunk in self.0.chunks(8) {
-            let mut byte = 0u8;
-            for (i, &b) in chunk.iter().enumerate() {
-                if b == F2::ONE {
-                    byte |= 1 << i;
-                }
-            }
-            out.push(byte);
-        }
-        out
-    }
-
     /// Convert a [`HashConsistency`] to a list of bytes, without packing.
     pub(crate) fn as_bytes(&self) -> Array<u8, SecurityParamPadded<P>> {
         self.0.clone().map(|f2| f2.to_bytes()[0])

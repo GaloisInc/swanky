@@ -51,6 +51,7 @@ have a lesser stability guarantee.
 - **`swanky-flatbuffer-build`**: Tooling to automate compiling flatbuffer schemas
 - **`swanky-keyed-arena`**: Bump allocator which allows for random access to its allocations
 - **`swanky-malicious-hooks`**: Hooks for testing malicious behavior in various cryptographic protocols.
+- **`swanky-merlin`**: Composable transcripts for public-coin arguments of knowledge. Forked from dalek-cryptography/merlin.
 - **`swanky-oprf-kkrt`**: An implementation of the kkrt OPRF protocol
 - **`swanky-oprf-kmprt`**: An implementation of the KMPRT OPRF protocol
 - **`swanky-oprf-traits`**: Base traits impl-ed by all our OPRF implementations
@@ -83,12 +84,15 @@ it with sensitive data.
 Please reach out to us at <swanky@galois.com> if you're interested in using Swanky in a production setting.
 
 # Using `swanky`
+
 ## Preferred Way
+
 The preferred way to use `swanky` is to fork this monorepo, and add your code
 to your fork. This approach makes it easy for your code to inherit the
 configuration of the `swanky` repo.
 
 ## Alternative Way
+
 It is also possible to use `swanky` as traditional Rust crates. The downside of
 this approach is that you won't automatically get the configuration of the
 `swanky` repo. `swanky` is _only_ tested against the pinned rust version in the
@@ -96,9 +100,11 @@ repository and the pinned dependency versions.
 
 To use a `swanky` crate in your project, add the following line to the
 `[dependencies]` entry in `Cargo.toml`:
+
 ```
 <crate-name> = { git = "https://github.com/GaloisInc/swanky", rev = "xxxxxx" }
 ```
+
 where `<crate-name>` is one of the crates listed above and `rev` is the
 particular revision to use.
 
@@ -118,6 +124,7 @@ The `./swanky` tool automates some tasks in the codebase. For example, `./swanky
 # Citing `swanky`
 
 If you use `swanky` in your academic paper, please cite it as follows:
+
 ```
 @misc{swanky,
     author = {{Galois, Inc.}},

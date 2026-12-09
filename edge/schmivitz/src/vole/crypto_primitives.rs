@@ -1,12 +1,8 @@
 /*! Cryptographic primitives used for VOLE-it-HEAD */
-use crate::parameters::{
-    Chall1Bytes, Chall2Bytes, ComBytes, FLambda, H3Bytes, Params, Prng, SecurityParamBytes, Xof,
-};
-use crate::vole::commit_reconstruct::Corrections;
+use crate::parameters::{Chall1Bytes, ComBytes, Params, Prng, SecurityParamBytes, Xof};
 use hybrid_array::Array;
 use rand::{Rng, TryRng, rand_core::Infallible};
 use sha3::digest::{ExtendableOutput, Update, XofReader};
-use swanky_serialization::CanonicalSerialize;
 
 /// Initialization Vector.
 pub(crate) type IV = [u8; 16];
@@ -174,114 +170,8 @@ impl<P: Params> AsRef<Array<u8, ComBytes<P>>> for H1<P> {
     }
 }
 
-/// Hash function for the Fiat-Shamir challenges generated in the protocol.
-///
-/// This is `$H_2^j$` in FAEST spec
-#[derive(Default)]
-struct H2Hasher<P: Params>(Xof<P>);
-
-impl<P: Params> H2Hasher<P> {
-    fn update(&mut self, data: &[u8]) {
-        self.0.update(data);
-    }
-
-    fn finalize(mut self, out: &mut [u8]) {
-        self.0.update(&[2u8]);
-        self.0.finalize_xof_into(out);
-    }
-}
-
 /// First challenge
 pub(crate) type Chall1<P> = Array<u8, Chall1Bytes<P>>;
 
-/// Make the first Fiat-Shamir challenge.
-///
-/// This computes `$H_2^1$` in FAEST spec.
-pub(crate) fn h2_chall1<P: Params>(
-    mu: &H1<P>,
-    hcom: &Com<P>,
-    corrections: &Corrections<P>,
-    iv: &IV,
-) -> Chall1<P> {
-    let mut hasher = H2Hasher::<P>::default();
-
-    hasher.update(&mu.0);
-    hasher.update(hcom);
-    hasher.update(&corrections.to_bytes());
-    hasher.update(iv);
-
-    let mut out = Chall1::<P>::default();
-    hasher.finalize(&mut out);
-    out
-}
-
-/// Second challenge
-pub(crate) type Chall2<P> = Array<u8, Chall2Bytes<P>>;
-
-/// This is `$H_2^2$` in FAEST spec.
-#[allow(unused)]
-pub(crate) fn h_chall2<P: Params>(inp: &[u8]) -> Chall2<P> {
-    let mut hasher = H2Hasher::<P>::default();
-
-    hasher.update(inp);
-
-    let mut out = Chall2::<P>::default();
-    hasher.finalize(&mut out);
-    out
-}
-
 /// Third challenge.
 pub(crate) type Chall3<P> = Array<u8, SecurityParamBytes<P>>;
-
-/// Makes the third Fiat-Shamir challenge.
-///
-/// This computes `$H_2^3$` in FAEST spec.
-#[allow(unused)]
-pub(crate) fn h2_chall3<P: Params>(
-    chall2: &Chall2<P>,
-    a_tilde: &FLambda<P>,
-    b_tilde: &FLambda<P>,
-) -> Chall3<P> {
-    let mut hasher = H2Hasher::<P>::default();
-
-    hasher.update(chall2);
-    hasher.update(&a_tilde.to_bytes());
-    hasher.update(&b_tilde.to_bytes());
-
-    let mut out = Chall3::<P>::default();
-    hasher.finalize(&mut out);
-    out
-}
-
-/// Hash digest for randomness and IV generation.
-///
-/// This should incorporate secret information or randomness (e.g. that only
-/// the verifier knows), to derive secret, per-proof values.
-#[derive(Clone, Default)]
-pub(crate) struct H3<P: Params>(Array<u8, H3Bytes<P>>);
-
-impl<P: Params> H3<P> {
-    /// Compute the [`H3`] hash from a slice of bytes.
-    #[allow(unused)]
-    pub(crate) fn hash(bytes: &[u8]) -> Self {
-        let mut out = Self::default();
-        hash::<P>(bytes, 3, &mut out.0);
-        out
-    }
-
-    /// Derive the [`H3`] hash from an instance of [`Xof`], which we assume
-    /// has already been updated with all relevant secret information.
-    pub(crate) fn from_xof(mut xof: Xof<P>) -> Self {
-        let mut out = Self::default();
-        // Append 0x3 for domain separation
-        xof.update(&[3u8]);
-        xof.finalize_xof_into(&mut out.0);
-        out
-    }
-}
-
-impl<P: Params> AsRef<Array<u8, H3Bytes<P>>> for H3<P> {
-    fn as_ref(&self) -> &Array<u8, H3Bytes<P>> {
-        &self.0
-    }
-}

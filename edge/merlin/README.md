@@ -1,0 +1,1 @@
+This is a vendored version of the unmaintained [dalek-cryptography/merlin](https://github.com/dalek-cryptography/merlin) crate, with some breaking changes. See the `dalek-cryptography` repo for more information on the original project, license, and changelog.

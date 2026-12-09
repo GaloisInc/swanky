@@ -10,7 +10,7 @@
 //! The documentation references the shorthand names used in the paper; all these references are
 //! to [Baum et al.](https://eprint.iacr.org/2023/996.pdf).
 
-use hybrid_array::typenum::{PartialQuot, Prod, Sub1, Sum, U2, U3, U6, U8, U16, Unsigned};
+use hybrid_array::typenum::{PartialQuot, Prod, Sub1, Sum, U2, U6, U8, U16, Unsigned};
 use hybrid_array::{Array, ArraySize};
 use rand::{CryptoRng, SeedableRng};
 use shake::{ExtendableOutput, Shake128, Shake256};
@@ -36,6 +36,12 @@ pub trait Params: Clone + Copy + core::fmt::Debug + Default + 'static {
     /// The XOF used throughout the protocol.
     type Xof: ExtendableOutput + Default;
 
+    /// CONFIGURATION should be a string which entirely specifies all configurable parameters for a
+    /// Schmivitz, such as the RNG, XOF, build version, etc. This information will be used when
+    /// generating the Fiat-Shamir transcript.
+    /// The parameter macro derives the type names from its arguments using `stringify!`.
+    const CONFIGURATION: &'static str;
+
     /// Computational security parameter ($`\lambda`$ in the paper).
     type SecurityParam: ArraySize;
 
@@ -58,12 +64,6 @@ pub trait Params: Clone + Copy + core::fmt::Debug + Default + 'static {
 
     /// The size of a `Chall1` in bytes.
     type Chall1Bytes: ArraySize;
-
-    /// The size of a `Chall2` in bytes.
-    type Chall2Bytes: ArraySize;
-
-    /// The size of an `H3` digest in bytes.
-    type H3Bytes: ArraySize;
 
     /// The number of `Corrections`, $`\tau - 1`$.
     type CorrectionsCount: ArraySize;
@@ -92,7 +92,7 @@ pub trait Params: Clone + Copy + core::fmt::Debug + Default + 'static {
     /// Lift a $`\tau`$-length vector of [`F8b`] VOLE tags into a single [`FLambda`] element.
     ///
     /// Each of the $`\tau`$ small-field VOLE instances contributes one [`F8b`] tag per correlation
-    /// (see [`crate::vole::RandomVoleV::witness_voles()`]), but the degree-2 proof of Baum et al.
+    /// to the verifier, but the degree-2 proof of Baum et al.
     /// Figure 7 works over $`\mathbb F_{2^\lambda}`$ and needs them as single elements.
     ///
     /// Note that this does *not* require an [`F8b`] ring homomorphism. Any $`\mathbb F_2`$-linear
@@ -139,12 +139,6 @@ pub(crate) type ComBytes<P> = <P as Params>::ComBytes;
 /// Convenience type to access [`Params::Chall1Bytes`].
 pub(crate) type Chall1Bytes<P> = <P as Params>::Chall1Bytes;
 
-/// Convenience type to access [`Params::Chall2Bytes`].
-pub(crate) type Chall2Bytes<P> = <P as Params>::Chall2Bytes;
-
-/// Convenience type to access [`Params::H3Bytes`].
-pub(crate) type H3Bytes<P> = <P as Params>::H3Bytes;
-
 /// Convenience type to access [`Params::CorrectionsCount`].
 pub(crate) type CorrectionsCount<P> = <P as Params>::CorrectionsCount;
 
@@ -180,6 +174,13 @@ macro_rules! declare_binary_extension_params {
             type Prng = $prng;
             type Xof = $xof;
 
+            const CONFIGURATION: &'static str = concat!(
+                "field=", stringify!($flambda),
+                ",prng=", stringify!($prng),
+                ",xof=", stringify!($xof),
+                ",SCHMIVITZ_VERSION=", env!("SCHMIVITZ_VERSION"),
+            );
+
             type SecurityParam = <$flambda as FiniteField>::NumberOfBitsInBitDecomposition;
             type SecurityParamBytes = <$flambda as CanonicalSerialize>::ByteReprLen;
 
@@ -189,8 +190,6 @@ macro_rules! declare_binary_extension_params {
 
             type ComBytes = Prod<Self::SecurityParamBytes, U2>;
             type Chall1Bytes = Prod<Self::SecurityParamBytes, U6>;
-            type Chall2Bytes = Sum<Prod<Self::SecurityParamBytes, U3>, U8>;
-            type H3Bytes = Sum<Self::SecurityParamBytes, U16>;
             type CorrectionsCount = Sub1<Self::RepetitionParam>;
             type SecurityParamPadded = Sum<Self::SecurityParam, B>;
             type MaskLength = Prod<Self::RepetitionParam, SmallVoleSize>;

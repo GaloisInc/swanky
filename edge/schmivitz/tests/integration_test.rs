@@ -10,13 +10,12 @@ mod test {
     use fancy_traits::{
         BinaryBundle, Circuit as FancyCircuit, FancyBinary, FancyConstant, FancyZeroKnowledge,
     };
-    use merlin::Transcript;
+
     use rand::rng;
     use schmivitz::{
         Proof,
         circuit::{Circuit, load_circuit_from_strings_prover},
         proof::{test_circuit, test_sieveir},
-        vole::functionality::{VoleProver, VoleVerifier},
     };
     use std::{sync::Once, time::Instant};
     use swanky_channel::Channel;
@@ -36,16 +35,11 @@ mod test {
         });
     }
 
-    // Get a fresh transcript
-    fn transcript() -> Transcript {
-        Transcript::new(b"basic happy test transcript")
-    }
-
     // Create a proof for the given circuit and input.
     fn create_proof<P: Params>(
         circuit_bytes: &'static str,
         private_input_bytes: &'static str,
-    ) -> (Result<Proof<VoleProver<P>, VoleVerifier<P>>>, Circuit)
+    ) -> (Result<Proof<P>>, Circuit)
     where
         F2: IsSubFieldOf<FLambda<P>>,
     {
@@ -54,7 +48,7 @@ mod test {
         let rng = &mut rng();
 
         let t = std::time::Instant::now();
-        let t1 = Proof::prove_with_circuit::<_>(&circuit, &mut transcript(), rng);
+        let t1 = Proof::prove_with_circuit(&circuit, rng);
         log::info!("proof time: {:?}", t.elapsed());
         (t1, circuit)
     }
@@ -79,7 +73,7 @@ mod test {
         @end";
 
         let (proof, mini_circuit) = create_proof::<P>(mini_circuit_bytes, private_input_bytes);
-        let verif = proof?.verify_with_circuit(&mini_circuit, &mut transcript());
+        let verif = proof?.verify_with_circuit(&mini_circuit);
         assert!(verif.is_ok());
 
         Ok(())
@@ -119,24 +113,18 @@ mod test {
 
         let (proof, mini_circuit) = create_proof::<P>(mini_circuit_bytes, private_input_bytes);
         let proof = proof.unwrap();
-        let verif = proof.verify_with_circuit(&mini_circuit, &mut transcript());
+        let verif = proof.verify_with_circuit(&mini_circuit);
         assert!(verif.is_ok());
 
         // Verify the dynamic circuit with the compiled circuit.
-        let verif = proof.verify(&DoesntExplode, &mut transcript());
+        let verif = proof.verify(&DoesntExplode);
         assert!(verif.is_ok());
 
         // Verify the compiled circuit with the dynamic circuit.
         let rng = &mut rng();
-        let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
-            &DoesntExplode,
-            &mini_circuit.private_inputs,
-            None,
-            &mut transcript(),
-            rng,
-        )
-        .unwrap();
-        let verif = proof.verify_with_circuit(&mini_circuit, &mut transcript());
+        let proof =
+            Proof::<P>::prove(&DoesntExplode, &mini_circuit.private_inputs, None, rng).unwrap();
+        let verif = proof.verify_with_circuit(&mini_circuit);
         assert!(verif.is_ok());
 
         Ok(())
@@ -178,23 +166,17 @@ mod test {
 
         let (proof, mini_circuit) = create_proof::<P>(mini_circuit_bytes, private_input_bytes);
         let proof = proof.unwrap();
-        let verif = proof.verify_with_circuit(&mini_circuit, &mut transcript());
+        let verif = proof.verify_with_circuit(&mini_circuit);
         assert!(verif.is_ok());
 
         // Verify the dynamic circuit with the compiled circuit.
-        let verif = proof.verify(&AssertZero, &mut transcript());
+        let verif = proof.verify(&AssertZero);
         assert!(verif.is_ok());
 
         let rng = &mut rng();
-        let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
-            &AssertZero,
-            &mini_circuit.private_inputs,
-            None,
-            &mut transcript(),
-            rng,
-        )
-        .unwrap();
-        let verif = proof.verify_with_circuit(&mini_circuit, &mut transcript());
+        let proof =
+            Proof::<P>::prove(&AssertZero, &mini_circuit.private_inputs, None, rng).unwrap();
+        let verif = proof.verify_with_circuit(&mini_circuit);
         assert!(verif.is_ok());
 
         Ok(())
@@ -259,7 +241,7 @@ mod test {
 
         let (proof, mini_circuit) = create_proof::<P>(mini_circuit_bytes, private_input_bytes);
         let proof = proof.unwrap();
-        let verif = proof.verify_with_circuit(&mini_circuit, &mut transcript());
+        let verif = proof.verify_with_circuit(&mini_circuit);
         assert!(verif.is_ok());
 
         Ok(())
@@ -290,7 +272,7 @@ mod test {
 
         let (proof, mini_circuit) = create_proof::<P>(mini_circuit_bytes, private_input_bytes);
         let proof = proof.unwrap();
-        let verif = proof.verify_with_circuit(&mini_circuit, &mut transcript());
+        let verif = proof.verify_with_circuit(&mini_circuit);
         assert!(verif.is_err());
 
         Ok(())
@@ -321,7 +303,7 @@ mod test {
         @end ";
 
         let (proof, mini_circuit) = create_proof::<P>(mini_circuit_bytes, private_input_bytes);
-        let verif = proof?.verify_with_circuit(&mini_circuit, &mut transcript());
+        let verif = proof?.verify_with_circuit(&mini_circuit);
         assert!(verif.is_ok());
 
         Ok(())
@@ -360,11 +342,7 @@ mod test {
         @end ";
 
         let (proof, small_circuit) = create_proof::<P>(SMALL_CIRCUIT, private_input_bytes);
-        assert!(
-            proof?
-                .verify_with_circuit(&small_circuit, &mut transcript())
-                .is_ok()
-        );
+        assert!(proof?.verify_with_circuit(&small_circuit).is_ok());
 
         Ok(())
     }

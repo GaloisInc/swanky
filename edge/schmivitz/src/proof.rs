@@ -8,11 +8,10 @@
 //! Post-Quantum Signatures from VOLE-in-the-head](https://eprint.iacr.org/2023/996). 2023.
 //!
 use fancy_traits::Circuit as FancyCircuit;
-use merlin::Transcript;
 use rand::{CryptoRng, rng};
 use rayon::iter::{IndexedParallelIterator, IntoParallelRefIterator, ParallelIterator};
+use std::iter::zip;
 use std::time::Instant;
-use std::{iter::zip, marker::PhantomData};
 use swanky_error::{ErrorKind, Result, bail};
 use swanky_field_binary::{F2, F8b};
 use swanky_field_traits::IsSubFieldOf;
@@ -20,58 +19,51 @@ use swanky_field_traits::IsSubFieldOf;
 use crate::higher_degree_commitment::{BatchProverAccumulator, BatchVerifierAccumulator};
 use crate::vole::combine;
 use crate::vole::commit_reconstruct::l_hat;
-use crate::vole::functionality::{VoleProver, VoleVerifier};
-use crate::{circuit::Circuit, vole::DecommitmentSerde};
+use crate::vole::functionality::{PartialDecommitment, VoleProver, VoleVerifier};
 use crate::{
+    Transcript,
     higher_degree_commitment::batch_verification::ZeroPolynomialCoefficients,
     parameters::{FLambda, Params, RepetitionParam, SecurityParamBytes},
     proof::{
         prover_preparer::{ProverPreparer, ProverPreparerParts},
         prover_traverser::{ProverTraverser, ProverTraverserParts},
-        transcript::ChiGenerator,
         verifier_traverser::{VerifierTraverser, VerifierTraverserParts},
     },
-    vole::{AsSecretBytes, RandomVoleP, RandomVoleV},
+    vole::AsSecretBytes,
 };
+use crate::{circuit::Circuit, vole::DecommitmentSerde};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 
 mod prover_preparer;
 mod prover_traverser;
-mod transcript;
 mod verifier_traverser;
 
 /// Zero-knowledge proof of knowledge of a circuit.
 #[derive(Debug, Clone)]
-pub struct Proof<Vole: RandomVoleP, VoleV: RandomVoleV> {
+pub struct Proof<P: Params> {
     /// Commitment to the extended witness ($`d`$ in the paper).
     witness_commitment: Vec<F2>,
     /// Aggregated commitment to the degree-1 term coefficients for each gate in the circuit
     /// ($`\tilde a`$ in the paper).
-    degree_1_commitment: FLambda<Vole::Params>,
+    degree_1_commitment: FLambda<P>,
     /// Aggregated commitment to the assert_zero gates.
-    assert_zero_commitment: FLambda<Vole::Params>,
+    assert_zero_commitment: FLambda<P>,
     /// Coefficients of the masked higher-degree batch commitment.
-    higher_degree_commitment: ZeroPolynomialCoefficients<FLambda<Vole::Params>>,
+    higher_degree_commitment: ZeroPolynomialCoefficients<FLambda<P>>,
     /// Challenge generated to decommit to the VOLEs after committing to the degree coefficients.
-    decommitment_challenge: Array<u8, SecurityParamBytes<Vole::Params>>,
+    decommitment_challenge: Array<u8, SecurityParamBytes<P>>,
     /// Partial decommitment of the VOLEs.
-    partial_decommitment: VoleV::Decommitment,
-
-    // This ties the proof to the VOLE implementation used to create it.
-    vole: PhantomData<Vole>,
+    partial_decommitment: PartialDecommitment<P>,
 }
 
-impl<VoleP, VoleV, P> Proof<VoleP, VoleV>
+impl<P> Proof<P>
 where
     P: Params,
-    VoleP: RandomVoleP<Params = P>,
-    VoleV: RandomVoleV<Params = P, Decommitment = VoleP::Decommitment>,
     F2: IsSubFieldOf<FLambda<P>>,
 {
     /// An estimate of the proof size, in bytes.
     pub fn proof_size_estimate(&self) -> usize {
-        // This is only a part of the proof size, it does not include the partial decommitment part because this is abstracted with traits.
         let witness_commitment_bytes = self.witness_commitment.len() / 8;
         let degree_1_commitment_bytes = SecurityParamBytes::<P>::USIZE;
         let higher_degree_commitment_bytes =
@@ -102,22 +94,12 @@ where
     }
 
     /// Create a proof of knowledge of a witness that satisfies the given circuit.
-    pub fn prove_with_circuit<RNG>(
-        circuit: &Circuit,
-        transcript: &mut Transcript,
-        rng: &mut RNG,
-    ) -> Result<Self>
+    pub fn prove_with_circuit<RNG>(circuit: &Circuit, rng: &mut RNG) -> Result<Self>
     where
         RNG: CryptoRng,
     {
         let (gates, private_input, max_wire_id) = circuit.to_interpreter();
-        Self::prove(
-            &gates,
-            private_input,
-            Some(max_wire_id as usize),
-            transcript,
-            rng,
-        )
+        Self::prove(&gates, private_input, Some(max_wire_id as usize), rng)
     }
 
     /// Create a proof of knowledge of a witness that satisfies the given circuit.
@@ -125,17 +107,16 @@ where
         circuit: &C,
         private_input: &'a [F2],
         witness_size: Option<usize>,
-        transcript: &mut Transcript,
-        rng: &mut RNG, // TODO: this `rng` parameter is not used
+        rng: &mut RNG,
     ) -> Result<Self>
     // TODO: Get rid of max_wire_id
     where
         C: FancyCircuit<ProverPreparer<'a>, Input = ()>
-            + FancyCircuit<ProverTraverser<VoleP, P>, Input = ()>,
+            + FancyCircuit<ProverTraverser<P>, Input = ()>,
         RNG: CryptoRng,
     {
         let t = std::time::Instant::now();
-        let mut transcript = transcript::Transcript::from(transcript);
+        let mut transcript = Transcript::new();
         log::info!("0: load transcript: {:?}", t.elapsed());
 
         // Evaluate the circuit in the clear to get the full witness and all wire values
@@ -156,15 +137,19 @@ where
         let t = std::time::Instant::now();
         // Update transcript with general public information
         transcript.append_public_values::<P>();
+        // TODO: Replace these placeholders with hashes of the circuit and its public inputs.
+        let circuit_hash = [0u8; 32];
+        let public_inputs_hash = [0u8; 32];
+        transcript.append_circuit_hashes(&circuit_hash, &public_inputs_hash);
 
         // Get a set of (l + mask count + SECURITY_PARAM) random VOLEs
-        let (voles, _vole_challenge) = VoleP::create(
+        let voles = VoleProver::create(
             witness.len() + mask_vole_count,
-            transcript.as_mut(),
+            &mut transcript,
             &witness,
             rng,
         );
-        log::info!("2: VoleP::create: {:?}", t.elapsed());
+        log::info!("2: VoleProver::create: {:?}", t.elapsed());
 
         let t = std::time::Instant::now();
         // Commit to extended witness (`d` in the paper)
@@ -177,11 +162,6 @@ where
         log::info!("3: witness_commitment: {:?}", t.elapsed());
 
         let t = std::time::Instant::now();
-        // TODO:
-        // The hashing of u~ and hV is done in the Vole generation. In order to do it here we have to change the interface of VoleP to expose these fields.
-        // Add u~ from the proof into the transcript here instead of in the vole part.
-        // Add hV (from VOLE) to the transcript here instead of in the vole part.
-
         // Add witness commitment to the transcript and generate a challenge for each polynomial
         transcript.append_witness_commitment(witness_commitment.as_slice());
         let chi_challenge = transcript.extract_challenge();
@@ -242,12 +222,11 @@ where
             higher_degree_commitment,
             decommitment_challenge,
             partial_decommitment,
-            vole: PhantomData,
         })
     }
 
     /// This makes sure the proof is correctly formed e.g. everything is the right length.
-    fn validate_proof(&self, voles: &VoleV) -> Result<()> {
+    fn validate_proof(&self, voles: &VoleVerifier<P>) -> Result<()> {
         // Account for both witness commitments and higher-degree masking material, and require the
         // proof and decommitted VOLEs to agree on the resulting size.
         let mask_vole_count = BatchProverAccumulator::<F2, _>::mask_vole_count(
@@ -268,33 +247,33 @@ where
 
     /// Verify the proof for the given Circuit.
     ///
-    pub fn verify_with_circuit(
-        &self,
-        circuit: &Circuit,
-        transcript: &mut Transcript,
-    ) -> Result<()> {
+    pub fn verify_with_circuit(&self, circuit: &Circuit) -> Result<()> {
         let (gates, _private_input, _max_wire_id) = circuit.to_interpreter();
-        self.verify(&gates, transcript)
+        self.verify(&gates)
     }
 
     /// Verify the proof.
     ///
-    pub fn verify<C>(&self, circuit: &C, transcript: &mut Transcript) -> Result<()>
+    pub fn verify<C>(&self, circuit: &C) -> Result<()>
     where
         C: FancyCircuit<VerifierTraverser<P>, Input = ()>,
     {
-        let mut transcript = transcript::Transcript::from(transcript);
+        let mut transcript = Transcript::new();
         transcript.append_public_values::<P>();
+        // TODO: Replace these placeholders with hashes of the circuit and its public inputs.
+        let circuit_hash = [0u8; 32];
+        let public_inputs_hash = [0u8; 32];
+        transcript.append_circuit_hashes(&circuit_hash, &public_inputs_hash);
 
         let t = std::time::Instant::now();
         // Reconstruct VOLEs and update transcript with any necessary components.
-        let reconstructed_voles = VoleV::reconstruct(
+        let reconstructed_voles = VoleVerifier::reconstruct(
             &self.partial_decommitment,
             &self.decommitment_challenge,
-            transcript.as_mut(),
+            &mut transcript,
         );
         self.validate_proof(&reconstructed_voles)?;
-        log::info!("1: VoleV::reconstruct: {:?}", t.elapsed());
+        log::info!("1: VoleVerifier::reconstruct: {:?}", t.elapsed());
 
         // Add `d` to transcript and generate challenges for each polynomial
         let t = std::time::Instant::now();
@@ -302,11 +281,6 @@ where
         log::info!("2: append_witness_commitment {:?}", t.elapsed());
 
         let t = std::time::Instant::now();
-        // TODO:
-        // The hashing of u~ and hV is done in the Vole generation. In order to do it here we have to change the interface of VoleP to expose these fields.
-        // Add u~ from the proof into the transcript here instead of in the vole part.
-        // Add hV (from VOLE) to the transcript here instead of in the vole part.
-
         // TODO: Should we be doing something with these challenges?
         let chi_challenge = transcript.extract_challenge();
         log::info!("3: extract_challenges {:?}", t.elapsed());
@@ -426,11 +400,7 @@ where
     let rng = &mut rng();
 
     let t = std::time::Instant::now();
-    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove_with_circuit(
-        circuit,
-        &mut Transcript::new(b""),
-        rng,
-    );
+    let proof = Proof::<P>::prove_with_circuit(circuit, rng);
     log::info!("Elapsed prover: {:?}", t.elapsed());
 
     log::info!(
@@ -439,7 +409,7 @@ where
     );
 
     let t = std::time::Instant::now();
-    let verif = proof?.verify_with_circuit(circuit, &mut Transcript::new(b""));
+    let verif = proof?.verify_with_circuit(circuit);
     assert!(verif.is_ok());
     log::info!("Elapsed verifier: {:?}", t.elapsed());
 
@@ -450,24 +420,18 @@ where
 pub fn test_circuit<'a, C, P: Params>(circuit: &C, private_input: &'a [F2]) -> Result<()>
 where
     C: FancyCircuit<ProverPreparer<'a>, Input = ()>
-        + FancyCircuit<ProverTraverser<VoleProver<P>, P>, Input = ()>
+        + FancyCircuit<ProverTraverser<P>, Input = ()>
         + FancyCircuit<VerifierTraverser<P>, Input = ()>,
     F2: IsSubFieldOf<FLambda<P>>,
 {
     let rng = &mut rng();
     let t = Instant::now();
-    let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
-        circuit,
-        private_input,
-        None,
-        &mut Transcript::new(b""),
-        rng,
-    )?;
+    let proof = Proof::prove(circuit, private_input, None, rng)?;
     log::info!("Elapsed prover: {:?}", t.elapsed());
     log::info!("proof size estimate: {}", proof.proof_size_estimate());
 
     let t = Instant::now();
-    proof.verify(circuit, &mut Transcript::new(b""))?;
+    proof.verify(circuit)?;
     log::info!("Elapsed verifier: {:?}", t.elapsed());
     Ok(())
 }
@@ -477,7 +441,6 @@ mod tests {
     use crate::parameters::{Binary128Bit, Binary256Bit, FLambda, Params};
 
     use fancy_traits::{Circuit as FancyCircuit, FancyBinary, FancyHigherDegree};
-    use merlin::Transcript;
     use rand::rng;
     use std::io::Write;
     use std::{fs::File, io::Cursor};
@@ -486,27 +449,16 @@ mod tests {
     use swanky_field_traits::{FiniteRing, IsSubFieldOf};
     use tempfile::tempdir;
 
-    use crate::{
-        circuit::load_circuit_prover,
-        vole::functionality::{VoleProver, VoleVerifier},
-        vole::insecure::{InsecureCommitments, InsecureVole},
-    };
+    use crate::circuit::{load_circuit_from_strings_prover, load_circuit_prover};
+    use hybrid_array::Array;
 
     use super::{Circuit, Proof};
-
-    // Get a fresh transcript
-    fn transcript() -> Transcript {
-        Transcript::new(b"basic happy test transcript")
-    }
 
     // Create a proof for the given circuit and input.
     fn create_proof<P: Params>(
         circuit_bytes: &'static str,
         private_input_bytes: &'static str,
-    ) -> Result<(
-        Result<Proof<InsecureVole<P>, InsecureCommitments<P>>>,
-        Circuit,
-    )>
+    ) -> Result<(Result<Proof<P>>, Circuit)>
     where
         F2: IsSubFieldOf<FLambda<P>>,
     {
@@ -520,11 +472,7 @@ mod tests {
         let circuit = load_circuit_prover(&mut circuit_cursor, &private_input_path)?;
         let rng = &mut rng();
 
-        let proof = Proof::<InsecureVole<P>, InsecureCommitments<P>>::prove_with_circuit(
-            &circuit,
-            &mut transcript(),
-            rng,
-        );
+        let proof = Proof::prove_with_circuit(&circuit, rng);
         Ok((proof, circuit))
     }
 
@@ -548,11 +496,7 @@ mod tests {
             @end";
 
         let (proof, mini_circuit) = create_proof::<P>(mini_circuit_bytes, private_input_bytes)?;
-        assert!(
-            proof?
-                .verify_with_circuit(&mini_circuit, &mut transcript())
-                .is_ok()
-        );
+        assert!(proof?.verify_with_circuit(&mini_circuit).is_ok());
 
         Ok(())
     }
@@ -590,16 +534,12 @@ mod tests {
             @end ";
 
         let (proof, small_circuit) = create_proof::<P>(SMALL_CIRCUIT, private_input_bytes)?;
-        assert!(
-            proof?
-                .verify_with_circuit(&small_circuit, &mut transcript())
-                .is_ok()
-        );
+        assert!(proof?.verify_with_circuit(&small_circuit).is_ok());
 
         Ok(())
     }
 
-    fn prover_and_verifier_must_input_the_same_transcript<P: Params>() -> Result<()>
+    fn proof_rejects_modified_witness_commitment<P: Params>() -> Result<()>
     where
         F2: IsSubFieldOf<FLambda<P>>,
     {
@@ -614,19 +554,52 @@ mod tests {
             < 1 >;
         @end ";
 
-        // This uses the output of `transcript()` as-is to prove. This should work
         let (proof, small_circuit) = create_proof::<P>(SMALL_CIRCUIT, private_input_bytes)?;
-        assert!(proof.is_ok());
+        let mut proof = proof?;
+        proof.verify_with_circuit(&small_circuit)?;
 
-        // If we use a different transcript to verify, it'll fail
-        let transcript = &mut transcript();
-        transcript.append_message(b"I am but a simple verifier", b"trying to be secure");
-        assert!(
-            proof?
-                .verify_with_circuit(&small_circuit, transcript)
-                .is_err()
+        // Changing a public commitment must change the verifier's transcript.
+        proof.witness_commitment[0] += swanky_field_binary::F2::ONE;
+        assert!(proof.verify_with_circuit(&small_circuit).is_err());
+
+        Ok(())
+    }
+
+    fn proof_uses_external_randomness<P: Params>() -> Result<()>
+    where
+        F2: IsSubFieldOf<FLambda<P>>,
+    {
+        let private_input = "version 2.0.0;
+            private_input;
+            @type field 2;
+            @begin
+                < 1 >;
+                < 0 >;
+                < 1 >;
+                < 0 >;
+                < 1 >;
+            @end";
+        let circuit = load_circuit_from_strings_prover(SMALL_CIRCUIT, private_input)?;
+        let prove = |rng_seed| {
+            let rng = &mut P::new_prng(&Array::from_fn(|_| rng_seed));
+            Proof::<P>::prove_with_circuit(&circuit, rng)
+        };
+        let first = prove(42)?;
+        let repeated = prove(42)?;
+        let different = prove(43)?;
+
+        assert_eq!(first.witness_commitment, repeated.witness_commitment);
+        assert_eq!(
+            first.decommitment_challenge,
+            repeated.decommitment_challenge
         );
-
+        assert_ne!(
+            first.decommitment_challenge,
+            different.decommitment_challenge
+        );
+        for proof in [&first, &repeated, &different] {
+            proof.verify_with_circuit(&circuit)?;
+        }
         Ok(())
     }
 
@@ -696,19 +669,13 @@ mod tests {
 
         let circuit = HigherDegreeCircuit;
 
-        let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
-            &circuit,
-            &private_input,
-            Some(5),
-            &mut transcript(),
-            rng,
-        )?;
+        let proof = Proof::<P>::prove(&circuit, &private_input, Some(5), rng)?;
 
         // The maximum constraint degree is 4, so pi(t) has degree at most 3 and is sent as 4
         // coefficients.
         assert_eq!(proof.higher_degree_commitment.max_degree(), 4);
 
-        proof.verify(&circuit, &mut transcript())
+        proof.verify(&circuit)
     }
 
     /// The same shape as [`HigherDegreeCircuit`] (same witness count and constraint degree), but
@@ -751,18 +718,12 @@ mod tests {
         let rng = &mut rng();
 
         let circuit = HigherDegreeCircuit;
-        let proof = Proof::<VoleProver<P>, VoleVerifier<P>>::prove(
-            &circuit,
-            &private_input,
-            Some(5),
-            &mut transcript(),
-            rng,
-        )?;
+        let proof = Proof::<P>::prove(&circuit, &private_input, Some(5), rng)?;
 
         let circuit = WrongHigherDegreeCircuit;
         // The wrong circuit has the same transcript footprint, so only the higher degree
         // constraint check (pi(Delta) = q) catches the mismatch.
-        assert!(proof.verify(&circuit, &mut transcript()).is_err());
+        assert!(proof.verify(&circuit).is_err());
 
         Ok(())
     }
@@ -817,17 +778,9 @@ mod tests {
         let small_circuit = load_circuit_prover(small_circuit_text, &private_input_path)?;
         let rng = &mut rng();
 
-        let proof = Proof::<InsecureVole<P>, InsecureCommitments<P>>::prove_with_circuit::<_>(
-            &small_circuit,
-            &mut transcript(),
-            rng,
-        )?;
+        let proof = Proof::<P>::prove_with_circuit(&small_circuit, rng)?;
 
-        assert!(
-            proof
-                .verify_with_circuit(&small_circuit, &mut transcript())
-                .is_ok()
-        );
+        assert!(proof.verify_with_circuit(&small_circuit).is_ok());
 
         Ok(())
     }
@@ -845,8 +798,12 @@ mod tests {
                     super::prove_works_on_slightly_larger_circuit::<$params>()
                 }
                 #[test]
-                fn prover_and_verifier_must_input_the_same_transcript() -> Result<()> {
-                    super::prover_and_verifier_must_input_the_same_transcript::<$params>()
+                fn proof_rejects_modified_witness_commitment() -> Result<()> {
+                    super::proof_rejects_modified_witness_commitment::<$params>()
+                }
+                #[test]
+                fn proof_uses_external_randomness() -> Result<()> {
+                    super::proof_uses_external_randomness::<$params>()
                 }
                 #[test]
                 fn proof_requires_exact_number_of_challenges() -> Result<()> {
