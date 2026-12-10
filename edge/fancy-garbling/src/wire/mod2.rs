@@ -87,7 +87,7 @@ impl From<WireMod2> for U8x16 {
 impl WireLabel<F2> for WireMod2 {
     type Repr = U8x16;
 
-    fn rand_delta<R: CryptoRng>(rng: &mut R) -> Self {
+    fn rand_delta(rng: &mut impl CryptoRng) -> Self {
         let mut w = Self::rand(rng);
         w.0 |= U8x16::set_lo(1);
         w
@@ -97,7 +97,7 @@ impl WireLabel<F2> for WireMod2 {
         F2::from(self.0.extract::<0>() == 1)
     }
 
-    fn rand<R: CryptoRng>(rng: &mut R) -> Self {
+    fn rand(rng: &mut impl CryptoRng) -> Self {
         Self(rng.random())
     }
 
@@ -105,7 +105,7 @@ impl WireLabel<F2> for WireMod2 {
         TweakableCircularCorrelationRobustHash::fixed_key().hash((*self).into(), tweak)
     }
 
-    fn constant<RNG: CryptoRng>(x: F2, delta: Self, rng: &mut RNG) -> (Self, Self) {
+    fn constant(x: F2, delta: Self, rng: &mut impl CryptoRng) -> (Self, Self) {
         let zero = Self::rand(rng);
         let wire = zero + delta * x;
         (zero, wire)

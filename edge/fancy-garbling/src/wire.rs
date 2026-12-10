@@ -63,15 +63,15 @@ pub trait WireLabel<FF: FiniteField>:
     fn color(&self) -> FF;
 
     /// A random `Δ` [`WireLabel`].
-    fn rand_delta<R: CryptoRng>(rng: &mut R) -> Self;
+    fn rand_delta(rng: &mut impl CryptoRng) -> Self;
 
     /// A random [`WireLabel`].
-    fn rand<R: CryptoRng>(rng: &mut R) -> Self;
+    fn rand(rng: &mut impl CryptoRng) -> Self;
 
     /// Computes the hash of the [`WireLabel`].
     fn hash(&self, tweak: u128) -> Self::Repr;
 
     /// Computes a [`WireLabel`] for `x`, returning both the zero
     /// [`WireLabel`] as well as the [`WireLabel`] for `x`.
-    fn constant<RNG: CryptoRng>(x: FF, delta: Self, rng: &mut RNG) -> (Self, Self);
+    fn constant(x: FF, delta: Self, rng: &mut impl CryptoRng) -> (Self, Self);
 }
