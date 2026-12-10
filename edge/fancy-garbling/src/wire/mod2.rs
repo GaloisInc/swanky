@@ -99,8 +99,8 @@ impl WireLabel<F2> for WireMod2 {
         w
     }
 
-    fn color(&self) -> u16 {
-        (self.0.extract::<0>() & 1) as u16
+    fn color(&self) -> F2 {
+        F2::from(self.0.extract::<0>() == 1)
     }
 
     fn rand<R: CryptoRng>(rng: &mut R) -> Self {
@@ -127,8 +127,8 @@ impl BinaryWireLabel for WireMod2 {
         b: Self,
         delta: Self,
     ) -> (Self::GarbledTable, Self) {
-        let a_color = (a.color() as u8).into();
-        let b_color = (b.color() as u8).into();
+        let a_color = (u8::from(a.color())).into();
+        let b_color = (u8::from(b.color())).into();
         let j = tweak(gate_num as u64, 0);
 
         let [a_hash, b_hash, a_plus_one_hash, b_plus_one_hash] =
@@ -148,8 +148,8 @@ impl BinaryWireLabel for WireMod2 {
     }
 
     fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, table: Self::GarbledTable) -> Self {
-        let a_color = (a.color() as u8).into();
-        let b_color = (b.color() as u8).into();
+        let a_color = (u8::from(a.color())).into();
+        let b_color = (u8::from(b.color())).into();
         let j = tweak(gate_num as u64, 0);
 
         let [a_hash, b_hash] = hash_wires([&a, &b], j);

@@ -57,8 +57,10 @@ pub trait WireLabel<FF: FiniteField>:
     /// The serializable representation of a [`WireLabel`].
     type Repr: CanonicalSerialize;
 
-    /// The color digit of the wire.
-    fn color(&self) -> u16;
+    /// The color of the [`WireLabel`].
+    ///
+    /// The color represents the masked value that the wirelabel represents.
+    fn color(&self) -> FF;
 
     /// A random `Δ` [`WireLabel`].
     fn rand_delta<R: CryptoRng>(rng: &mut R) -> Self;
