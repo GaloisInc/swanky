@@ -51,5 +51,5 @@ mod garble;
 mod wire;
 
 pub use crate::garble::{Evaluator, Garbler};
-pub use crate::wire::WireMod2;
+pub use crate::wire::mod2::WireMod2;
 pub use crate::wire::{BinaryWireLabel, WireLabel};

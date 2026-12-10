@@ -6,26 +6,23 @@
 //! wire of the circuit.
 
 use rand::CryptoRng;
-use subtle::ConditionallySelectable;
 use swanky_field_binary::F2;
 use swanky_field_traits::FiniteField;
 use swanky_serialization::CanonicalSerialize;
-
-pub(crate) mod mod2;
-pub use mod2::WireMod2;
 use vectoreyes::array_utils::{ArrayUnrolledOps, UnrollableArraySize};
 
-/// The [`BinaryWireLabel`] provides the subroutines to implement AND gates
-/// for the garbler and evaluator in [`fancy_traits::FancyBinary`].
-pub trait BinaryWireLabel: WireLabel<F2> + ConditionallySelectable {
-    /// The garbled truth table for this [`BinaryWireLabel`].
+pub(crate) mod mod2;
+
+/// This trait provides [`WireLabel`] methods for garbling and evaluating AND
+/// gates.
+pub trait BinaryWireLabel: WireLabel<F2> {
+    /// The garbled truth table.
     type GarbledTable: CanonicalSerialize;
 
     /// Garbles an AND gate given two input wirelabels and the delta wirelabel.
     ///
-    /// This output is a tuple consisting of the garbled table (that should be
-    /// transfered to the evaluator) and the next zero wirelabel for the
-    /// garbler.
+    /// This outputs a tuple consisting of the garbled table and the next zero
+    /// wirelabel for the garbler.
     fn garble_and_gate(
         gate_num: usize,
         a: Self,
@@ -45,6 +42,10 @@ pub trait BinaryWireLabel: WireLabel<F2> + ConditionallySelectable {
 /// by a constant while retaining consistency of the underlying value. They also
 /// have a serializable representation, [`WireLabel::Repr`], that can be used
 /// when transfering a wirelabel over the wire.
+///
+/// This trait assumes a structure on the wirelabels where there's a fixed
+/// $`\Delta`$ wirelabel that is used by the garbler to construct non-zero
+/// wirelabels.
 pub trait WireLabel<FF: FiniteField>:
     Copy
     + core::fmt::Debug
@@ -67,7 +68,7 @@ pub trait WireLabel<FF: FiniteField>:
     /// wirelabel represents.
     fn color(&self) -> FF;
 
-    /// A random `Δ` [`WireLabel`].
+    /// A random $`\Delta`$ [`WireLabel`].
     fn rand_delta(rng: &mut impl CryptoRng) -> Self;
 
     /// A random [`WireLabel`].
