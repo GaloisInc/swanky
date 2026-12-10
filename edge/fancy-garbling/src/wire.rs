@@ -10,6 +10,7 @@ use subtle::ConditionallySelectable;
 use swanky_cr_hash::TweakableCircularCorrelationRobustHash;
 use swanky_field_binary::F2;
 use swanky_field_traits::FiniteField;
+use swanky_serialization::CanonicalSerialize;
 use vectoreyes::U8x16;
 
 pub(crate) mod mod2;
@@ -18,16 +19,23 @@ pub use mod2::WireMod2;
 /// The [`BinaryWireLabel`] provides the subroutines to implement AND gates
 /// for the garbler and evaluator in [`fancy_traits::FancyBinary`].
 pub trait BinaryWireLabel: WireLabel<F2> + ConditionallySelectable {
-    /// Garbles an 'and' gate given two input wires and the delta.
-    ///
-    /// Outputs a tuple consisting of the two gates (that should be transfered to the evaluator)
-    /// and the next wirelabel for the garbler.
-    fn garble_and_gate(gate_num: usize, a: Self, b: Self, delta: Self) -> (U8x16, U8x16, Self);
+    /// The garbled truth table for this [`BinaryWireLabel`].
+    type GarbledTable: CanonicalSerialize;
 
-    /// Evaluates an 'and' gate given two inputs wires and two half-gates from the garbler.
+    /// Garbles an AND gate given two input wirelabels and the delta wirelabel.
     ///
-    /// Outputs C = A & B
-    fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, gate0: U8x16, gate1: U8x16) -> Self;
+    /// This output is a tuple consisting of the garbled table (that should be
+    /// transfered to the evaluator) and the next zero wirelabel for the
+    /// garbler.
+    fn garble_and_gate(
+        gate_num: usize,
+        a: Self,
+        b: Self,
+        delta: Self,
+    ) -> (Self::GarbledTable, Self);
+
+    /// Evaluates an AND gate given two inputs wires and a garbled table.
+    fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, table: Self::GarbledTable) -> Self;
 }
 
 /// A trait that defines a wirelabel as used in garbled circuits.

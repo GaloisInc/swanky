@@ -113,7 +113,14 @@ impl WireLabel<F2> for WireMod2 {
 }
 
 impl BinaryWireLabel for WireMod2 {
-    fn garble_and_gate(gate_num: usize, a: Self, b: Self, delta: Self) -> (U8x16, U8x16, Self) {
+    type GarbledTable = [U8x16; 2];
+
+    fn garble_and_gate(
+        gate_num: usize,
+        a: Self,
+        b: Self,
+        delta: Self,
+    ) -> (Self::GarbledTable, Self) {
         let a_color = (a.color() as u8).into();
         let b_color = (b.color() as u8).into();
         let j = tweak(gate_num as u64, 0);
@@ -131,18 +138,18 @@ impl BinaryWireLabel for WireMod2 {
         let zero = U8x16::conditional_select(&a_hash, &(a_hash ^ gate0), a_color)
             ^ U8x16::conditional_select(&b_hash, &(b_hash ^ gate1 ^ a.to_repr()), b_color);
 
-        (gate0, gate1, Self::from_repr(zero))
+        ([gate0, gate1], Self::from_repr(zero))
     }
 
-    fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, gate0: U8x16, gate1: U8x16) -> Self {
+    fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, table: Self::GarbledTable) -> Self {
         let a_color = (a.color() as u8).into();
         let b_color = (b.color() as u8).into();
         let j = tweak(gate_num as u64, 0);
 
         let [a_hash, b_hash] = hash_wires([&a, &b], j);
 
-        let left = U8x16::conditional_select(&a_hash, &(a_hash ^ gate0), a_color);
-        let right = U8x16::conditional_select(&b_hash, &(b_hash ^ gate1 ^ a.to_repr()), b_color);
+        let left = U8x16::conditional_select(&a_hash, &(a_hash ^ table[0]), a_color);
+        let right = U8x16::conditional_select(&b_hash, &(b_hash ^ table[1] ^ a.to_repr()), b_color);
         Self::from_repr(left ^ right)
     }
 }

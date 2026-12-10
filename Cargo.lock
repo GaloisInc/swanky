@@ -737,6 +737,7 @@ dependencies = [
  "swanky-field-binary",
  "swanky-field-traits",
  "swanky-rng",
+ "swanky-serialization",
  "vectoreyes",
 ]
 
