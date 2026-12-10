@@ -87,7 +87,7 @@ impl WireLabel<F2> for WireMod2 {
     }
 
     fn color(&self) -> F2 {
-        F2::from(self.0.extract::<0>() == 1)
+        F2::from(self.0.extract::<0>() & 1 == 1)
     }
 
     fn rand(rng: &mut impl CryptoRng) -> Self {
