@@ -24,7 +24,7 @@ pub struct GarbledCircuit<W> {
     phantom: PhantomData<W>,
 }
 
-impl<W: WireLabel<F2>> GarbledCircuit<W> {
+impl<W: WireLabel<F2, Repr = U8x16>> GarbledCircuit<W> {
     /// Create a [`GarbledCircuit`] from a vector of garbled rows and constant
     /// wirelabels.
     pub fn new(blocks: Vec<U8x16>) -> Self {

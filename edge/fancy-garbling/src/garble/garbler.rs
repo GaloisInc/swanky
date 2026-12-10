@@ -18,7 +18,7 @@ pub struct Garbler<W, RNG> {
     rng: RNG,
 }
 
-impl<W: WireLabel<F2>, RNG: CryptoRng> Garbler<W, RNG> {
+impl<W: WireLabel<F2, Repr = U8x16>, RNG: CryptoRng> Garbler<W, RNG> {
     /// Create a new [`Garbler`].
     pub fn new(mut rng: RNG) -> Self {
         let delta = W::rand_delta(&mut rng);
@@ -33,7 +33,9 @@ impl<W: WireLabel<F2>, RNG: CryptoRng> Garbler<W, RNG> {
             rng,
         }
     }
+}
 
+impl<W: WireLabel<F2>, RNG: CryptoRng> Garbler<W, RNG> {
     /// The current non-free gate index of the garbling computation.
     fn current_gate(&mut self) -> usize {
         let current = self.current_gate;

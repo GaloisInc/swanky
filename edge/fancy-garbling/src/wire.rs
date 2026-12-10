@@ -7,11 +7,9 @@
 
 use rand::CryptoRng;
 use subtle::ConditionallySelectable;
-use swanky_cr_hash::TweakableCircularCorrelationRobustHash;
 use swanky_field_binary::F2;
 use swanky_field_traits::FiniteField;
 use swanky_serialization::CanonicalSerialize;
-use vectoreyes::U8x16;
 
 pub(crate) mod mod2;
 pub use mod2::WireMod2;
@@ -54,14 +52,17 @@ pub trait WireLabel<FF: FiniteField>:
     + core::ops::Mul<u16, Output = Self>
     + core::ops::MulAssign<u16>
 {
-    /// Converts a [`WireLabel`] into its [`U8x16`] representation.
-    fn to_repr(&self) -> U8x16;
+    /// The serializable representation of a [`WireLabel`].
+    type Repr: CanonicalSerialize;
+
+    /// Converts a [`WireLabel`] into its [`Self::Repr`] representation.
+    fn to_repr(&self) -> Self::Repr;
 
     /// The color digit of the wire.
     fn color(&self) -> u16;
 
-    /// Converts a [`U8x16`] into its [`WireLabel`] representation.
-    fn from_repr(inp: U8x16) -> Self;
+    /// Converts a [`Self::Repr`] into its [`WireLabel`] representation.
+    fn from_repr(repr: Self::Repr) -> Self;
 
     /// A random `Δ` [`WireLabel`].
     fn rand_delta<R: CryptoRng>(rng: &mut R) -> Self;
@@ -70,9 +71,7 @@ pub trait WireLabel<FF: FiniteField>:
     fn rand<R: CryptoRng>(rng: &mut R) -> Self;
 
     /// Computes the hash of the [`WireLabel`].
-    fn hash(&self, tweak: u128) -> U8x16 {
-        TweakableCircularCorrelationRobustHash::fixed_key().hash(self.to_repr(), tweak)
-    }
+    fn hash(&self, tweak: u128) -> Self::Repr;
 
     /// Computes a [`WireLabel`] for `x`, returning both the zero
     /// [`WireLabel`] as well as the [`WireLabel`] for `x`.

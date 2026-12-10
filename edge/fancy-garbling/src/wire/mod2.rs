@@ -83,13 +83,15 @@ impl ConditionallySelectable for WireMod2 {
 }
 
 impl WireLabel<F2> for WireMod2 {
+    type Repr = U8x16;
+
     fn rand_delta<R: CryptoRng>(rng: &mut R) -> Self {
         let mut w = Self::rand(rng);
         w.0 |= U8x16::set_lo(1);
         w
     }
 
-    fn to_repr(&self) -> U8x16 {
+    fn to_repr(&self) -> Self::Repr {
         self.0
     }
 
@@ -97,12 +99,16 @@ impl WireLabel<F2> for WireMod2 {
         (self.0.extract::<0>() & 1) as u16
     }
 
-    fn from_repr(repr: U8x16) -> Self {
+    fn from_repr(repr: Self::Repr) -> Self {
         Self(repr)
     }
 
     fn rand<R: CryptoRng>(rng: &mut R) -> Self {
         Self(rng.random())
+    }
+
+    fn hash(&self, tweak: u128) -> Self::Repr {
+        TweakableCircularCorrelationRobustHash::fixed_key().hash(self.to_repr(), tweak)
     }
 
     fn constant<RNG: CryptoRng>(x: F2, delta: Self, rng: &mut RNG) -> (Self, Self) {
@@ -163,7 +169,10 @@ pub(crate) fn tweak(i: u64, j: u64) -> u128 {
 }
 
 /// Hash a batch of wires, using the same tweak for each wire.
-fn hash_wires<W: WireLabel<F2>, const N: usize>(wires: [&W; N], tweak: u128) -> [U8x16; N]
+fn hash_wires<W: WireLabel<F2, Repr = U8x16>, const N: usize>(
+    wires: [&W; N],
+    tweak: u128,
+) -> [U8x16; N]
 where
     ArrayUnrolledOps: UnrollableArraySize<N>,
 {

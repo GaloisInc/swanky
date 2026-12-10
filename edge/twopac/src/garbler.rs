@@ -8,6 +8,7 @@ use swanky_field_binary::F2;
 use swanky_field_traits::FiniteRing;
 use swanky_ot_traits::{ObliviousTransfer, Sender};
 use swanky_party::{either::PartyEither, private::PartyPrivate, ty_eq::Witness};
+use vectoreyes::U8x16;
 
 /// Semi-honest garbler.
 pub struct Garbler<W, OT, RNG> {
@@ -16,8 +17,11 @@ pub struct Garbler<W, OT, RNG> {
     rng: RNG,
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
-    Garbler<W, OT, RNG>
+impl<
+    W: WireLabel<F2, Repr = U8x16>,
+    OT: ObliviousTransfer<Sender> + SemiHonest,
+    RNG: CryptoRng + SeedableRng,
+> Garbler<W, OT, RNG>
 {
     /// Make a new `Garbler`.
     pub fn new(channel: &mut Channel, mut rng: RNG) -> Result<Self> {
@@ -67,8 +71,8 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRn
     }
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng> FancyReceive<F2>
-    for Garbler<W, OT, RNG>
+impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng>
+    FancyReceive<F2> for Garbler<W, OT, RNG>
 {
     fn receive_many(&mut self, n: usize, channel: &mut Channel) -> Result<Vec<W>> {
         let mut wires = Vec::with_capacity(n);

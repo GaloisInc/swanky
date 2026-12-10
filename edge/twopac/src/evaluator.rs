@@ -16,7 +16,7 @@ pub struct Evaluator<W, OT, RNG> {
     rng: RNG,
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>
+impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>
     Evaluator<W, OT, RNG>
 {
     /// Make a new `Evaluator`.
@@ -81,8 +81,8 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: Crypto
     }
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng> FancyEncode<F2>
-    for Evaluator<W, OT, RNG>
+impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>
+    FancyEncode<F2> for Evaluator<W, OT, RNG>
 {
     /// Perform OT and obtain wires for the evaluator's inputs.
     fn encode_many(&mut self, inputs: &[F2], channel: &mut Channel) -> Result<Vec<W>> {
@@ -93,8 +93,8 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: Crypto
     }
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng> FancyOutput<F2>
-    for Evaluator<W, OT, RNG>
+impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>
+    FancyOutput<F2> for Evaluator<W, OT, RNG>
 {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
         self.evaluator.output(x, channel)

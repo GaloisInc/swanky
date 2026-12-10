@@ -45,11 +45,12 @@ mod nonstreaming {
     use fancy_traits::{CircuitInputMapper, CircuitOutputMapper};
     use swanky_field_binary::F2;
     use swanky_rng::SwankyRng;
+    use vectoreyes::U8x16;
 
     // Check that non-streaming evaluation of a circuit execution equals the
     // dummy evaluation of the same function.
     fn garble_test_helper<
-        W: WireLabel<F2>,
+        W: WireLabel<F2, Repr = U8x16>,
         Ex: CircuitInputMapper<Dummy>
             + CircuitOutputMapper<Dummy>
             + CircuitInputMapper<Garbler<W, SwankyRng>>
@@ -93,11 +94,12 @@ mod streaming {
     use fancy_traits::{FancyEncode, FancyOutput, FancyReceive};
     use swanky_field_binary::F2;
     use swanky_rng::SwankyRng;
+    use vectoreyes::U8x16;
 
     // Check that streaming evaluation of a circuit execution equals the dummy
     // evaluation of the same function.
     fn streaming_test_helper<
-        W: WireLabel<F2> + Send,
+        W: WireLabel<F2, Repr = U8x16> + Send,
         Ex: CircuitInputMapper<Dummy>
             + CircuitOutputMapper<Dummy>
             + CircuitInputMapper<Garbler<W, SwankyRng>>

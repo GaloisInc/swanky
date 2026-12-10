@@ -20,7 +20,7 @@ pub struct Evaluator<W> {
     current_gate: usize,
 }
 
-impl<W: WireLabel<F2>> Evaluator<W> {
+impl<W: WireLabel<F2, Repr = U8x16>> Evaluator<W> {
     /// Create a new [`Evaluator`].
     pub fn new() -> Self {
         // We set the constant `1` wirelabel to simply be `1`.
@@ -30,7 +30,9 @@ impl<W: WireLabel<F2>> Evaluator<W> {
             current_gate: 0,
         }
     }
+}
 
+impl<W: WireLabel<F2>> Evaluator<W> {
     /// The current non-free gate index of the garbling computation.
     fn current_gate(&mut self) -> usize {
         let current = self.current_gate;
@@ -39,7 +41,7 @@ impl<W: WireLabel<F2>> Evaluator<W> {
     }
 }
 
-impl<W: WireLabel<F2>> Default for Evaluator<W> {
+impl<W: WireLabel<F2, Repr = U8x16>> Default for Evaluator<W> {
     fn default() -> Self {
         Self::new()
     }
@@ -87,7 +89,7 @@ impl<W: WireLabel<F2>> FancyReceive<F2> for Evaluator<W> {
     }
 }
 
-impl<W: WireLabel<F2>> FancyOutput<F2> for Evaluator<W> {
+impl<W: WireLabel<F2, Repr = U8x16>> FancyOutput<F2> for Evaluator<W> {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
         let i = self.current_gate() as u64;
 
