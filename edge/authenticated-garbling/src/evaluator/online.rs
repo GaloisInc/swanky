@@ -193,10 +193,8 @@ impl<'a, C> FancyBinary for EvaluatorOnline<'a, C> {
         // This is the value: Gate_1 = Gate_{γ,1} + M[s_α]
         let gate1 = gate_c1 ^ la.auth_share().mac();
 
-        // This is the value H(L_{α, z_α + λ_α}, γ)
-        let h_la = la.wire_label().hash(index as u128);
-        // This is the value H(L_{β, z_β + λ_β}, γ)
-        let h_lb = lb.wire_label().hash(index as u128);
+        // These are the values H(L_{α, z_α + λ_α}, γ) and H(L_{β, z_β + λ_β}, γ);
+        let [h_la, h_lb] = WireMod2::hash([la.wire_label(), lb.wire_label()], index as u128);
 
         // z'α := z_α + λ_α, where z_α is the actual wire value of the input
         // wire with label L_α and λ_α is the mask of that value

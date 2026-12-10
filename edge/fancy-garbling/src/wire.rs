@@ -13,6 +13,7 @@ use swanky_serialization::CanonicalSerialize;
 
 pub(crate) mod mod2;
 pub use mod2::WireMod2;
+use vectoreyes::array_utils::{ArrayUnrolledOps, UnrollableArraySize};
 
 /// The [`BinaryWireLabel`] provides the subroutines to implement AND gates
 /// for the garbler and evaluator in [`fancy_traits::FancyBinary`].
@@ -72,8 +73,10 @@ pub trait WireLabel<FF: FiniteField>:
     /// A random [`WireLabel`].
     fn rand(rng: &mut impl CryptoRng) -> Self;
 
-    /// The hash of a [`WireLabel`].
-    fn hash(self, tweak: u128) -> Self::Repr;
+    /// Hash a batch of [`WireLabel`]s, using the same tweak for each wire.
+    fn hash<const N: usize>(inputs: [Self; N], tweak: u128) -> [Self::Repr; N]
+    where
+        ArrayUnrolledOps: UnrollableArraySize<N>;
 
     /// A [`WireLabel`] for `x`, returning both the zero [`WireLabel`] and the
     /// [`WireLabel`] for `x`.

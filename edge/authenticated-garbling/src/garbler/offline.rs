@@ -194,14 +194,9 @@ impl<'a, C> FancyBinary for GarblerOffline<'a, C> {
 
         // Hash l0 and l1 from both inputs and use the current index as a tweak
         //
-        // This is H(L_{α,0}, γ) in the paper
-        let h_la0 = la0.wirelabel().hash(index as u128);
-        // This is H(L_{β,0}, γ) in the paper
-        let h_lb0 = lb0.wirelabel().hash(index as u128);
-        // This is H(L_{α,1}, γ) in the paper
-        let h_la1 = la1.hash(index as u128);
-        // This is H(L_{β,1}, γ) in the paper
-        let h_lb1 = lb1.hash(index as u128);
+        // These are H(L_{α,0}, γ), H(L_{β,0}, γ), H(L_{α,1}, γ), H(L_{β,1}, γ) in the paper
+        let [h_la0, h_lb0, h_la1, h_lb1] =
+            WireMod2::hash([la0.wirelabel(), lb0.wirelabel(), la1, lb1], index as u128);
 
         // Extract the share keys for the inputs, the current gate share, and the and triple
         // This is K[s_α] in the paper

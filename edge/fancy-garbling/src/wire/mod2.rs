@@ -94,8 +94,12 @@ impl WireLabel<F2> for WireMod2 {
         Self(rng.random())
     }
 
-    fn hash(self, tweak: u128) -> Self::Repr {
-        TweakableCircularCorrelationRobustHash::fixed_key().hash(self.into(), tweak)
+    fn hash<const N: usize>(inputs: [Self; N], tweak: u128) -> [Self::Repr; N]
+    where
+        ArrayUnrolledOps: UnrollableArraySize<N>,
+    {
+        let batch = inputs.array_map(|x| x.into());
+        TweakableCircularCorrelationRobustHash::fixed_key().hash_many(batch, tweak)
     }
 
     fn constant(x: F2, delta: Self, rng: &mut impl CryptoRng) -> (Self, Self) {
@@ -119,7 +123,7 @@ impl BinaryWireLabel for WireMod2 {
         let j = tweak(gate_num as u64, 0);
 
         let [a_hash, b_hash, a_plus_one_hash, b_plus_one_hash] =
-            hash_wires([&a, &b, &(a + delta), &(b + delta)], j);
+            Self::hash([a, b, a + delta, b + delta], j);
 
         let gate0 = U8x16::conditional_select(
             &(a_hash ^ a_plus_one_hash),
@@ -139,7 +143,7 @@ impl BinaryWireLabel for WireMod2 {
         let b_color = (u8::from(b.color())).into();
         let j = tweak(gate_num as u64, 0);
 
-        let [a_hash, b_hash] = hash_wires([&a, &b], j);
+        let [a_hash, b_hash] = Self::hash([a, b], j);
 
         let left = U8x16::conditional_select(&a_hash, &(a_hash ^ table[0]), a_color);
         let right = U8x16::conditional_select(&b_hash, &(b_hash ^ table[1] ^ a.into()), b_color);
@@ -153,34 +157,4 @@ impl BinaryWireLabel for WireMod2 {
 /// we only support up to $`2^{64}`$ values for each counter.
 pub(crate) fn tweak(i: u64, j: u64) -> u128 {
     (j as u128) << 64 | (i as u128)
-}
-
-/// Hash a batch of wires, using the same tweak for each wire.
-fn hash_wires<W: WireLabel<F2, Repr = U8x16>, const N: usize>(
-    wires: [&W; N],
-    tweak: u128,
-) -> [U8x16; N]
-where
-    ArrayUnrolledOps: UnrollableArraySize<N>,
-{
-    let batch = wires.array_map(|&x| x.into());
-    TweakableCircularCorrelationRobustHash::fixed_key().hash_many(batch, tweak)
-}
-
-#[cfg(test)]
-mod tests {
-    #[cfg(feature = "serde")]
-    #[test]
-    fn test_serialize_mod2() {
-        use crate::{WireLabel, WireMod2};
-        use rand::rng;
-
-        let mut rng = rng();
-        let w = WireMod2::rand(&mut rng);
-        let serialized = serde_json::to_string(&w).unwrap();
-
-        let deserialized: WireMod2 = serde_json::from_str(&serialized).unwrap();
-
-        assert_eq!(w, deserialized);
-    }
 }

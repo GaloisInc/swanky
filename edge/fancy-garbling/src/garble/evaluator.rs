@@ -93,8 +93,8 @@ impl<W: WireLabel<F2, Repr = U8x16>> FancyOutput<F2> for Evaluator<W> {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
         let i = self.current_gate() as u64;
 
-        let hashed_zero = x.hash(tweak(i, 0));
-        let hashed_one = x.hash(tweak(i, 1));
+        let hashed_zero = W::hash([*x], tweak(i, 0))[0];
+        let hashed_one = W::hash([*x], tweak(i, 1))[0];
 
         let zero = channel.read::<U8x16>()?;
         let one = channel.read::<U8x16>()?;
