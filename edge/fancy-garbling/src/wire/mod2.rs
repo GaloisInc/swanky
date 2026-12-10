@@ -32,23 +32,16 @@ impl core::ops::AddAssign for WireMod2 {
 impl core::ops::Sub for WireMod2 {
     type Output = Self;
 
+    #[allow(clippy::suspicious_arithmetic_impl)]
     fn sub(self, rhs: Self) -> Self::Output {
-        self + -rhs
+        Self(self.0 ^ rhs.0)
     }
 }
 
 impl core::ops::SubAssign for WireMod2 {
+    #[allow(clippy::suspicious_op_assign_impl)]
     fn sub_assign(&mut self, rhs: Self) {
-        *self = *self - rhs;
-    }
-}
-
-impl core::ops::Neg for WireMod2 {
-    type Output = Self;
-
-    fn neg(self) -> Self::Output {
-        // Do nothing. Additive inverse is a no-op for mod 2.
-        self
+        self.0 ^= rhs.0;
     }
 }
 

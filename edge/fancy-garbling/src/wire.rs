@@ -48,7 +48,6 @@ pub trait WireLabel<FF: FiniteField>:
     + core::ops::AddAssign
     + core::ops::Sub<Output = Self>
     + core::ops::SubAssign
-    + core::ops::Neg<Output = Self>
     + core::ops::Mul<FF, Output = Self>
     + core::ops::MulAssign<FF>
     + Into<Self::Repr>
