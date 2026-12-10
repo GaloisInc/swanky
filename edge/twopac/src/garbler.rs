@@ -5,7 +5,6 @@ use swanky_adversary::SemiHonest;
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr};
 use swanky_field_binary::F2;
-use swanky_field_traits::FiniteRing;
 use swanky_ot_traits::{ObliviousTransfer, Sender};
 use swanky_party::{either::PartyEither, private::PartyPrivate, ty_eq::Witness};
 use vectoreyes::U8x16;
@@ -75,15 +74,14 @@ impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Sender> + SemiHonest,
     FancyReceive<F2> for Garbler<W, OT, RNG>
 {
     fn receive_many(&mut self, n: usize, channel: &mut Channel) -> Result<Vec<W>> {
-        let mut wires = Vec::with_capacity(n);
-        let mut inputs = Vec::with_capacity(n);
-
-        for _ in 0..n {
-            let delta = self.garbler.delta();
-            let (zero, one) = W::constant(F2::ONE, delta, &mut self.rng);
-            wires.push(zero);
-            inputs.push([zero.into(), one.into()]);
-        }
+        let zeros = self.garbler.zeros(n);
+        let inputs = zeros
+            .iter()
+            .map(|&zero| {
+                let one = self.garbler.one(zero);
+                [zero.into(), one.into()]
+            })
+            .collect::<Vec<_>>();
 
         self.ot.ot::<Vec<_>>(
             PartyEither::new(Witness::EQUAL_TYPES, inputs.len()),
@@ -92,7 +90,7 @@ impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Sender> + SemiHonest,
             channel,
             &mut self.rng,
         )?;
-        Ok(wires)
+        Ok(zeros)
     }
 }
 

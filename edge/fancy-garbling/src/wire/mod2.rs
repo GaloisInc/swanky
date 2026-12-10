@@ -101,12 +101,6 @@ impl WireLabel<F2> for WireMod2 {
         let batch = inputs.array_map(|x| x.into());
         TweakableCircularCorrelationRobustHash::fixed_key().hash_many(batch, tweak)
     }
-
-    fn constant(x: F2, delta: Self, rng: &mut impl CryptoRng) -> (Self, Self) {
-        let zero = Self::rand(rng);
-        let wire = zero + delta * x;
-        (zero, wire)
-    }
 }
 
 impl BinaryWireLabel for WireMod2 {

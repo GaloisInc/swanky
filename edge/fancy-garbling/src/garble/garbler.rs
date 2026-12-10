@@ -43,14 +43,20 @@ impl<W: WireLabel<F2>, RNG: CryptoRng> Garbler<W, RNG> {
         current
     }
 
-    /// The `Δ` wirelabel.
-    pub fn delta(&self) -> W {
+    /// The $`\Delta`$ wirelabel.
+    pub(crate) fn delta(&self) -> W {
         self.delta
     }
 
-    /// A fresh random zero wirelabel.
-    pub(crate) fn encode_zero(&mut self) -> W {
-        W::rand(&mut self.rng)
+    /// Create `n` random zero wirelabels.
+    pub fn zeros(&mut self, n: usize) -> Vec<W> {
+        (0..n).map(|_| W::rand(&mut self.rng)).collect()
+    }
+
+    /// Create a wirelabel encoding the value one, given a wirelabel encoding
+    /// the value zero.
+    pub fn one(&self, zero: W) -> W {
+        zero + self.delta
     }
 }
 
@@ -90,12 +96,10 @@ impl<W: WireLabel<F2>, RNG> FancyConstant<F2> for Garbler<W, RNG> {
 
 impl<W: WireLabel<F2>, RNG: CryptoRng> FancyEncode<F2> for Garbler<W, RNG> {
     fn encode_many(&mut self, values: &[F2], channel: &mut Channel) -> Result<Vec<Self::Item>> {
-        let mut zeros = Vec::with_capacity(values.len());
-        for &x in values.iter() {
-            let zero = self.encode_zero();
-            let encoded = zero + self.delta * x;
+        let zeros = self.zeros(values.len());
+        for (&x, &zero) in values.iter().zip(zeros.iter()) {
+            let encoded: W = zero + self.delta * x;
             channel.write(&encoded.into())?;
-            zeros.push(zero);
         }
         Ok(zeros)
     }

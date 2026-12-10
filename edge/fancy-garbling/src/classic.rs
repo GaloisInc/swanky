@@ -53,19 +53,17 @@ impl<W: WireLabel<F2, Repr = U8x16>> GarbledCircuit<W> {
         let mut garbler = Garbler::new(rng.fork());
 
         // Produce zero wirelabels for the inputs.
-        let inputs = (0..circuit.ninputs())
-            .map(|_| garbler.encode_zero())
-            .collect::<Vec<_>>();
+        let zeros = garbler.zeros(circuit.ninputs());
 
         let mut channel = GarbledChannel::new_writer(None);
         Channel::with(&mut channel, |channel| {
             // First, garble the circuit.
-            let outputs = circuit.execute(&mut garbler, circuit.map(inputs.clone()), channel)?;
+            let outputs = circuit.execute(&mut garbler, circuit.map(zeros.clone()), channel)?;
             // Next, output the circuit outputs.
             garbler.outputs(&C::flatten(outputs), channel)?;
             Ok(())
         })?;
-        let en = Encoder::new(inputs, garbler.delta());
+        let en = Encoder::new(zeros, garbler.delta());
         let gc = GarbledCircuit::new(channel.finish_writing());
         Ok((en, gc))
     }
@@ -92,15 +90,15 @@ impl<W: WireLabel<F2, Repr = U8x16>> GarbledCircuit<W> {
 #[derive(Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Encoder<W> {
-    inputs: Vec<W>,
+    zeros: Vec<W>,
     delta: W,
 }
 
 impl<W: WireLabel<F2>> Encoder<W> {
-    /// Make a new [`Encoder`] from a vector of zero wirelabels and the `Δ`
+    /// Make a new [`Encoder`] from a vector of zero wirelabels and a $`\Delta`$
     /// wirelabel.
-    fn new(inputs: Vec<W>, delta: W) -> Self {
-        Encoder { inputs, delta }
+    fn new(zeros: Vec<W>, delta: W) -> Self {
+        Encoder { zeros, delta }
     }
 
     /// Encode input values into their associated wirelabels.
@@ -109,8 +107,8 @@ impl<W: WireLabel<F2>> Encoder<W> {
     /// This panics if `inputs.len()` does not equal the expected number of
     /// garbler inputs.
     pub fn encode_inputs(&self, inputs: &[F2]) -> Vec<W> {
-        assert_eq!(inputs.len(), self.inputs.len());
-        self.inputs
+        assert_eq!(inputs.len(), self.zeros.len());
+        self.zeros
             .iter()
             .zip(inputs)
             .map(|(&zero, &x)| zero + self.delta * x)

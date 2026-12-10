@@ -78,8 +78,4 @@ pub trait WireLabel<FF: FiniteField>:
     fn hash<const N: usize>(inputs: [Self; N], tweak: u128) -> [Self::Repr; N]
     where
         ArrayUnrolledOps: UnrollableArraySize<N>;
-
-    /// A [`WireLabel`] for `x`, returning both the zero [`WireLabel`] and the
-    /// [`WireLabel`] for `x`.
-    fn constant(x: FF, delta: Self, rng: &mut impl CryptoRng) -> (Self, Self);
 }
