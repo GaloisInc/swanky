@@ -73,7 +73,7 @@ pub trait WireLabel<FF: FiniteField>:
     fn rand(rng: &mut impl CryptoRng) -> Self;
 
     /// The hash of a [`WireLabel`].
-    fn hash(&self, tweak: u128) -> Self::Repr;
+    fn hash(self, tweak: u128) -> Self::Repr;
 
     /// A [`WireLabel`] for `x`, returning both the zero [`WireLabel`] and the
     /// [`WireLabel`] for `x`.

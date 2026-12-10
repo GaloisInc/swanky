@@ -94,8 +94,8 @@ impl WireLabel<F2> for WireMod2 {
         Self(rng.random())
     }
 
-    fn hash(&self, tweak: u128) -> Self::Repr {
-        TweakableCircularCorrelationRobustHash::fixed_key().hash((*self).into(), tweak)
+    fn hash(self, tweak: u128) -> Self::Repr {
+        TweakableCircularCorrelationRobustHash::fixed_key().hash(self.into(), tweak)
     }
 
     fn constant(x: F2, delta: Self, rng: &mut impl CryptoRng) -> (Self, Self) {
