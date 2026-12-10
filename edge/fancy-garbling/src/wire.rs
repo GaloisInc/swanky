@@ -39,7 +39,11 @@ pub trait BinaryWireLabel: WireLabel<F2> + ConditionallySelectable {
 /// A trait that defines a wirelabel as used in garbled circuits.
 ///
 /// A wirelabel can be thought of as an "opaque" representation of some
-/// underlying value.
+/// underlying [`FiniteField`] value (which can be accessed through
+/// [`WireLabel::color`]). Wirelabels can be added, subtracted, and multiplied
+/// by a constant while retaining consistency of the underlying value. They also
+/// have a serializable representation, [`WireLabel::Repr`], that can be used
+/// when transfering a wirelabel over the wire.
 pub trait WireLabel<FF: FiniteField>:
     Copy
     + core::fmt::Debug
@@ -58,7 +62,8 @@ pub trait WireLabel<FF: FiniteField>:
 
     /// The color of the [`WireLabel`].
     ///
-    /// The color represents the masked value that the wirelabel represents.
+    /// The color represents the underlying (possibly masked) value that the
+    /// wirelabel represents.
     fn color(&self) -> FF;
 
     /// A random `Δ` [`WireLabel`].
@@ -67,10 +72,10 @@ pub trait WireLabel<FF: FiniteField>:
     /// A random [`WireLabel`].
     fn rand(rng: &mut impl CryptoRng) -> Self;
 
-    /// Computes the hash of the [`WireLabel`].
+    /// The hash of a [`WireLabel`].
     fn hash(&self, tweak: u128) -> Self::Repr;
 
-    /// Computes a [`WireLabel`] for `x`, returning both the zero
-    /// [`WireLabel`] as well as the [`WireLabel`] for `x`.
+    /// A [`WireLabel`] for `x`, returning both the zero [`WireLabel`] and the
+    /// [`WireLabel`] for `x`.
     fn constant(x: FF, delta: Self, rng: &mut impl CryptoRng) -> (Self, Self);
 }
