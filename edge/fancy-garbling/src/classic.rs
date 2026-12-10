@@ -113,7 +113,7 @@ impl<W: WireLabel<F2>> Encoder<W> {
         self.inputs
             .iter()
             .zip(inputs)
-            .map(|(zero, x)| *zero + self.delta * (*x).into())
+            .map(|(&zero, &x)| zero + self.delta * x)
             .collect()
     }
 }

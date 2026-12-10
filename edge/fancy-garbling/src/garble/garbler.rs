@@ -91,9 +91,9 @@ impl<W: WireLabel<F2>, RNG> FancyConstant<F2> for Garbler<W, RNG> {
 impl<W: WireLabel<F2>, RNG: CryptoRng> FancyEncode<F2> for Garbler<W, RNG> {
     fn encode_many(&mut self, values: &[F2], channel: &mut Channel) -> Result<Vec<Self::Item>> {
         let mut zeros = Vec::with_capacity(values.len());
-        for x in values.iter() {
+        for &x in values.iter() {
             let zero = self.encode_zero();
-            let encoded = zero + self.delta * (*x).into();
+            let encoded = zero + self.delta * x;
             channel.write(&encoded.into())?;
             zeros.push(zero);
         }

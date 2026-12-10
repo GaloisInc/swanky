@@ -214,13 +214,13 @@ impl<'a, C> FancyBinary for GarblerOffline<'a, C> {
         let key_c_triple = lc_triple.key();
 
         // Compute Δ_rα := Δ x r_α: if r_α is 0, then this value is 0, otherwise its Δ
-        let delta_bit_a = U8x16::from(self.delta * u16::from(la0.auth_share().bit()));
+        let delta_bit_a = U8x16::from(self.delta * la0.auth_share().bit());
         // Compute Δ_rβ := Δ x r_β: if r_β is 0, then this value is 0, otherwise its Δ
-        let delta_bit_b = U8x16::from(self.delta * u16::from(lb0.auth_share().bit()));
+        let delta_bit_b = U8x16::from(self.delta * lb0.auth_share().bit());
         // Compute Δ_rγ := Δ x r_γ: if r_γ is 0, then this value is 0, otherwise its Δ
-        let delta_bit_c = U8x16::from(self.delta * u16::from(lc_share.bit()));
+        let delta_bit_c = U8x16::from(self.delta * lc_share.bit());
         // Compute Δ_r*γ := Δ x r*_γ: if r*_γ is 0, then this value is 0, otherwise its Δ
-        let delta_bit_c_triple = U8x16::from(self.delta * u16::from(lc_triple.bit()));
+        let delta_bit_c_triple = U8x16::from(self.delta * lc_triple.bit());
 
         // Gate_{γ,0} = H(L_{α,0}, γ) + H(L_{α,1}, γ) + K[s_β] + Δ_rβ
         let gate0 = h_la0 ^ h_la1 ^ key_b ^ delta_bit_b;

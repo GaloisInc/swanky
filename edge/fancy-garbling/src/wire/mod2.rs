@@ -52,23 +52,17 @@ impl core::ops::Neg for WireMod2 {
     }
 }
 
-impl core::ops::Mul<u16> for WireMod2 {
+impl core::ops::Mul<F2> for WireMod2 {
     type Output = Self;
 
-    fn mul(self, rhs: u16) -> Self::Output {
-        if rhs == 0 {
-            Self(Default::default())
-        } else {
-            self
-        }
+    fn mul(self, rhs: F2) -> Self::Output {
+        Self::conditional_select(&Default::default(), &self, (u8::from(rhs)).into())
     }
 }
 
-impl core::ops::MulAssign<u16> for WireMod2 {
-    fn mul_assign(&mut self, rhs: u16) {
-        if rhs == 0 {
-            self.0 = Default::default();
-        }
+impl core::ops::MulAssign<F2> for WireMod2 {
+    fn mul_assign(&mut self, rhs: F2) {
+        *self = Self::conditional_select(&Default::default(), self, (u8::from(rhs)).into());
     }
 }
 
@@ -113,7 +107,7 @@ impl WireLabel<F2> for WireMod2 {
 
     fn constant<RNG: CryptoRng>(x: F2, delta: Self, rng: &mut RNG) -> (Self, Self) {
         let zero = Self::rand(rng);
-        let wire = zero + delta * x.into();
+        let wire = zero + delta * x;
         (zero, wire)
     }
 }

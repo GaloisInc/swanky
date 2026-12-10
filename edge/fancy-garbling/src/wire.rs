@@ -38,8 +38,8 @@ pub trait BinaryWireLabel: WireLabel<F2> + ConditionallySelectable {
 
 /// A trait that defines a wirelabel as used in garbled circuits.
 ///
-/// At its core, a [`WireLabel`] is a way of encoding values, and operating on
-/// those encoded values.
+/// A wirelabel can be thought of as an "opaque" representation of some
+/// underlying value.
 pub trait WireLabel<FF: FiniteField>:
     Copy
     + core::fmt::Debug
@@ -49,8 +49,8 @@ pub trait WireLabel<FF: FiniteField>:
     + core::ops::Sub<Output = Self>
     + core::ops::SubAssign
     + core::ops::Neg<Output = Self>
-    + core::ops::Mul<u16, Output = Self>
-    + core::ops::MulAssign<u16>
+    + core::ops::Mul<FF, Output = Self>
+    + core::ops::MulAssign<FF>
     + Into<Self::Repr>
     + From<Self::Repr>
 {
