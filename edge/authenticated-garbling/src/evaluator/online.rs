@@ -62,7 +62,7 @@ impl<'a, C> EvaluatorOnline<'a, C> {
         let num_and_gates = and_auth_shares.len();
         // The constant one wirelabel is set to the value `1`.
         // TODO: Make `const` once `From` is const-compatible.
-        let one = WireMod2::from_repr(U8x16::from(F128b::ONE));
+        let one = WireMod2::from(U8x16::from(F128b::ONE));
         Self {
             circuit,
             delta,
@@ -90,7 +90,7 @@ impl<'a, C> EvaluatorOnline<'a, C> {
         let mut wires: Vec<EvaluatorWire> = Vec::with_capacity(masked_values.len());
         for (masked_value, auth_share) in masked_values.into_iter().zip(auth_shares) {
             // The Evaluator retrieves the wire labels for their own input
-            let wire_label = WireMod2::from_repr(channel.read()?);
+            let wire_label = WireMod2::from(channel.read::<U8x16>()?);
             // The Evaluator constructs authenticated values for all their input wires
             wires.push(EvaluatorWire::new(masked_value, wire_label, auth_share));
         }
@@ -212,7 +212,7 @@ impl<'a, C> FancyBinary for EvaluatorOnline<'a, C> {
         // This is the value (z_α + λ_α)Gate_0
         let gate0_muxed = U8x16::from(la_value * F128b::from(gate0));
         // This is the value (z_β + λ_β)(Gate_1 + L_{α, z_α + λ_α})
-        let gate1_muxed = U8x16::from(lb_value * F128b::from(gate1 ^ la.wire_label().to_repr()));
+        let gate1_muxed = U8x16::from(lb_value * F128b::from(gate1 ^ la.wire_label().into()));
 
         // This the value:
         //  L_{γ, z_γ + λ_γ} := H(L_{α, z_α + λ_α}, γ) + H(L_{β, z_β + λ_β}, γ) + M[s_γ]
@@ -245,7 +245,7 @@ impl<'a, C> FancyBinary for EvaluatorOnline<'a, C> {
 
         Ok(EvaluatorWire::new(
             lc_value,
-            WireMod2::from_repr(lc_label),
+            WireMod2::from(lc_label),
             lc_share,
         ))
     }

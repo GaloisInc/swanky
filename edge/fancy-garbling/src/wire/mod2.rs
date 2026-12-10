@@ -74,11 +74,19 @@ impl core::ops::MulAssign<u16> for WireMod2 {
 
 impl ConditionallySelectable for WireMod2 {
     fn conditional_select(a: &Self, b: &Self, choice: subtle::Choice) -> Self {
-        WireMod2::from_repr(U8x16::conditional_select(
-            &a.to_repr(),
-            &b.to_repr(),
-            choice,
-        ))
+        U8x16::conditional_select(&(*a).into(), &(*b).into(), choice).into()
+    }
+}
+
+impl From<U8x16> for WireMod2 {
+    fn from(value: U8x16) -> Self {
+        Self(value)
+    }
+}
+
+impl From<WireMod2> for U8x16 {
+    fn from(value: WireMod2) -> Self {
+        value.0
     }
 }
 
@@ -91,16 +99,8 @@ impl WireLabel<F2> for WireMod2 {
         w
     }
 
-    fn to_repr(&self) -> Self::Repr {
-        self.0
-    }
-
     fn color(&self) -> u16 {
         (self.0.extract::<0>() & 1) as u16
-    }
-
-    fn from_repr(repr: Self::Repr) -> Self {
-        Self(repr)
     }
 
     fn rand<R: CryptoRng>(rng: &mut R) -> Self {
@@ -108,7 +108,7 @@ impl WireLabel<F2> for WireMod2 {
     }
 
     fn hash(&self, tweak: u128) -> Self::Repr {
-        TweakableCircularCorrelationRobustHash::fixed_key().hash(self.to_repr(), tweak)
+        TweakableCircularCorrelationRobustHash::fixed_key().hash((*self).into(), tweak)
     }
 
     fn constant<RNG: CryptoRng>(x: F2, delta: Self, rng: &mut RNG) -> (Self, Self) {
@@ -136,15 +136,15 @@ impl BinaryWireLabel for WireMod2 {
 
         let gate0 = U8x16::conditional_select(
             &(a_hash ^ a_plus_one_hash),
-            &(a_hash ^ a_plus_one_hash ^ delta.to_repr()),
+            &(a_hash ^ a_plus_one_hash ^ delta.into()),
             b_color,
         );
-        let gate1 = b_hash ^ b_plus_one_hash ^ a.to_repr();
+        let gate1 = b_hash ^ b_plus_one_hash ^ a.into();
 
         let zero = U8x16::conditional_select(&a_hash, &(a_hash ^ gate0), a_color)
-            ^ U8x16::conditional_select(&b_hash, &(b_hash ^ gate1 ^ a.to_repr()), b_color);
+            ^ U8x16::conditional_select(&b_hash, &(b_hash ^ gate1 ^ a.into()), b_color);
 
-        ([gate0, gate1], Self::from_repr(zero))
+        ([gate0, gate1], zero.into())
     }
 
     fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, table: Self::GarbledTable) -> Self {
@@ -155,8 +155,8 @@ impl BinaryWireLabel for WireMod2 {
         let [a_hash, b_hash] = hash_wires([&a, &b], j);
 
         let left = U8x16::conditional_select(&a_hash, &(a_hash ^ table[0]), a_color);
-        let right = U8x16::conditional_select(&b_hash, &(b_hash ^ table[1] ^ a.to_repr()), b_color);
-        Self::from_repr(left ^ right)
+        let right = U8x16::conditional_select(&b_hash, &(b_hash ^ table[1] ^ a.into()), b_color);
+        (left ^ right).into()
     }
 }
 
@@ -176,7 +176,7 @@ fn hash_wires<W: WireLabel<F2, Repr = U8x16>, const N: usize>(
 where
     ArrayUnrolledOps: UnrollableArraySize<N>,
 {
-    let batch = wires.array_map(|x| x.to_repr());
+    let batch = wires.array_map(|&x| x.into());
     TweakableCircularCorrelationRobustHash::fixed_key().hash_many(batch, tweak)
 }
 

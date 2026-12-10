@@ -82,7 +82,7 @@ impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Sender> + SemiHonest,
             let delta = self.garbler.delta();
             let (zero, one) = W::constant(F2::ONE, delta, &mut self.rng);
             wires.push(zero);
-            inputs.push([zero.to_repr(), one.to_repr()]);
+            inputs.push([zero.into(), one.into()]);
         }
 
         self.ot.ot::<Vec<_>>(

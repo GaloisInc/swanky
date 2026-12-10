@@ -24,7 +24,7 @@ impl<W: WireLabel<F2, Repr = U8x16>, RNG: CryptoRng> Garbler<W, RNG> {
         let delta = W::rand_delta(&mut rng);
         // We fix the constant `1` value to `1`, and derive the zero wirelabel
         // as that value XORed with `Δ`.
-        let one = W::from_repr(U8x16::from(1u128));
+        let one = W::from(U8x16::from(1u128));
         let zero = delta + one;
         Garbler {
             zero,
@@ -94,7 +94,7 @@ impl<W: WireLabel<F2>, RNG: CryptoRng> FancyEncode<F2> for Garbler<W, RNG> {
         for x in values.iter() {
             let zero = self.encode_zero();
             let encoded = zero + self.delta * (*x).into();
-            channel.write(&encoded.to_repr())?;
+            channel.write(&encoded.into())?;
             zeros.push(zero);
         }
         Ok(zeros)

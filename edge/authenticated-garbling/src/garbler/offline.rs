@@ -94,8 +94,8 @@ where
 
         Ok(Self {
             circuit,
-            delta: WireMod2::from_repr(delta),
-            zero: WireMod2::from_repr(zero),
+            delta: WireMod2::from(delta),
+            zero: WireMod2::from(zero),
             and_gate_index: 0,
             auth_shares,
             and_auth_shares: VecWrapper::new(and_auth_shares),
@@ -163,7 +163,7 @@ impl<'a, C> Fancy for GarblerOffline<'a, C> {
 
 impl<'a, C> FancyConstant<F2> for GarblerOffline<'a, C> {
     fn constant(&mut self, constant: F2) -> Self::Item {
-        let share = AuthShareGenerator::constant_with_delta(F2::ZERO, self.delta.to_repr());
+        let share = AuthShareGenerator::constant_with_delta(F2::ZERO, self.delta.into());
         let wirelabel = if constant == F2::ONE {
             // `self.zero` corresponds to the zero wirelabel associated with the
             // "one" wirelabel set to `F128b::ONE`.
@@ -214,18 +214,18 @@ impl<'a, C> FancyBinary for GarblerOffline<'a, C> {
         let key_c_triple = lc_triple.key();
 
         // Compute Δ_rα := Δ x r_α: if r_α is 0, then this value is 0, otherwise its Δ
-        let delta_bit_a = U8x16::from(la0.auth_share().bit() * F128b::from(self.delta.to_repr()));
+        let delta_bit_a = U8x16::from(self.delta * u16::from(la0.auth_share().bit()));
         // Compute Δ_rβ := Δ x r_β: if r_β is 0, then this value is 0, otherwise its Δ
-        let delta_bit_b = U8x16::from(lb0.auth_share().bit() * F128b::from(self.delta.to_repr()));
+        let delta_bit_b = U8x16::from(self.delta * u16::from(lb0.auth_share().bit()));
         // Compute Δ_rγ := Δ x r_γ: if r_γ is 0, then this value is 0, otherwise its Δ
-        let delta_bit_c = U8x16::from(lc_share.bit() * F128b::from(self.delta.to_repr()));
+        let delta_bit_c = U8x16::from(self.delta * u16::from(lc_share.bit()));
         // Compute Δ_r*γ := Δ x r*_γ: if r*_γ is 0, then this value is 0, otherwise its Δ
-        let delta_bit_c_triple = U8x16::from(lc_triple.bit() * F128b::from(self.delta.to_repr()));
+        let delta_bit_c_triple = U8x16::from(self.delta * u16::from(lc_triple.bit()));
 
         // Gate_{γ,0} = H(L_{α,0}, γ) + H(L_{α,1}, γ) + K[s_β] + Δ_rβ
         let gate0 = h_la0 ^ h_la1 ^ key_b ^ delta_bit_b;
         // Gate_{γ,1} = H(L_{β,0}, γ) + H(L_{β,1}, γ) + K[s_α] + Δ_rα + L_{α,0}
-        let gate1 = h_lb0 ^ h_lb1 ^ key_a ^ delta_bit_a ^ la0.wirelabel().to_repr();
+        let gate1 = h_lb0 ^ h_lb1 ^ key_a ^ delta_bit_a ^ la0.wirelabel().into();
         // L_{γ,0} = H(L_{α,0}, γ) + H(L_{β,0}, γ) + K[s_γ] + Δ_rγ + K[s*_γ] + Δ_r*γ
         let lc0 = h_la0 ^ h_lb0 ^ key_c ^ delta_bit_c ^ key_c_triple ^ delta_bit_c_triple;
         // b_γ = lsb(L_{γ,0})
@@ -234,7 +234,7 @@ impl<'a, C> FancyBinary for GarblerOffline<'a, C> {
         self.gates.push((gate0, gate1));
         self.gate_bits.push(bit_c);
 
-        Ok(OfflineWire::new(WireMod2::from_repr(lc0), lc_share))
+        Ok(OfflineWire::new(WireMod2::from(lc0), lc_share))
     }
 
     fn xor(&mut self, x: &Self::Item, y: &Self::Item) -> Self::Item {
@@ -246,7 +246,7 @@ impl<'a, C> FancyBinary for GarblerOffline<'a, C> {
 
     fn negate(&mut self, x: &Self::Item) -> Self::Item {
         OfflineWire::new(
-            WireMod2::from_repr(x.wirelabel().to_repr() ^ self.zero.to_repr()),
+            (U8x16::from(x.wirelabel()) ^ self.zero.into()).into(),
             x.auth_share(),
         )
     }

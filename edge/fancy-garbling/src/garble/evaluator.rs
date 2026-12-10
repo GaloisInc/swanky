@@ -24,7 +24,7 @@ impl<W: WireLabel<F2, Repr = U8x16>> Evaluator<W> {
     /// Create a new [`Evaluator`].
     pub fn new() -> Self {
         // We set the constant `1` wirelabel to simply be `1`.
-        let one = W::from_repr(U8x16::from(1u128));
+        let one = W::from(U8x16::from(1u128));
         Self {
             one,
             current_gate: 0,
@@ -83,7 +83,7 @@ impl<W: WireLabel<F2>> FancyReceive<F2> for Evaluator<W> {
         (0..n)
             .map(|_| {
                 let block = channel.read()?;
-                Ok(W::from_repr(block))
+                Ok(W::from(block))
             })
             .collect()
     }

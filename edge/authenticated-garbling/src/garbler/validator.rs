@@ -1,5 +1,5 @@
 use crate::{GarblerOutput, ps::PartyGarbler, vec_wrapper::VecWrapper, wire::ValidatorWire};
-use fancy_garbling::{WireLabel, WireMod2};
+use fancy_garbling::WireMod2;
 use fancy_traits::{CircuitInputMapper, Fancy, FancyBinary, FancyConstant};
 use swanky_authenticated_bits::authshares::{AuthShare, AuthShareGenerator};
 use swanky_channel::Channel;
@@ -49,7 +49,7 @@ impl<'a, C> GarblerValidator<'a, C> {
     }
 
     fn delta(&self) -> U8x16 {
-        self.delta.to_repr()
+        self.delta.into()
     }
 }
 

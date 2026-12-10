@@ -89,7 +89,7 @@ impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Receiver> + SemiHones
         let wires = self
             .run_ot(inputs, channel)
             .wrap_err(ErrorKind::OtherError, "Failed to run oblivious transfer.")?;
-        Ok(wires.into_iter().map(W::from_repr).collect::<Vec<W>>())
+        Ok(wires.into_iter().map(W::from).collect::<Vec<W>>())
     }
 }
 

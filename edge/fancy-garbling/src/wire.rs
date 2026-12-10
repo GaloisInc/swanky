@@ -51,18 +51,14 @@ pub trait WireLabel<FF: FiniteField>:
     + core::ops::Neg<Output = Self>
     + core::ops::Mul<u16, Output = Self>
     + core::ops::MulAssign<u16>
+    + Into<Self::Repr>
+    + From<Self::Repr>
 {
     /// The serializable representation of a [`WireLabel`].
     type Repr: CanonicalSerialize;
 
-    /// Converts a [`WireLabel`] into its [`Self::Repr`] representation.
-    fn to_repr(&self) -> Self::Repr;
-
     /// The color digit of the wire.
     fn color(&self) -> u16;
-
-    /// Converts a [`Self::Repr`] into its [`WireLabel`] representation.
-    fn from_repr(repr: Self::Repr) -> Self;
 
     /// A random `Δ` [`WireLabel`].
     fn rand_delta<R: CryptoRng>(rng: &mut R) -> Self;
