@@ -1,4 +1,4 @@
-use crate::{BinaryWireLabel, WireLabel};
+use crate::wire::{BinaryWireLabel, WireLabel};
 use rand::{CryptoRng, RngExt};
 use subtle::ConditionallySelectable;
 use swanky_cr_hash::TweakableCircularCorrelationRobustHash;

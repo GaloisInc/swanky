@@ -4,7 +4,7 @@ use crate::{
     vec_wrapper::VecWrapper,
     wire::{OfflineWire, ValidatorWire},
 };
-use fancy_garbling::WireMod2;
+use fancy_garbling::wire::WireMod2;
 use fancy_traits::{Fancy, FancyEncode, FancyReceive};
 use swanky_authenticated_bits::authshares::{AuthShare, AuthShareGenerator};
 use swanky_channel::Channel;

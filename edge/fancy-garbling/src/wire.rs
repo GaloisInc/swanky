@@ -11,8 +11,11 @@ use swanky_field_traits::FiniteField;
 use swanky_serialization::CanonicalSerialize;
 use vectoreyes::array_utils::{ArrayUnrolledOps, UnrollableArraySize};
 
-pub(crate) mod mod2;
-pub(crate) mod mod2privacyfree;
+mod mod2;
+mod mod2privacyfree;
+
+pub use mod2::WireMod2;
+pub use mod2privacyfree::WireMod2PrivacyFree;
 
 /// This trait provides [`WireLabel`] methods for garbling and evaluating AND
 /// gates.
@@ -84,9 +87,8 @@ pub trait WireLabel<FF: FiniteField>:
 
 #[cfg(test)]
 mod tests {
+    use crate::wire::{BinaryWireLabel, WireMod2, WireMod2PrivacyFree};
     use swanky_rng::SwankyRng;
-
-    use crate::{BinaryWireLabel, WireMod2, wire::mod2privacyfree::WireMod2PrivacyFree};
 
     fn test_binary_wire_label<W: BinaryWireLabel>() {
         let mut rng = SwankyRng::new();

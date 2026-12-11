@@ -1,3 +1,4 @@
+use crate::wire::{BinaryWireLabel, WireLabel};
 use rand::{CryptoRng, RngExt};
 use subtle::ConditionallySelectable;
 use swanky_cr_hash::TweakableCircularCorrelationRobustHash;
@@ -7,8 +8,7 @@ use vectoreyes::{
     array_utils::{ArrayUnrolledExt, ArrayUnrolledOps, UnrollableArraySize},
 };
 
-use crate::{BinaryWireLabel, WireLabel};
-
+/// A privacy-free version of [`WireMod2`](crate::wire::WireMod2).
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
 pub struct WireMod2PrivacyFree(U8x16);

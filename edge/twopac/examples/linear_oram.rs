@@ -1,7 +1,7 @@
 use clap::Parser;
 use fancy_analyzer::CircuitAnalyzer;
 use fancy_circuits::LinearOram;
-use fancy_garbling::WireMod2;
+use fancy_garbling::wire::WireMod2;
 use fancy_traits::{BinaryEncode, BinaryOutput, BinaryReceive, Circuit};
 use std::time::Instant;
 use swanky_channel::Channel;

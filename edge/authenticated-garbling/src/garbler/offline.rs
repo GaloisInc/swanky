@@ -5,7 +5,7 @@ use crate::ps::PartyGarbler;
 use crate::vec_wrapper::VecWrapper;
 use crate::wire::OfflineWire;
 use fancy_analyzer::CircuitAnalyzer;
-use fancy_garbling::{WireLabel, WireMod2};
+use fancy_garbling::wire::{WireLabel, WireMod2};
 use fancy_traits::CircuitOutputMapper;
 use fancy_traits::FancyConstant;
 use fancy_traits::{CircuitInputMapper, Fancy, FancyBinary};

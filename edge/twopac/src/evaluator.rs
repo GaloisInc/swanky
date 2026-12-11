@@ -1,4 +1,5 @@
-use fancy_garbling::{BinaryWireLabel, Evaluator as Ev, WireLabel};
+use fancy_garbling::Evaluator as Ev;
+use fancy_garbling::wire::{BinaryWireLabel, WireLabel};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyEncode, FancyOutput, FancyReceive};
 use rand::CryptoRng;
 use swanky_adversary::SemiHonest;

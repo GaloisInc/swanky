@@ -1,4 +1,4 @@
-use fancy_garbling::{WireLabel, WireMod2};
+use fancy_garbling::wire::{WireLabel, WireMod2};
 use fancy_traits::{
     CircuitInputMapper, CircuitOutputMapper, Fancy, FancyBinary, FancyConstant, FancyEncode,
     FancyReceive,

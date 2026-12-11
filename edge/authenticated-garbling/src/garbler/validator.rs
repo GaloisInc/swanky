@@ -1,5 +1,5 @@
 use crate::{GarblerOutput, ps::PartyGarbler, vec_wrapper::VecWrapper, wire::ValidatorWire};
-use fancy_garbling::WireMod2;
+use fancy_garbling::wire::WireMod2;
 use fancy_traits::{CircuitInputMapper, Fancy, FancyBinary, FancyConstant};
 use swanky_authenticated_bits::authshares::{AuthShare, AuthShareGenerator};
 use swanky_channel::Channel;

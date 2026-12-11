@@ -1,4 +1,4 @@
-use fancy_garbling::WireMod2;
+use fancy_garbling::wire::WireMod2;
 use fancy_traits::{Circuit, FancyOutput};
 use popsicle::circuit_psi::{
     base_psi::{receiver::OpprfReceiver, sender::OpprfSender},

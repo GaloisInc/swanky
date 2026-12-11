@@ -12,7 +12,7 @@ mod tests {
         },
         psi::circuit_psi::base_psi::{BasePsi, receiver::OpprfReceiver, sender::OpprfSender},
     };
-    use fancy_garbling::WireMod2;
+    use fancy_garbling::wire::WireMod2;
     use rand::{RngExt, SeedableRng};
     use swanky_oprf_kkrt::Block512;
     use swanky_ot_iknp::IKNP;

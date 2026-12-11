@@ -2,7 +2,7 @@ use clap::Parser;
 use core::cmp::{Ordering, max};
 use fancy_analyzer::CircuitAnalyzer;
 use fancy_circuits::Gcd;
-use fancy_garbling::WireMod2;
+use fancy_garbling::wire::WireMod2;
 use fancy_traits::{BinaryEncode, BinaryOutput, BinaryReceive, Circuit};
 use std::time::Instant;
 use swanky_channel::Channel;

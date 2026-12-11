@@ -1,10 +1,8 @@
 //! Provides objects and functions for statically garbling and evaluating a
 //! circuit without streaming.
 
-use crate::{
-    WireLabel,
-    garble::{Evaluator, Garbler},
-};
+use crate::wire::WireLabel;
+use crate::{Evaluator, Garbler};
 use core::marker::PhantomData;
 use fancy_traits::{CircuitInputMapper, CircuitOutputMapper, FancyOutput};
 use rand::{CryptoRng, SeedableRng};

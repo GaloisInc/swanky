@@ -1,4 +1,4 @@
-use crate::{BinaryWireLabel, WireLabel};
+use crate::wire::{BinaryWireLabel, WireLabel};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyOutput, FancyReceive};
 use subtle::{ConstantTimeEq, CtOption};
 use swanky_channel::Channel;

@@ -1,8 +1,8 @@
 use fancy_analyzer::CircuitAnalyzer;
 use fancy_circuits::LinearOram;
 use fancy_garbling::{
-    Evaluator as SemiHonestEvaluator, Garbler as SemiHonestGarbler, WireMod2,
-    classic::GarbledCircuit,
+    Evaluator as SemiHonestEvaluator, Garbler as SemiHonestGarbler, classic::GarbledCircuit,
+    wire::WireMod2,
 };
 use fancy_traits::{
     Circuit, CircuitInputMapper, CircuitOutputMapper, FancyBinary, FancyEncode, FancyOutput,

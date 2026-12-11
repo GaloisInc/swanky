@@ -1,4 +1,4 @@
-use crate::{BinaryWireLabel, WireLabel};
+use crate::wire::{BinaryWireLabel, WireLabel};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyEncode, FancyOutput};
 use rand::CryptoRng;
 use swanky_channel::Channel;

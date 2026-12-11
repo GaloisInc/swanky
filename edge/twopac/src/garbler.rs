@@ -1,4 +1,5 @@
-use fancy_garbling::{BinaryWireLabel, Garbler as Gb, WireLabel};
+use fancy_garbling::Garbler as Gb;
+use fancy_garbling::wire::{BinaryWireLabel, WireLabel};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyEncode, FancyOutput, FancyReceive};
 use rand::{CryptoRng, SeedableRng};
 use swanky_adversary::SemiHonest;

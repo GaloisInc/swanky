@@ -39,7 +39,9 @@ mod helpers {
 
 #[cfg(test)]
 mod nonstreaming {
-    use crate::{Evaluator, Garbler, WireLabel, WireMod2, classic::GarbledCircuit};
+    use crate::classic::GarbledCircuit;
+    use crate::wire::{WireLabel, WireMod2};
+    use crate::{Evaluator, Garbler};
     use fancy_circuits::binary::{TestMul, TestOrMany, TestTwosComplement};
     use fancy_plaintext::Dummy;
     use fancy_traits::{CircuitInputMapper, CircuitOutputMapper};
@@ -87,8 +89,8 @@ mod nonstreaming {
 
 #[cfg(test)]
 mod streaming {
-    use crate::wire::mod2privacyfree::WireMod2PrivacyFree;
-    use crate::{Evaluator, Garbler, WireLabel, WireMod2};
+    use crate::wire::{WireLabel, WireMod2, WireMod2PrivacyFree};
+    use crate::{Evaluator, Garbler};
     use fancy_circuits::binary::{TestMul, TestTwosComplement};
     use fancy_plaintext::Dummy;
     use fancy_traits::{CircuitInputMapper, CircuitOutputMapper};
