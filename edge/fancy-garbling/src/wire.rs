@@ -12,6 +12,7 @@ use swanky_serialization::CanonicalSerialize;
 use vectoreyes::array_utils::{ArrayUnrolledOps, UnrollableArraySize};
 
 pub(crate) mod mod2;
+pub(crate) mod mod2privacyfree;
 
 /// This trait provides [`WireLabel`] methods for garbling and evaluating AND
 /// gates.
@@ -79,4 +80,42 @@ pub trait WireLabel<FF: FiniteField>:
     fn hash<const N: usize>(inputs: [Self; N], tweak: u128) -> [Self::Repr; N]
     where
         ArrayUnrolledOps: UnrollableArraySize<N>;
+}
+
+#[cfg(test)]
+mod tests {
+    use swanky_rng::SwankyRng;
+
+    use crate::{BinaryWireLabel, WireMod2, wire::mod2privacyfree::WireMod2PrivacyFree};
+
+    fn test_binary_wire_label<W: BinaryWireLabel>() {
+        let mut rng = SwankyRng::new();
+        let a = W::rand_zero(&mut rng);
+        let b = W::rand_zero(&mut rng);
+        let delta = W::rand_delta(&mut rng);
+
+        let (table, c) = W::garble_and_gate(0, a, b, delta);
+
+        let c_ = W::evaluate_and_gate(0, a, b, table);
+        assert_eq!(c, c_);
+
+        let c_ = W::evaluate_and_gate(0, a + delta, b, table);
+        assert_eq!(c, c_);
+
+        let c_ = W::evaluate_and_gate(0, a, b + delta, table);
+        assert_eq!(c, c_);
+
+        let c_ = W::evaluate_and_gate(0, a + delta, b + delta, table);
+        assert_eq!(c + delta, c_);
+    }
+
+    #[test]
+    fn wire_mod_2_garbling_works() {
+        test_binary_wire_label::<WireMod2>();
+    }
+
+    #[test]
+    fn wire_mod_2_privacy_free_garbling_works() {
+        test_binary_wire_label::<WireMod2PrivacyFree>();
+    }
 }

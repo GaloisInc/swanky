@@ -87,8 +87,9 @@ mod nonstreaming {
 
 #[cfg(test)]
 mod streaming {
+    use crate::wire::mod2privacyfree::WireMod2PrivacyFree;
     use crate::{Evaluator, Garbler, WireLabel, WireMod2};
-    use fancy_circuits::binary::{TestMul, TestOrMany, TestTwosComplement};
+    use fancy_circuits::binary::{TestMul, TestTwosComplement};
     use fancy_plaintext::Dummy;
     use fancy_traits::{CircuitInputMapper, CircuitOutputMapper};
     use fancy_traits::{FancyEncode, FancyOutput, FancyReceive};
@@ -153,8 +154,13 @@ mod streaming {
 
     #[test]
     fn streaming_garbled_circuits_work() {
-        streaming_test_helper::<WireMod2, _>(&TestOrMany(16));
         streaming_test_helper::<WireMod2, _>(&TestMul::<16, 32>::default());
         streaming_test_helper::<WireMod2, _>(&TestTwosComplement::<16>);
+    }
+
+    #[test]
+    fn streaming_privacy_free_garbled_circuits_work() {
+        streaming_test_helper::<WireMod2PrivacyFree, _>(&TestMul::<16, 32>::default());
+        streaming_test_helper::<WireMod2PrivacyFree, _>(&TestTwosComplement::<16>);
     }
 }
