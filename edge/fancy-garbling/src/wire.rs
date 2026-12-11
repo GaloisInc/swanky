@@ -12,10 +12,7 @@ use swanky_serialization::CanonicalSerialize;
 use vectoreyes::array_utils::{ArrayUnrolledOps, UnrollableArraySize};
 
 mod mod2;
-mod mod2privacyfree;
-
-pub use mod2::WireMod2;
-pub use mod2privacyfree::WireMod2PrivacyFree;
+pub use mod2::{WireMod2, WireMod2PrivacyFree};
 
 /// Methods for garbling and evaluating AND gates.
 ///
