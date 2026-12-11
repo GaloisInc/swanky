@@ -10,7 +10,7 @@ use vectoreyes::{
 
 /// Representation of a `mod-2` wire.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Clone, Copy, Default, Debug, PartialEq)]
 pub struct WireMod2(U8x16);
 
 impl core::ops::Add for WireMod2 {

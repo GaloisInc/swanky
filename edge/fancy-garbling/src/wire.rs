@@ -50,6 +50,7 @@ pub trait WireLabel<FF: FiniteField>:
     Copy
     + core::fmt::Debug
     + core::default::Default
+    + PartialEq
     + core::ops::Add<Output = Self>
     + core::ops::AddAssign
     + core::ops::Sub<Output = Self>
