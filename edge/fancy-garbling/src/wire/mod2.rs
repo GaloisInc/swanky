@@ -114,7 +114,7 @@ impl BinaryWireLabel for WireMod2 {
     ) -> (Self::GarbledTable, Self) {
         let a_color = (u8::from(a.color())).into();
         let b_color = (u8::from(b.color())).into();
-        let j = tweak(gate_num as u64, 0);
+        let j = gate_num as u128;
 
         let [a_hash, b_hash, a_plus_one_hash, b_plus_one_hash] =
             Self::hash([a, b, a + delta, b + delta], j);
@@ -135,7 +135,7 @@ impl BinaryWireLabel for WireMod2 {
     fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, table: Self::GarbledTable) -> Self {
         let a_color = (u8::from(a.color())).into();
         let b_color = (u8::from(b.color())).into();
-        let j = tweak(gate_num as u64, 0);
+        let j = gate_num as u128;
 
         let [a_hash, b_hash] = Self::hash([a, b], j);
 
@@ -143,12 +143,4 @@ impl BinaryWireLabel for WireMod2 {
         let right = U8x16::conditional_select(&b_hash, &(b_hash ^ table[1] ^ a.into()), b_color);
         (left ^ right).into()
     }
-}
-
-/// Compute a hash tweak from two counters.
-///
-/// We use `u64` for the counters here (instead of `u128`) to make it clear that
-/// we only support up to $`2^{64}`$ values for each counter.
-pub(crate) fn tweak(i: u64, j: u64) -> u128 {
-    (j as u128) << 64 | (i as u128)
 }

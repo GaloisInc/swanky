@@ -1,7 +1,4 @@
-use crate::{
-    BinaryWireLabel,
-    wire::{WireLabel, mod2::tweak},
-};
+use crate::{BinaryWireLabel, WireLabel};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyOutput, FancyReceive};
 use subtle::{ConstantTimeEq, CtOption};
 use swanky_channel::Channel;
@@ -91,16 +88,15 @@ impl<W: WireLabel<F2>> FancyReceive<F2> for Evaluator<W> {
 
 impl<W: WireLabel<F2, Repr = U8x16>> FancyOutput<F2> for Evaluator<W> {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
-        let i = self.current_gate() as u64;
+        let i = self.current_gate() as u128;
 
-        let hashed_zero = W::hash([*x], tweak(i, 0))[0];
-        let hashed_one = W::hash([*x], tweak(i, 1))[0];
+        let [hashed] = W::hash([*x], i);
 
         let zero = channel.read::<U8x16>()?;
         let one = channel.read::<U8x16>()?;
 
-        let is_zero = zero.ct_eq(&hashed_zero);
-        let is_one = one.ct_eq(&hashed_one);
+        let is_zero = zero.ct_eq(&hashed);
+        let is_one = one.ct_eq(&hashed);
 
         let result = CtOption::new(F2::ZERO, is_zero)
             .or_else(|| CtOption::new(F2::ONE, is_one))
