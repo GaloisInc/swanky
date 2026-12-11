@@ -87,9 +87,9 @@ impl WireLabel<F2> for WireMod2 {
     type Repr = U8x16;
 
     fn rand_delta(rng: &mut impl CryptoRng) -> Self {
-        let mut w = Self::rand(rng);
-        w.0 |= U8x16::set_lo(1);
-        w
+        let rand = rng.random::<U8x16>();
+        let one = U8x16::from(1u128);
+        Self(rand | one)
     }
 
     fn color(&self) -> F2 {
