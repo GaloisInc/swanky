@@ -44,7 +44,7 @@ pub trait BinaryWireLabel: WireLabel<F2> {
 /// when transfering a wirelabel over the wire.
 ///
 /// This trait assumes a structure on the wirelabels where there's a fixed
-/// $`\Delta`$ wirelabel that is used by the garbler to construct non-zero
+/// $`\Delta`$ wirelabel known to the garbler and used to construct non-zero
 /// wirelabels.
 pub trait WireLabel<FF: FiniteField>:
     Copy
@@ -72,8 +72,8 @@ pub trait WireLabel<FF: FiniteField>:
     /// A random $`\Delta`$ [`WireLabel`].
     fn rand_delta(rng: &mut impl CryptoRng) -> Self;
 
-    /// A random [`WireLabel`].
-    fn rand(rng: &mut impl CryptoRng) -> Self;
+    /// A random zero [`WireLabel`].
+    fn rand_zero(rng: &mut impl CryptoRng) -> Self;
 
     /// Hash a batch of [`WireLabel`]s, using the same tweak for each wire.
     fn hash<const N: usize>(inputs: [Self; N], tweak: u128) -> [Self::Repr; N]

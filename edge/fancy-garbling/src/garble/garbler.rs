@@ -50,7 +50,7 @@ impl<W: WireLabel<F2>, RNG: CryptoRng> Garbler<W, RNG> {
 
     /// Create `n` random zero wirelabels.
     pub fn zeros(&mut self, n: usize) -> Vec<W> {
-        (0..n).map(|_| W::rand(&mut self.rng)).collect()
+        (0..n).map(|_| W::rand_zero(&mut self.rng)).collect()
     }
 
     /// Create a wirelabel encoding the value one, given a wirelabel encoding

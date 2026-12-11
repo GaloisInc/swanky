@@ -90,7 +90,7 @@ impl WireLabel<F2> for WireMod2 {
         F2::from(self.0.extract::<0>() & 1 == 1)
     }
 
-    fn rand(rng: &mut impl CryptoRng) -> Self {
+    fn rand_zero(rng: &mut impl CryptoRng) -> Self {
         Self(rng.random())
     }
 
