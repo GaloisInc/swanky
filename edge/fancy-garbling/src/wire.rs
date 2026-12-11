@@ -2,8 +2,8 @@
 //!
 //! This module contains a [`WireLabel`] trait, alongside various instantiations
 //! of this trait. The [`WireLabel`] trait is the core underlying primitive used
-//! in garbled circuits, and represents an encoding of the value on any given
-//! wire of the circuit.
+//! in garbled circuits, and represents an encoding of a wire value during a
+//! circuit computation.
 
 use rand::CryptoRng;
 use swanky_field_binary::F2;
@@ -17,13 +17,20 @@ mod mod2privacyfree;
 pub use mod2::WireMod2;
 pub use mod2privacyfree::WireMod2PrivacyFree;
 
-/// This trait provides [`WireLabel`] methods for garbling and evaluating AND
-/// gates.
+/// Methods for garbling and evaluating AND gates.
+///
+/// A [`WireLabel`] that implements `BinaryWireLabel` has dedicated methods for
+/// garbling and evaluating AND gates, which can be used by some higher-level
+/// garbler and evaluator when implementing a garbled circuit protocol.
 pub trait BinaryWireLabel: WireLabel<F2> {
     /// The garbled truth table.
+    ///
+    /// This contains a garbled version of the truth table for an AND gate, and
+    /// is used by the evaluator when evaluating an AND gate.
     type GarbledTable: CanonicalSerialize;
 
-    /// Garbles an AND gate given two input wirelabels and the delta wirelabel.
+    /// Garbles an AND gate given two input wirelabels and the $\`Delta`$
+    /// wirelabel.
     ///
     /// This outputs a tuple consisting of the garbled table and the next zero
     /// wirelabel for the garbler.

@@ -8,7 +8,13 @@ use vectoreyes::{
     array_utils::{ArrayUnrolledExt, ArrayUnrolledOps, UnrollableArraySize},
 };
 
-/// Representation of a `mod-2` wire.
+/// A binary wirelabel for standard semi-honest garbled circuits.
+///
+/// This implements the Half-Gates approach[^1], which requires two garbled rows
+/// per AND gate (XOR gates are free).
+///
+/// [^1]: "Two halves make a whole: Reducing data transfer in garbled circuits
+/// using half gates." S. Zahur, M. Rosulek, D. Evans. Eurocrypt 2015.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
 pub struct WireMod2(U8x16);

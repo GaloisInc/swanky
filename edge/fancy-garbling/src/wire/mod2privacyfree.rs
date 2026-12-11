@@ -9,6 +9,12 @@ use vectoreyes::{
 };
 
 /// A privacy-free version of [`WireMod2`](crate::wire::WireMod2).
+///
+/// This implements the privacy-free version of Half-Gates[^1], which requires
+/// one garbled row per AND gate (XOR gates are free).
+///
+/// [^1]: "Two halves make a whole: Reducing data transfer in garbled circuits
+/// using half gates." S. Zahur, M. Rosulek, D. Evans. Eurocrypt 2015.
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Copy, Default, Debug, PartialEq)]
 pub struct WireMod2PrivacyFree(U8x16);
