@@ -93,7 +93,7 @@ if __name__ == "__main__":
                 ]
             )
             env = dict()
-            # env --null is a command which emits b'\0' seperated KEY=VALUE pairs.
+            # env --null is a command which emits b'\0' separated KEY=VALUE pairs.
             for entry in subprocess.check_output(
                 [
                     "nix-shell",
