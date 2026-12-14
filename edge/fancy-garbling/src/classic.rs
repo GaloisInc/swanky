@@ -46,26 +46,9 @@ use vectoreyes::U8x16;
 /// represented as a vector of garbled gates.
 #[derive(Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub struct GarbledCircuit<W> {
-    blocks: Vec<U8x16>,
-    phantom: PhantomData<W>,
-}
+pub struct GarbledCircuit<W: WireLabel<F2>>(Vec<W::Repr>);
 
 impl<W: WireLabel<F2, Repr = U8x16>> GarbledCircuit<W> {
-    /// Create a [`GarbledCircuit`] from a vector of garbled rows and constant
-    /// wirelabels.
-    pub fn new(blocks: Vec<U8x16>) -> Self {
-        GarbledCircuit {
-            blocks,
-            phantom: PhantomData,
-        }
-    }
-
-    /// The number of garbled rows and constant wires in the garbled circuit.
-    pub fn size(&self) -> usize {
-        self.blocks.len()
-    }
-
     /// Garble a circuit.
     ///
     /// This outputs an [`Encoder`] for encoding inputs into their associated
@@ -91,7 +74,7 @@ impl<W: WireLabel<F2, Repr = U8x16>> GarbledCircuit<W> {
             Ok(())
         })?;
         let en = Encoder::new(zeros, garbler.delta());
-        let gc = GarbledCircuit::new(channel.finish_writing());
+        let gc = Self(channel.finish_writing());
         Ok((en, gc))
     }
 
@@ -103,7 +86,7 @@ impl<W: WireLabel<F2, Repr = U8x16>> GarbledCircuit<W> {
         inputs: C::Input,
     ) -> Result<Vec<F2>> {
         let mut evaluator = Evaluator::new();
-        Channel::with(GarbledChannel::from(self.blocks.as_slice()), |channel| {
+        Channel::with(GarbledChannel::from(self.0.as_slice()), |channel| {
             let outputs = circuit.execute(&mut evaluator, inputs, channel)?;
             evaluator
                 .outputs(&C::flatten(outputs), channel)
