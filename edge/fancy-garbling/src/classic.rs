@@ -1,9 +1,38 @@
-//! Provides objects and functions for statically garbling and evaluating a
-//! circuit without streaming.
+//! Types for static garbling.
+//!
+//! By "static garbling", we mean the ability to garble a circuit and output it
+//! as a flat vector of garbled gates. Given this, inputs can then be "encoded"
+//! into their wirelabel representation and the (static) garbled circuit can
+//! be evaluated to produce the associated output values.
+//!
+//! # Example
+//!
+//! The below code statically garbles and evaluates the `Aes128` circuit.
+//! ```
+//! use fancy_garbling::classic::GarbledCircuit;
+//! use fancy_garbling::wire::WireMod2;
+//! use swanky_field_binary::F2;
+//! use swanky_field_traits::FiniteRing;
+//! use swanky_rng::SwankyRng;
+//!
+//! let circuit = fancy_circuits::crypto::aes::Aes128::new();
+//! let (encoder, gc) = GarbledCircuit::<WireMod2>::garble(&circuit, &mut SwankyRng::new())?;
+//! let inputs = encoder.encode_inputs(&[F2::ZERO; 256]);
+//! let key = inputs[..128].try_into().expect("First 128 wirelabels are the key");
+//! let block = inputs[128..].try_into().unwrap("Second 128 wirelabels are the block to encrypt");
+//! let outputs = gc.eval(&circuit, (key, block))?;
+//! assert_eq!(
+//!     outputs
+//!         .into_iter()
+//!         .map(|i| u8::from(i).to_string())
+//!         .collect::<String>(),
+//!     "01100110111010010100101111010100111011111000101000101100001110111000100001001100111110100101100111001010001101000010101100101110"
+//! );
+//! # Ok::<(), swanky_error::Error>(())
+//! ```
 
 use crate::wire::WireLabel;
 use crate::{Evaluator, Garbler};
-use core::marker::PhantomData;
 use fancy_traits::{CircuitInputMapper, CircuitOutputMapper, FancyOutput};
 use rand::{CryptoRng, SeedableRng};
 use swanky_channel::Channel;
@@ -11,10 +40,10 @@ use swanky_error::Result;
 use swanky_field_binary::F2;
 use vectoreyes::U8x16;
 
-/// A garbled circuit.
+/// A static garbled circuit.
 ///
-/// A garbled circuit at its core is just a vector of garbled rows and constant
-/// wirelabels.
+/// See the module-level documentation for details. A static garbled circuit is
+/// represented as a vector of garbled gates.
 #[derive(Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct GarbledCircuit<W> {
@@ -40,7 +69,7 @@ impl<W: WireLabel<F2, Repr = U8x16>> GarbledCircuit<W> {
     /// Garble a circuit.
     ///
     /// This outputs an [`Encoder`] for encoding inputs into their associated
-    /// wirelabels, and the garbled circuit itself.
+    /// wirelabels alongside the [`GarbledCircuit`] itself.
     pub fn garble<
         C: CircuitInputMapper<Garbler<W, RNG>> + CircuitOutputMapper<Garbler<W, RNG>>,
         RNG: CryptoRng + SeedableRng,
@@ -84,7 +113,7 @@ impl<W: WireLabel<F2, Repr = U8x16>> GarbledCircuit<W> {
     }
 }
 
-/// Encoder for input wirelabels.
+/// Encoder for mapping values to their corresponding input wirelabels.
 #[derive(Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct Encoder<W> {
