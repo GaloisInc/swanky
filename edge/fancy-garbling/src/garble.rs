@@ -39,17 +39,20 @@ mod helpers {
 
 #[cfg(test)]
 mod nonstreaming {
-    use crate::{Evaluator, Garbler, WireLabel, WireMod2, classic::GarbledCircuit};
+    use crate::classic::GarbledCircuit;
+    use crate::wire::{WireLabel, WireMod2};
+    use crate::{Evaluator, Garbler};
     use fancy_circuits::binary::{TestMul, TestOrMany, TestTwosComplement};
     use fancy_plaintext::Dummy;
     use fancy_traits::{CircuitInputMapper, CircuitOutputMapper};
     use swanky_field_binary::F2;
     use swanky_rng::SwankyRng;
+    use vectoreyes::U8x16;
 
     // Check that non-streaming evaluation of a circuit execution equals the
     // dummy evaluation of the same function.
     fn garble_test_helper<
-        W: WireLabel<F2>,
+        W: WireLabel<F2, Repr = U8x16>,
         Ex: CircuitInputMapper<Dummy>
             + CircuitOutputMapper<Dummy>
             + CircuitInputMapper<Garbler<W, SwankyRng>>
@@ -86,18 +89,20 @@ mod nonstreaming {
 
 #[cfg(test)]
 mod streaming {
-    use crate::{Evaluator, Garbler, WireLabel, WireMod2};
-    use fancy_circuits::binary::{TestMul, TestOrMany, TestTwosComplement};
+    use crate::wire::{WireLabel, WireMod2, WireMod2PrivacyFree};
+    use crate::{Evaluator, Garbler};
+    use fancy_circuits::binary::{TestMul, TestTwosComplement};
     use fancy_plaintext::Dummy;
     use fancy_traits::{CircuitInputMapper, CircuitOutputMapper};
     use fancy_traits::{FancyEncode, FancyOutput, FancyReceive};
     use swanky_field_binary::F2;
     use swanky_rng::SwankyRng;
+    use vectoreyes::U8x16;
 
     // Check that streaming evaluation of a circuit execution equals the dummy
     // evaluation of the same function.
     fn streaming_test_helper<
-        W: WireLabel<F2> + Send,
+        W: WireLabel<F2, Repr = U8x16> + Send,
         Ex: CircuitInputMapper<Dummy>
             + CircuitOutputMapper<Dummy>
             + CircuitInputMapper<Garbler<W, SwankyRng>>
@@ -151,8 +156,13 @@ mod streaming {
 
     #[test]
     fn streaming_garbled_circuits_work() {
-        streaming_test_helper::<WireMod2, _>(&TestOrMany(16));
         streaming_test_helper::<WireMod2, _>(&TestMul::<16, 32>::default());
         streaming_test_helper::<WireMod2, _>(&TestTwosComplement::<16>);
+    }
+
+    #[test]
+    fn streaming_privacy_free_garbled_circuits_work() {
+        streaming_test_helper::<WireMod2PrivacyFree, _>(&TestMul::<16, 32>::default());
+        streaming_test_helper::<WireMod2PrivacyFree, _>(&TestTwosComplement::<16>);
     }
 }

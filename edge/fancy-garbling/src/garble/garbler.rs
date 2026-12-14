@@ -1,4 +1,4 @@
-use crate::{BinaryWireLabel, WireLabel, wire::mod2::tweak};
+use crate::wire::{BinaryWireLabel, WireLabel};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyEncode, FancyOutput};
 use rand::CryptoRng;
 use swanky_channel::Channel;
@@ -18,13 +18,13 @@ pub struct Garbler<W, RNG> {
     rng: RNG,
 }
 
-impl<W: WireLabel<F2>, RNG: CryptoRng> Garbler<W, RNG> {
+impl<W: WireLabel<F2, Repr = U8x16>, RNG: CryptoRng> Garbler<W, RNG> {
     /// Create a new [`Garbler`].
     pub fn new(mut rng: RNG) -> Self {
         let delta = W::rand_delta(&mut rng);
         // We fix the constant `1` value to `1`, and derive the zero wirelabel
         // as that value XORed with `Δ`.
-        let one = W::from_repr(U8x16::from(1u128));
+        let one = W::from(U8x16::from(1u128));
         let zero = delta + one;
         Garbler {
             zero,
@@ -33,7 +33,9 @@ impl<W: WireLabel<F2>, RNG: CryptoRng> Garbler<W, RNG> {
             rng,
         }
     }
+}
 
+impl<W: WireLabel<F2>, RNG: CryptoRng> Garbler<W, RNG> {
     /// The current non-free gate index of the garbling computation.
     fn current_gate(&mut self) -> usize {
         let current = self.current_gate;
@@ -41,14 +43,20 @@ impl<W: WireLabel<F2>, RNG: CryptoRng> Garbler<W, RNG> {
         current
     }
 
-    /// The `Δ` wirelabel.
-    pub fn delta(&self) -> W {
+    /// The $`\Delta`$ wirelabel.
+    pub(crate) fn delta(&self) -> W {
         self.delta
     }
 
-    /// A fresh random zero wirelabel.
-    pub(crate) fn encode_zero(&mut self) -> W {
-        W::rand(&mut self.rng)
+    /// Create `n` random zero wirelabels.
+    pub fn zeros(&mut self, n: usize) -> Vec<W> {
+        (0..n).map(|_| W::rand_zero(&mut self.rng)).collect()
+    }
+
+    /// Create a wirelabel encoding the value one, given a wirelabel encoding
+    /// the value zero.
+    pub fn one(&self, zero: W) -> W {
+        zero + self.delta
     }
 }
 
@@ -59,9 +67,8 @@ impl<W: WireLabel<F2>, RNG> Fancy for Garbler<W, RNG> {
 impl<W: BinaryWireLabel, RNG: CryptoRng> FancyBinary for Garbler<W, RNG> {
     fn and(&mut self, x: &Self::Item, y: &Self::Item, channel: &mut Channel) -> Result<Self::Item> {
         let gate_num = self.current_gate();
-        let (gate0, gate1, z) = W::garble_and_gate(gate_num, *x, *y, self.delta);
-        channel.write(&gate0)?;
-        channel.write(&gate1)?;
+        let (table, z) = W::garble_and_gate(gate_num, *x, *y, self.delta);
+        channel.write(&table)?;
         Ok(z)
     }
 
@@ -89,12 +96,10 @@ impl<W: WireLabel<F2>, RNG> FancyConstant<F2> for Garbler<W, RNG> {
 
 impl<W: WireLabel<F2>, RNG: CryptoRng> FancyEncode<F2> for Garbler<W, RNG> {
     fn encode_many(&mut self, values: &[F2], channel: &mut Channel) -> Result<Vec<Self::Item>> {
-        let mut zeros = Vec::with_capacity(values.len());
-        for x in values.iter() {
-            let zero = self.encode_zero();
-            let encoded = zero + self.delta * (*x).into();
-            channel.write(&encoded.to_repr())?;
-            zeros.push(zero);
+        let zeros = self.zeros(values.len());
+        for (&x, &zero) in values.iter().zip(zeros.iter()) {
+            let encoded: W = zero + self.delta * x;
+            channel.write(&encoded.into())?;
         }
         Ok(zeros)
     }
@@ -102,9 +107,9 @@ impl<W: WireLabel<F2>, RNG: CryptoRng> FancyEncode<F2> for Garbler<W, RNG> {
 
 impl<W: WireLabel<F2>, RNG: CryptoRng> FancyOutput<F2> for Garbler<W, RNG> {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
-        let i = self.current_gate() as u64;
-        let zero = (*x).hash(tweak(i, 0));
-        let one = (*x + self.delta()).hash(tweak(i, 1));
+        let i = self.current_gate() as u128;
+        let [zero] = W::hash([*x], i);
+        let [one] = W::hash([*x + self.delta()], i);
         channel.write(&zero)?;
         channel.write(&one)?;
         Ok(None)

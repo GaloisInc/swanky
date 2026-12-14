@@ -1,6 +1,6 @@
 use criterion::{Criterion, criterion_group, criterion_main};
 use fancy_circuits::LinearOram;
-use fancy_garbling::{Evaluator, Garbler, WireMod2, classic::GarbledCircuit};
+use fancy_garbling::{Evaluator, Garbler, classic::GarbledCircuit, wire::WireMod2};
 use fancy_traits::{Circuit, CircuitInputMapper, CircuitOutputMapper, FancyBinary};
 use rand::RngExt;
 use std::{hint::black_box, time::Duration};

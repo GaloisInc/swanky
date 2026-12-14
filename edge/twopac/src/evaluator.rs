@@ -1,4 +1,5 @@
-use fancy_garbling::{BinaryWireLabel, Evaluator as Ev, WireLabel};
+use fancy_garbling::Evaluator as Ev;
+use fancy_garbling::wire::{BinaryWireLabel, WireLabel};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyEncode, FancyOutput, FancyReceive};
 use rand::CryptoRng;
 use swanky_adversary::SemiHonest;
@@ -16,7 +17,7 @@ pub struct Evaluator<W, OT, RNG> {
     rng: RNG,
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>
+impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>
     Evaluator<W, OT, RNG>
 {
     /// Make a new `Evaluator`.
@@ -81,20 +82,20 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: Crypto
     }
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng> FancyEncode<F2>
-    for Evaluator<W, OT, RNG>
+impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>
+    FancyEncode<F2> for Evaluator<W, OT, RNG>
 {
     /// Perform OT and obtain wires for the evaluator's inputs.
     fn encode_many(&mut self, inputs: &[F2], channel: &mut Channel) -> Result<Vec<W>> {
         let wires = self
             .run_ot(inputs, channel)
             .wrap_err(ErrorKind::OtherError, "Failed to run oblivious transfer.")?;
-        Ok(wires.into_iter().map(W::from_repr).collect::<Vec<W>>())
+        Ok(wires.into_iter().map(W::from).collect::<Vec<W>>())
     }
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng> FancyOutput<F2>
-    for Evaluator<W, OT, RNG>
+impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Receiver> + SemiHonest, RNG: CryptoRng>
+    FancyOutput<F2> for Evaluator<W, OT, RNG>
 {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
         self.evaluator.output(x, channel)

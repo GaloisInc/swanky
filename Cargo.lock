@@ -727,6 +727,7 @@ dependencies = [
  "fancy-circuits",
  "fancy-plaintext",
  "fancy-traits",
+ "hybrid-array",
  "rand",
  "serde",
  "serde_json",
@@ -737,6 +738,7 @@ dependencies = [
  "swanky-field-binary",
  "swanky-field-traits",
  "swanky-rng",
+ "swanky-serialization",
  "vectoreyes",
 ]
 

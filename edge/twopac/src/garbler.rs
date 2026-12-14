@@ -1,13 +1,14 @@
-use fancy_garbling::{BinaryWireLabel, Garbler as Gb, WireLabel};
+use fancy_garbling::Garbler as Gb;
+use fancy_garbling::wire::{BinaryWireLabel, WireLabel};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyEncode, FancyOutput, FancyReceive};
 use rand::{CryptoRng, SeedableRng};
 use swanky_adversary::SemiHonest;
 use swanky_channel::Channel;
 use swanky_error::{ErrorKind, Result, WrapErr};
 use swanky_field_binary::F2;
-use swanky_field_traits::FiniteRing;
 use swanky_ot_traits::{ObliviousTransfer, Sender};
 use swanky_party::{either::PartyEither, private::PartyPrivate, ty_eq::Witness};
+use vectoreyes::U8x16;
 
 /// Semi-honest garbler.
 pub struct Garbler<W, OT, RNG> {
@@ -16,8 +17,11 @@ pub struct Garbler<W, OT, RNG> {
     rng: RNG,
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng + SeedableRng>
-    Garbler<W, OT, RNG>
+impl<
+    W: WireLabel<F2, Repr = U8x16>,
+    OT: ObliviousTransfer<Sender> + SemiHonest,
+    RNG: CryptoRng + SeedableRng,
+> Garbler<W, OT, RNG>
 {
     /// Make a new `Garbler`.
     pub fn new(channel: &mut Channel, mut rng: RNG) -> Result<Self> {
@@ -67,19 +71,18 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRn
     }
 }
 
-impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng> FancyReceive<F2>
-    for Garbler<W, OT, RNG>
+impl<W: WireLabel<F2, Repr = U8x16>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRng>
+    FancyReceive<F2> for Garbler<W, OT, RNG>
 {
     fn receive_many(&mut self, n: usize, channel: &mut Channel) -> Result<Vec<W>> {
-        let mut wires = Vec::with_capacity(n);
-        let mut inputs = Vec::with_capacity(n);
-
-        for _ in 0..n {
-            let delta = self.garbler.delta();
-            let (zero, one) = W::constant(F2::ONE, delta, &mut self.rng);
-            wires.push(zero);
-            inputs.push([zero.to_repr(), one.to_repr()]);
-        }
+        let zeros = self.garbler.zeros(n);
+        let inputs = zeros
+            .iter()
+            .map(|&zero| {
+                let one = self.garbler.one(zero);
+                [zero.into(), one.into()]
+            })
+            .collect::<Vec<_>>();
 
         self.ot.ot::<Vec<_>>(
             PartyEither::new(Witness::EQUAL_TYPES, inputs.len()),
@@ -88,7 +91,7 @@ impl<W: WireLabel<F2>, OT: ObliviousTransfer<Sender> + SemiHonest, RNG: CryptoRn
             channel,
             &mut self.rng,
         )?;
-        Ok(wires)
+        Ok(zeros)
     }
 }
 

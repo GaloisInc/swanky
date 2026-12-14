@@ -21,6 +21,7 @@ doctest = false
 serde = ["dep:serde", "dep:serde_json"]
 
 [dependencies]
+hybrid-array.workspace = true
 rand.workspace = true
 serde = { workspace = true, features = ["derive"], optional = true }
 serde_json = { workspace = true, optional = true }
@@ -32,6 +33,7 @@ swanky-cr-hash.workspace = true
 swanky-error.workspace = true
 swanky-field-traits.workspace = true
 swanky-field-binary.workspace = true
+swanky-serialization.workspace = true
 vectoreyes.workspace = true
 
 [dev-dependencies]

@@ -139,7 +139,7 @@ mod test {
 
     #[test]
     fn aes_128_gc_eval() {
-        use fancy_garbling::{WireMod2, classic::GarbledCircuit};
+        use fancy_garbling::{classic::GarbledCircuit, wire::WireMod2};
         use swanky_rng::SwankyRng;
 
         let aes = Aes128::new();

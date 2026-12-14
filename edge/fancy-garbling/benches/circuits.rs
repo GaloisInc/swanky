@@ -3,7 +3,7 @@
 use core::time::Duration;
 use criterion::{Criterion, criterion_group, criterion_main};
 use fancy_circuits::crypto::{aes::Aes128, sha::Sha256CompressionFunction};
-use fancy_garbling::{Garbler, WireMod2, classic::GarbledCircuit};
+use fancy_garbling::{Garbler, classic::GarbledCircuit, wire::WireMod2};
 use fancy_traits::CircuitInputMapper;
 use std::hint::black_box;
 use swanky_field_binary::F2;

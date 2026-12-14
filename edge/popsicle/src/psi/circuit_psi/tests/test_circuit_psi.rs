@@ -1,7 +1,7 @@
 //! Testing Circuit Psi on various circuits
 #[cfg(test)]
 mod tests {
-    use fancy_garbling::WireMod2;
+    use fancy_garbling::wire::WireMod2;
     use fancy_traits::{Circuit, FancyOutput};
     use rand::{RngExt, SeedableRng};
     use std::collections::HashSet;

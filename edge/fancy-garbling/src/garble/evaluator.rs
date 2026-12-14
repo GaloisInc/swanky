@@ -1,7 +1,4 @@
-use crate::{
-    BinaryWireLabel,
-    wire::{WireLabel, mod2::tweak},
-};
+use crate::wire::{BinaryWireLabel, WireLabel};
 use fancy_traits::{Fancy, FancyBinary, FancyConstant, FancyOutput, FancyReceive};
 use subtle::{ConstantTimeEq, CtOption};
 use swanky_channel::Channel;
@@ -20,17 +17,19 @@ pub struct Evaluator<W> {
     current_gate: usize,
 }
 
-impl<W: WireLabel<F2>> Evaluator<W> {
+impl<W: WireLabel<F2, Repr = U8x16>> Evaluator<W> {
     /// Create a new [`Evaluator`].
     pub fn new() -> Self {
         // We set the constant `1` wirelabel to simply be `1`.
-        let one = W::from_repr(U8x16::from(1u128));
+        let one = W::from(U8x16::from(1u128));
         Self {
             one,
             current_gate: 0,
         }
     }
+}
 
+impl<W: WireLabel<F2>> Evaluator<W> {
     /// The current non-free gate index of the garbling computation.
     fn current_gate(&mut self) -> usize {
         let current = self.current_gate;
@@ -39,7 +38,7 @@ impl<W: WireLabel<F2>> Evaluator<W> {
     }
 }
 
-impl<W: WireLabel<F2>> Default for Evaluator<W> {
+impl<W: WireLabel<F2, Repr = U8x16>> Default for Evaluator<W> {
     fn default() -> Self {
         Self::new()
     }
@@ -52,9 +51,8 @@ impl<W: WireLabel<F2>> Fancy for Evaluator<W> {
 impl<W: BinaryWireLabel> FancyBinary for Evaluator<W> {
     fn and(&mut self, x: &Self::Item, y: &Self::Item, channel: &mut Channel) -> Result<Self::Item> {
         let gate_num = self.current_gate();
-        let gate0 = channel.read()?;
-        let gate1 = channel.read()?;
-        Ok(W::evaluate_and_gate(gate_num, *x, *y, gate0, gate1))
+        let table = channel.read()?;
+        Ok(W::evaluate_and_gate(gate_num, *x, *y, table))
     }
 
     fn xor(&mut self, x: &Self::Item, y: &Self::Item) -> Self::Item {
@@ -82,24 +80,23 @@ impl<W: WireLabel<F2>> FancyReceive<F2> for Evaluator<W> {
         (0..n)
             .map(|_| {
                 let block = channel.read()?;
-                Ok(W::from_repr(block))
+                Ok(W::from(block))
             })
             .collect()
     }
 }
 
-impl<W: WireLabel<F2>> FancyOutput<F2> for Evaluator<W> {
+impl<W: WireLabel<F2, Repr = U8x16>> FancyOutput<F2> for Evaluator<W> {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
-        let i = self.current_gate() as u64;
+        let i = self.current_gate() as u128;
 
-        let hashed_zero = x.hash(tweak(i, 0));
-        let hashed_one = x.hash(tweak(i, 1));
+        let [hashed] = W::hash([*x], i);
 
         let zero = channel.read::<U8x16>()?;
         let one = channel.read::<U8x16>()?;
 
-        let is_zero = zero.ct_eq(&hashed_zero);
-        let is_one = one.ct_eq(&hashed_one);
+        let is_zero = zero.ct_eq(&hashed);
+        let is_one = one.ct_eq(&hashed);
 
         let result = CtOption::new(F2::ZERO, is_zero)
             .or_else(|| CtOption::new(F2::ONE, is_one))

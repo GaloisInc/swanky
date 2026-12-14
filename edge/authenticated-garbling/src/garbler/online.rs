@@ -4,7 +4,7 @@ use crate::{
     vec_wrapper::VecWrapper,
     wire::{OfflineWire, ValidatorWire},
 };
-use fancy_garbling::{WireLabel, WireMod2};
+use fancy_garbling::wire::WireMod2;
 use fancy_traits::{Fancy, FancyEncode, FancyReceive};
 use swanky_authenticated_bits::authshares::{AuthShare, AuthShareGenerator};
 use swanky_channel::Channel;
@@ -70,17 +70,17 @@ impl<'a, C> GarblerOnline<'a, C> {
                 // Use masked values `x_w + λ_w` and zero wirelabels `L_0` to create
                 // wirelabels `L_{x_w + λ_w}`, and send these to the evaluator.
                 let wirelabel = wire.wirelabel()
-                    + WireMod2::from_repr(U8x16::from(
-                        *masked_value * F128b::from(self.delta.to_repr()),
+                    + WireMod2::from(U8x16::from(
+                        *masked_value * F128b::from(U8x16::from(self.delta)),
                     ));
-                channel.write(&wirelabel.to_repr())?;
+                channel.write(&U8x16::from(wirelabel))?;
                 Ok(ValidatorWire::new(*masked_value, wire.auth_share()))
             })
             .collect()
     }
 
     pub(crate) fn delta(&self) -> U8x16 {
-        self.delta.to_repr()
+        self.delta.into()
     }
 
     /// Finalize the online phase of the computation.

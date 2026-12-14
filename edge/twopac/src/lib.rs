@@ -11,7 +11,7 @@ pub use garbler::Garbler;
 mod tests {
     use super::*;
     use fancy_circuits::{crypto::aes::Aes128, test_circuits::TestAndGate};
-    use fancy_garbling::WireMod2;
+    use fancy_garbling::wire::WireMod2;
     use fancy_plaintext::{Dummy, DummyVal};
     use fancy_traits::{
         Circuit, CircuitInputMapper, CircuitOutputMapper, FancyEncode, FancyOutput, FancyReceive,

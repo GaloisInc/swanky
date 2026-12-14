@@ -1,7 +1,7 @@
 //! Various wirelabel representations used in authenticated garbling.
 
 use crate::{PartyEvaluator, PartyGarbler};
-use fancy_garbling::WireMod2;
+use fancy_garbling::wire::WireMod2;
 use swanky_authenticated_bits::authshares::AuthShare;
 use swanky_field_binary::F2;
 
