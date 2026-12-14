@@ -31,7 +31,7 @@ pub trait Params: Clone + Copy + core::fmt::Debug + Default + 'static {
         + CanonicalSerialize<ByteReprLen = Self::SecurityParamBytes>;
 
     /// The RNG used throughout the protocol.
-    type Prng: CryptoRng + SeedableRng;
+    type Prg: CryptoRng + SeedableRng;
 
     /// The XOF used throughout the protocol.
     type Xof: ExtendableOutput + Default;
@@ -74,11 +74,11 @@ pub trait Params: Clone + Copy + core::fmt::Debug + Default + 'static {
     /// $`r\tau`$: the number of VOLEs used to mask the aggregated commitments.
     type MaskLength: ArraySize;
 
-    /// Construct the [`Params::Prng`] from a seed and an initialization vector.
-    fn new_prng_with_iv(seed: &Array<u8, SecurityParamBytes<Self>>, iv: IV) -> Self::Prng;
+    /// Construct the [`Params::Prg`] from a seed and an initialization vector.
+    fn new_prg_with_iv(seed: &Array<u8, SecurityParamBytes<Self>>, iv: IV) -> Self::Prg;
 
-    /// Construct the [`Params::Prng`] from a seed alone.
-    fn new_prng(seed: &Array<u8, SecurityParamBytes<Self>>) -> Self::Prng;
+    /// Construct the [`Params::Prg`] from a seed alone.
+    fn new_prg(seed: &Array<u8, SecurityParamBytes<Self>>) -> Self::Prg;
 
     /// Homomorphically lift $`\lambda`$ [`F2`] values into a [`Params::FLambda`].
     fn f2_form_superfield(bits: &Array<F2, SecurityParam<Self>>) -> Self::FLambda;
@@ -151,9 +151,6 @@ pub type MaskLength<P> = <P as Params>::MaskLength;
 /// Convenience type to access [`Params::FLambda`].
 pub type FLambda<P> = <P as Params>::FLambda;
 
-/// Convenience type to access [`Params::Prng`].
-pub(crate) type Prng<P> = <P as Params>::Prng;
-
 /// Convenience type to access [`Params::Xof`].
 pub(crate) type Xof<P> = <P as Params>::Xof;
 
@@ -161,7 +158,7 @@ macro_rules! declare_binary_extension_params {
     ( $(#[$doc:meta])*
         $name:ident {
             field = $flambda:ty,
-            prng = $prng:ty,
+            prg = $prg:ty,
             xof = $xof:ty $(,)?
         }
     ) => {
@@ -171,7 +168,7 @@ macro_rules! declare_binary_extension_params {
 
         impl Params for $name {
             type FLambda = $flambda;
-            type Prng = $prng;
+            type Prg = $prg;
             type Xof = $xof;
 
             const CONFIGURATION: &'static str = concat!(
@@ -194,12 +191,12 @@ macro_rules! declare_binary_extension_params {
             type SecurityParamPadded = Sum<Self::SecurityParam, B>;
             type MaskLength = Prod<Self::RepetitionParam, SmallVoleSize>;
 
-            fn new_prng_with_iv(seed: &Array<u8, SecurityParamBytes<Self>>, iv: IV) -> Self::Prng {
-                Self::Prng::from_seed_and_iv(seed.0.into(), u128::from_le_bytes(iv))
+            fn new_prg_with_iv(seed: &Array<u8, SecurityParamBytes<Self>>, iv: IV) -> Self::Prg {
+                Self::Prg::from_seed_and_iv(seed.0.into(), u128::from_le_bytes(iv))
             }
 
-            fn new_prng(seed: &Array<u8, SecurityParamBytes<Self>>) -> Self::Prng {
-                Self::Prng::from_seed(seed.0.into())
+            fn new_prg(seed: &Array<u8, SecurityParamBytes<Self>>) -> Self::Prg {
+                Self::Prg::from_seed(seed.0.into())
             }
 
             fn f2_form_superfield(bits: &Array<F2, SecurityParam<Self>>) -> Self::FLambda {
@@ -248,7 +245,7 @@ declare_binary_extension_params! {
     /// Parameters using a binary extension field and providing 128 bits of security.
     Binary128Bit {
         field = F128b,
-        prng = Aes128Rng,
+        prg = Aes128Rng,
         xof = Shake128,
     }
 }
@@ -257,7 +254,7 @@ declare_binary_extension_params! {
     /// Parameters using a binary extension field and providing 256 bits of security.
     Binary256Bit {
         field = F256b,
-        prng = Aes256Rng,
+        prg = Aes256Rng,
         xof = Shake256,
     }
 }

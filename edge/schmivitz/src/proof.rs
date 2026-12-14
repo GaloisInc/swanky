@@ -581,7 +581,7 @@ mod tests {
             @end";
         let circuit = load_circuit_from_strings_prover(SMALL_CIRCUIT, private_input)?;
         let prove = |rng_seed| {
-            let rng = &mut P::new_prng(&Array::from_fn(|_| rng_seed));
+            let rng = &mut P::new_prg(&Array::from_fn(|_| rng_seed));
             Proof::<P>::prove_with_circuit(&circuit, rng)
         };
         let first = prove(42)?;

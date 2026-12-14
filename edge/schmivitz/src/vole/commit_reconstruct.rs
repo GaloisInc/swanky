@@ -6,7 +6,7 @@ Implementation of algorithms to commit, open and reconstruct VOLEs.
 use crate::parameters::{B, ComBytes, CorrectionsCount, Params, RepetitionParam, SecurityParam};
 use crate::vole::all_but_one_vc::{Decom, Pdecom, commit, open, reconstruct};
 use crate::vole::convert_to_vole::{convert_to_vole_prover, convert_to_vole_verifier};
-use crate::vole::crypto_primitives::{Chall3, Com, H1, IV, Prg, Seed};
+use crate::vole::crypto_primitives::{Chall3, Com, H1, IV, Seed};
 use hybrid_array::Array;
 use hybrid_array::typenum::Unsigned;
 use rand::RngExt;
@@ -101,7 +101,7 @@ impl<P: Params> VoleCommitment<P> {
     /// multithreading to improve performance.
     #[inline(never)]
     pub(crate) fn create(seed: Seed<P>, iv: IV, l_hat: usize) -> Self {
-        let mut rng = Prg::<P>::new(seed, iv);
+        let mut rng = P::new_prg_with_iv(&seed, iv);
         let mut u: Vec<Vec<F2>> = Vec::with_capacity(RepetitionParam::<P>::USIZE);
         let mut v = Vec::with_capacity(RepetitionParam::<P>::USIZE);
         let mut decom: Array<Decom<P>, RepetitionParam<P>> = Default::default();
@@ -395,7 +395,7 @@ mod test {
     use rand::Rng;
 
     fn test_vole_commit_reconstruct<P: Params>() {
-        let rng = &mut P::new_prng(&Array::from_fn(|_| 42));
+        let rng = &mut P::new_prg(&Array::from_fn(|_| 42));
         let mut r = Array::default();
         let mut iv = IV::default();
         rng.fill_bytes(&mut r);

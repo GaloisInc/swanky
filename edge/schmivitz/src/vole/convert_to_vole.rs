@@ -2,7 +2,7 @@
 Convert vector commitments to VOLEs.
 */
 use crate::parameters::Params;
-use crate::vole::crypto_primitives::{IV, Prg, Seed};
+use crate::vole::crypto_primitives::{IV, Seed};
 use rand::RngExt;
 use swanky_field_binary::{F2, F8b};
 
@@ -35,7 +35,7 @@ fn convert_to_vole<P: Params, const IS_PROVER: bool>(
     let mut u_res = Vec::with_capacity(l_hat);
     let mut v_res = Vec::with_capacity(l_hat);
 
-    let mut prgs = seeds.map(|seed| Prg::<P>::new(seed, iv));
+    let mut prgs = seeds.map(|seed| P::new_prg_with_iv(&seed, iv));
 
     // `r` is only the last 2 layers of the original structure from the spec.
     // Only 2 layers are used using a swap operation in the loop.
@@ -115,7 +115,7 @@ fn convert_to_vole_prover_naive<P: Params>(
 
     let mut i = 0u8;
     for seed in seeds {
-        let mut prg = Prg::<P>::new(seed, iv);
+        let mut prg = P::new_prg_with_iv(&seed, iv);
 
         // Generate u64 items to match the use in `convert_to_vole`.
         let randoms = (0..l_hat / 64 + 1)
@@ -179,7 +179,7 @@ fn convert_to_vole_verifier_naive<P: Params>(
 
     for (j, seed) in seeds.into_iter().enumerate() {
         if j != delta as usize {
-            let mut prg = Prg::<P>::new(seed, iv);
+            let mut prg = P::new_prg_with_iv(&seed, iv);
 
             // Generate u64 items to match the use in `convert_to_vole`.
             let randoms = (0..l_hat / 64 + 1)
