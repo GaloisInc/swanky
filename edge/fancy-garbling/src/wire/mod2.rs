@@ -79,32 +79,6 @@ macro_rules! make_wire_mod_2 {
                 value.0
             }
         }
-
-        impl WireLabel<F2> for $name {
-            type Repr = U8x16;
-
-            fn rand_delta(rng: &mut impl CryptoRng) -> Self {
-                let rand = rng.random::<U8x16>();
-                let one = U8x16::from(1u128);
-                Self(rand | one)
-            }
-
-            fn color(&self) -> F2 {
-                F2::from(self.0.extract::<0>() & 1 == 1)
-            }
-
-            fn rand_zero(rng: &mut impl CryptoRng) -> Self {
-                Self(rng.random())
-            }
-
-            fn hash<const N: usize>(inputs: [Self; N], tweak: u128) -> [Self::Repr; N]
-            where
-                ArrayUnrolledOps: UnrollableArraySize<N>,
-            {
-                let batch = inputs.array_map(|x| x.into());
-                TweakableCircularCorrelationRobustHash::fixed_key().hash_many(batch, tweak)
-            }
-        }
     };
 }
 
@@ -120,6 +94,32 @@ macro_rules! make_wire_mod_2 {
 pub struct WireMod2(U8x16);
 
 make_wire_mod_2!(WireMod2);
+
+impl WireLabel<F2> for WireMod2 {
+    type Repr = U8x16;
+
+    fn rand_delta(rng: &mut impl CryptoRng) -> Self {
+        let rand = rng.random::<U8x16>();
+        let one = U8x16::from(1u128);
+        Self(rand | one)
+    }
+
+    fn color(&self) -> F2 {
+        F2::from(self.0.extract::<0>() & 1 == 1)
+    }
+
+    fn rand_zero(rng: &mut impl CryptoRng) -> Self {
+        Self(rng.random())
+    }
+
+    fn hash<const N: usize>(inputs: [Self; N], tweak: u128) -> [Self::Repr; N]
+    where
+        ArrayUnrolledOps: UnrollableArraySize<N>,
+    {
+        let batch = inputs.array_map(|x| x.into());
+        TweakableCircularCorrelationRobustHash::fixed_key().hash_many(batch, tweak)
+    }
+}
 
 impl BinaryWireLabel for WireMod2 {
     type GarbledTable = [U8x16; 2];
@@ -175,6 +175,34 @@ impl BinaryWireLabel for WireMod2 {
 pub struct WireMod2PrivacyFree(U8x16);
 
 make_wire_mod_2!(WireMod2PrivacyFree);
+
+impl WireLabel<F2> for WireMod2PrivacyFree {
+    type Repr = U8x16;
+
+    fn rand_delta(rng: &mut impl CryptoRng) -> Self {
+        let rand = rng.random::<U8x16>();
+        let one = U8x16::from(1u128);
+        Self(rand | one)
+    }
+
+    fn color(&self) -> F2 {
+        F2::from(self.0.extract::<0>() & 1 == 1)
+    }
+
+    fn rand_zero(rng: &mut impl CryptoRng) -> Self {
+        let rand = rng.random::<U8x16>();
+        let zero_mask = U8x16::from(!1u128);
+        Self(rand & zero_mask)
+    }
+
+    fn hash<const N: usize>(inputs: [Self; N], tweak: u128) -> [Self::Repr; N]
+    where
+        ArrayUnrolledOps: UnrollableArraySize<N>,
+    {
+        let batch = inputs.array_map(|x| x.into());
+        TweakableCircularCorrelationRobustHash::fixed_key().hash_many(batch, tweak)
+    }
+}
 
 impl BinaryWireLabel for WireMod2PrivacyFree {
     type GarbledTable = U8x16;
