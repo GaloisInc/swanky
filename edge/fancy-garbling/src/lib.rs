@@ -14,10 +14,11 @@
 //! # Example
 //! The following example garbles and evaluates a 64-bit multiplication circuit.
 //! ```
-//!  use fancy_garbling::{Evaluator, Garbler, WireMod2};
-//!  use fancy_traits::{BinaryEncode, BinaryOutput, BinaryReceive, Circuit};
-//!  use swanky_rng::SwankyRng;
-//!  use rand::{rng, RngExt};
+//! use fancy_garbling::{Evaluator, Garbler};
+//! use fancy_garbling::wire::WireMod2;
+//! use fancy_traits::{BinaryEncode, BinaryOutput, BinaryReceive, Circuit};
+//! use swanky_rng::SwankyRng;
+//! use rand::{rng, RngExt};
 //!
 //! let circuit = fancy_circuits::binary::Mul::<64, 128>::default();
 //! let x = rng().random::<u128>() % (1 << 64);
