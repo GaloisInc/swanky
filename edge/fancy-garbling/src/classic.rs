@@ -19,7 +19,7 @@
 //! let (encoder, gc) = GarbledCircuit::<WireMod2>::garble(&circuit, &mut SwankyRng::new())?;
 //! let inputs = encoder.encode_inputs(&[F2::ZERO; 256]);
 //! let key = inputs[..128].try_into().expect("First 128 wirelabels are the key");
-//! let block = inputs[128..].try_into().unwrap("Second 128 wirelabels are the block to encrypt");
+//! let block = inputs[128..].try_into().expect("Second 128 wirelabels are the block to encrypt");
 //! let outputs = gc.eval(&circuit, (key, block))?;
 //! assert_eq!(
 //!     outputs
