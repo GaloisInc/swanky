@@ -228,7 +228,7 @@ mod tests {
         let secret = vec![F2::ONE, F2::ZERO];
         let secret2 = vec![F2::ZERO, F2::ONE];
         let derive_vole_seed_and_iv = |transcript: &Transcript, secret: &Vec<F2>| {
-            let rng = &mut Binary128Bit::new_prng(&Array::from_fn(|_| 42));
+            let rng = &mut Binary128Bit::new_prg(&Array::from_fn(|_| 42));
             transcript.vole_seed_and_iv::<Binary128Bit>(secret, rng)
         };
 

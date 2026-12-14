@@ -436,7 +436,7 @@ mod test {
     use swanky_serialization::CanonicalSerialize;
 
     fn vole_round_trip_preserves_correlations<P: Params>() {
-        let rng = &mut P::new_prng(&Array::from_fn(|_| 42));
+        let rng = &mut P::new_prg(&Array::from_fn(|_| 42));
         let witness_length = 100;
         let secret = repeat_with(|| F2::random(rng))
             .take(witness_length)

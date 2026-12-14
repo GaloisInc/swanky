@@ -101,7 +101,7 @@ impl<P: Params> VoleCommitment<P> {
     /// multithreading to improve performance.
     #[inline(never)]
     pub(crate) fn create(seed: Seed<P>, iv: IV, l_hat: usize) -> Self {
-        let mut rng = P::new_prng_with_iv(&seed, iv);
+        let mut rng = P::new_prg_with_iv(&seed, iv);
         let mut u: Vec<Vec<F2>> = Vec::with_capacity(RepetitionParam::<P>::USIZE);
         let mut v = Vec::with_capacity(RepetitionParam::<P>::USIZE);
         let mut decom: Array<Decom<P>, RepetitionParam<P>> = Default::default();
@@ -395,7 +395,7 @@ mod test {
     use rand::Rng;
 
     fn test_vole_commit_reconstruct<P: Params>() {
-        let rng = &mut P::new_prng(&Array::from_fn(|_| 42));
+        let rng = &mut P::new_prg(&Array::from_fn(|_| 42));
         let mut r = Array::default();
         let mut iv = IV::default();
         rng.fill_bytes(&mut r);
