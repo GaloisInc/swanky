@@ -21,6 +21,7 @@ doctest = false
 serde = ["dep:serde", "dep:serde_json"]
 
 [dependencies]
+hybrid-array.workspace = true
 rand.workspace = true
 serde = { workspace = true, features = ["derive"], optional = true }
 serde_json = { workspace = true, optional = true }

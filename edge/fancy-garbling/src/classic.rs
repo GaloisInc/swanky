@@ -34,10 +34,12 @@
 use crate::wire::WireLabel;
 use crate::{Evaluator, Garbler};
 use fancy_traits::{CircuitInputMapper, CircuitOutputMapper, FancyOutput};
+use hybrid_array::typenum::Unsigned;
 use rand::{CryptoRng, SeedableRng};
 use swanky_channel::Channel;
 use swanky_error::Result;
 use swanky_field_binary::F2;
+use swanky_serialization::CanonicalSerialize;
 use vectoreyes::U8x16;
 
 /// A static garbled circuit.
@@ -65,7 +67,7 @@ impl<W: WireLabel<F2, Repr = U8x16>> GarbledCircuit<W> {
         // Produce zero wirelabels for the inputs.
         let zeros = garbler.zeros(circuit.ninputs());
 
-        let mut channel = GarbledChannel::new_writer(None);
+        let mut channel = GarbledChannel::<W>::new_writer();
         Channel::with(&mut channel, |channel| {
             // First, garble the circuit.
             let outputs = circuit.execute(&mut garbler, circuit.map(zeros.clone()), channel)?;
@@ -86,13 +88,16 @@ impl<W: WireLabel<F2, Repr = U8x16>> GarbledCircuit<W> {
         inputs: C::Input,
     ) -> Result<Vec<F2>> {
         let mut evaluator = Evaluator::new();
-        Channel::with(GarbledChannel::from(self.0.as_slice()), |channel| {
-            let outputs = circuit.execute(&mut evaluator, inputs, channel)?;
-            evaluator
-                .outputs(&C::flatten(outputs), channel)
-                .transpose()
-                .expect("`Evaluator` should never output `None`")
-        })
+        Channel::with(
+            GarbledChannel::<W>::new_reader(self.0.as_slice()),
+            |channel| {
+                let outputs = circuit.execute(&mut evaluator, inputs, channel)?;
+                evaluator
+                    .outputs(&C::flatten(outputs), channel)
+                    .transpose()
+                    .expect("`Evaluator` should never output `None`")
+            },
+        )
     }
 }
 
@@ -140,17 +145,24 @@ impl<W: WireLabel<F2>> Encoder<W> {
 /// Note that a [`GarbledChannel`] cannot be both a writer and a reader. For
 /// example, calling [`GarbledChannel::finish_writing`] on a [`GarbledChannel`]
 /// reader results in a panic.
-struct GarbledChannel {
-    reader: Option<GarbledReader>,
-    writer: Option<GarbledWriter>,
+struct GarbledChannel<W: WireLabel<F2>> {
+    reader: Option<GarbledReader<W>>,
+    writer: Option<GarbledWriter<W>>,
 }
 
-impl GarbledChannel {
+impl<W: WireLabel<F2>> GarbledChannel<W> {
     /// Construct a new [`GarbledChannel`] for writing a garbled circuit.
-    fn new_writer(ngates: Option<usize>) -> Self {
+    fn new_writer() -> Self {
         Self {
             reader: None,
-            writer: Some(GarbledWriter::new(ngates)),
+            writer: Some(GarbledWriter::new()),
+        }
+    }
+
+    fn new_reader(blocks: &[W::Repr]) -> Self {
+        Self {
+            reader: Some(GarbledReader::new(blocks)),
+            writer: None,
         }
     }
 
@@ -158,48 +170,47 @@ impl GarbledChannel {
     ///
     /// # Panics
     /// Panics if there is no valid writer for the [`GarbledChannel`].
-    fn finish_writing(self) -> Vec<U8x16> {
+    fn finish_writing(self) -> Vec<W::Repr> {
         self.writer.unwrap().finish()
     }
 }
 
-impl std::io::Read for GarbledChannel {
+impl<W: WireLabel<F2>> std::io::Read for GarbledChannel<W> {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-        let reader = self.reader.as_mut().unwrap();
+        let reader = self
+            .reader
+            .as_mut()
+            .expect("`GarbledChannel` reader should exist");
         reader.read(buf)
     }
 }
 
-impl std::io::Write for GarbledChannel {
+impl<W: WireLabel<F2>> std::io::Write for GarbledChannel<W> {
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        let writer = self.writer.as_mut().unwrap();
+        let writer = self
+            .writer
+            .as_mut()
+            .expect("`GarbledChannel` writer should exist");
         writer.write(buf)
     }
 
     fn flush(&mut self) -> std::io::Result<()> {
-        let writer = self.writer.as_mut().unwrap();
+        let writer = self
+            .writer
+            .as_mut()
+            .expect("`GarbledChannel` writer should exist");
         writer.flush()
     }
 }
 
-impl From<&[U8x16]> for GarbledChannel {
-    fn from(value: &[U8x16]) -> Self {
-        Self {
-            reader: Some(GarbledReader::new(value)),
-            writer: None,
-        }
-    }
-}
-
-/// Implementation of the `Read` trait for use by the `Evaluator`.
-#[derive(Debug)]
-struct GarbledReader {
-    blocks: Vec<U8x16>,
+/// Implementation of the `Read` trait for use by [`GarbledChannel`].
+struct GarbledReader<W: WireLabel<F2>> {
+    blocks: Vec<W::Repr>,
     index: usize,
 }
 
-impl GarbledReader {
-    fn new(blocks: &[U8x16]) -> Self {
+impl<W: WireLabel<F2>> GarbledReader<W> {
+    fn new(blocks: &[W::Repr]) -> Self {
         Self {
             blocks: blocks.to_vec(),
             index: 0,
@@ -207,12 +218,16 @@ impl GarbledReader {
     }
 }
 
-impl std::io::Read for GarbledReader {
+impl<W: WireLabel<F2>> std::io::Read for GarbledReader<W> {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-        assert_eq!(buf.len() % 16, 0);
+        assert_eq!(
+            buf.len() % <W::Repr as CanonicalSerialize>::ByteReprLen::USIZE,
+            0
+        );
         let start = self.index;
-        for data in buf.chunks_mut(16) {
-            let block: [u8; 16] = self.blocks[self.index].into();
+        let chunks = buf.chunks_exact_mut(<W::Repr as CanonicalSerialize>::ByteReprLen::USIZE);
+        for data in chunks {
+            let block = self.blocks[self.index].to_bytes();
             for (a, b) in data.iter_mut().zip(block.iter()) {
                 *a = *b;
             }
@@ -221,52 +236,46 @@ impl std::io::Read for GarbledReader {
                 // We've read all that we can from the vector of `Block`s, so
                 // return the length of bytes that we've read to satisfy the
                 // `read` API.
-                return Ok(16 * (self.index - start));
+                return Ok(
+                    <W::Repr as CanonicalSerialize>::ByteReprLen::USIZE * (self.index - start)
+                );
             }
         }
         Ok(buf.len())
     }
 }
 
-/// Implementation of the `Write` trait for use by `Garbler`.
-#[derive(Debug)]
-struct GarbledWriter {
-    blocks: Vec<U8x16>,
-}
+/// Implementation of the `Write` trait for use by [`GarbledChannel`].
+struct GarbledWriter<W: WireLabel<F2>>(Vec<W::Repr>);
 
-impl GarbledWriter {
+impl<W: WireLabel<F2>> GarbledWriter<W> {
     /// Make a new [`GarbledWriter`].
-    fn new(ngates: Option<usize>) -> Self {
-        let blocks = if let Some(n) = ngates {
-            Vec::with_capacity(2 * n)
-        } else {
-            Vec::new()
-        };
-        Self { blocks }
+    fn new() -> Self {
+        Self(Vec::new())
     }
 
     /// Consume the [`GarbledWriter`], outputting the resulting garbled circuit.
-    fn finish(self) -> Vec<U8x16> {
-        self.blocks
+    fn finish(self) -> Vec<W::Repr> {
+        self.0
     }
 }
 
-impl std::io::Write for GarbledWriter {
+impl<W: WireLabel<F2>> std::io::Write for GarbledWriter<W> {
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        for item in buf.chunks(16) {
-            let bytes: [u8; 16] = match item.try_into() {
-                Ok(bytes) => bytes,
-                Err(_) => {
-                    return Err(std::io::Error::new(
-                        std::io::ErrorKind::InvalidData,
-                        "unable to map bytes to block",
-                    ));
-                }
-            };
-            self.blocks.push(bytes.into());
+        let chunks = buf.chunks_exact(<W::Repr as CanonicalSerialize>::ByteReprLen::USIZE);
+        for bytes in chunks {
+            self.0.push(
+                W::Repr::from_bytes(
+                    bytes
+                        .try_into()
+                        .expect("Chunks should be of the right size"),
+                )
+                .expect("Array should be of the right size"),
+            );
         }
         Ok(buf.len())
     }
+
     fn flush(&mut self) -> std::io::Result<()> {
         Ok(())
     }
