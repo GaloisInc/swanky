@@ -125,17 +125,23 @@ impl BinaryWireLabel for WireMod2 {
     type GarbledTable = [U8x16; 2];
 
     fn garble_and_gate(
-        gate_num: usize,
+        mut tweak: impl FnMut() -> u128,
         a: Self,
         b: Self,
         delta: Self,
     ) -> (Self::GarbledTable, Self) {
         let a_color = (u8::from(a.color())).into();
         let b_color = (u8::from(b.color())).into();
-        let j = gate_num as u128;
 
-        let [a_hash, b_hash, a_plus_one_hash, b_plus_one_hash] =
-            Self::hash([a, b, a + delta, b + delta], j);
+        let i = tweak();
+        let j = tweak();
+        assert_ne!(
+            i, j,
+            "Tweaks are equal, this is a potential security vulnerability"
+        );
+
+        let [a_hash, a_plus_one_hash] = Self::hash([a, a + delta], i);
+        let [b_hash, b_plus_one_hash] = Self::hash([b, b + delta], j);
 
         let gate0 = U8x16::conditional_select(
             &(a_hash ^ a_plus_one_hash),
@@ -150,12 +156,17 @@ impl BinaryWireLabel for WireMod2 {
         ([gate0, gate1], zero.into())
     }
 
-    fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, table: Self::GarbledTable) -> Self {
+    fn evaluate_and_gate(
+        mut tweak: impl FnMut() -> u128,
+        a: Self,
+        b: Self,
+        table: Self::GarbledTable,
+    ) -> Self {
         let a_color = (u8::from(a.color())).into();
         let b_color = (u8::from(b.color())).into();
-        let j = gate_num as u128;
 
-        let [a_hash, b_hash] = Self::hash([a, b], j);
+        let [a_hash] = Self::hash([a], tweak());
+        let [b_hash] = Self::hash([b], tweak());
 
         let left = U8x16::conditional_select(&a_hash, &(a_hash ^ table[0]), a_color);
         let right = U8x16::conditional_select(&b_hash, &(b_hash ^ table[1] ^ a.into()), b_color);
@@ -208,14 +219,12 @@ impl BinaryWireLabel for WireMod2PrivacyFree {
     type GarbledTable = U8x16;
 
     fn garble_and_gate(
-        gate_num: usize,
+        mut tweak: impl FnMut() -> u128,
         a: Self,
         b: Self,
         delta: Self,
     ) -> (Self::GarbledTable, Self) {
-        let j = gate_num as u128;
-
-        let [b_hash, b_plus_one_hash] = Self::hash([b, b + delta], j);
+        let [b_hash, b_plus_one_hash] = Self::hash([b, b + delta], tweak());
         let gate = b_hash ^ b_plus_one_hash ^ a.into();
 
         // Because we need to maintain the invariant that the zero wirelabel
@@ -224,12 +233,16 @@ impl BinaryWireLabel for WireMod2PrivacyFree {
         (gate, zero.into())
     }
 
-    fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, table: Self::GarbledTable) -> Self {
+    fn evaluate_and_gate(
+        mut tweak: impl FnMut() -> u128,
+        a: Self,
+        b: Self,
+        table: Self::GarbledTable,
+    ) -> Self {
         let b_color = (u8::from(b.color())).into();
         let c_color = (u8::from(a.color() * b.color())).into();
-        let j = gate_num as u128;
 
-        let [b_hash] = Self::hash([b], j);
+        let [b_hash] = Self::hash([b], tweak());
         let c = U8x16::conditional_select(&b_hash, &(b_hash ^ table ^ a.into()), b_color);
 
         // Because there's no privacy, we can set the wirelabel's LSB based on
@@ -240,5 +253,20 @@ impl BinaryWireLabel for WireMod2PrivacyFree {
             c_color,
         )
         .into()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::wire::{BinaryWireLabel, WireLabel, WireMod2};
+    use swanky_rng::SwankyRng;
+
+    #[test]
+    #[should_panic]
+    fn using_same_tweak_fails() {
+        let mut rng = SwankyRng::new();
+        let a = WireMod2::rand_zero(&mut rng);
+        let delta = WireMod2::rand_delta(&mut rng);
+        let _ = WireMod2::garble_and_gate(|| 0, a, a, delta);
     }
 }

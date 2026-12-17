@@ -14,7 +14,9 @@ pub struct Garbler<W, RNG> {
     // Zero wirelabel used for binary negation.
     zero: W,
     delta: W,
-    current_gate: usize,
+    // Tweak to use when garbling an AND gate and outputting a wire. This
+    // supports circuits containing up to `2^64` gates.
+    tweak: u64,
     rng: RNG,
 }
 
@@ -29,18 +31,18 @@ impl<W: WireLabel<F2, Repr = U8x16>, RNG: CryptoRng> Garbler<W, RNG> {
         Garbler {
             zero,
             delta,
-            current_gate: 0,
+            tweak: 0,
             rng,
         }
     }
 }
 
 impl<W: WireLabel<F2>, RNG: CryptoRng> Garbler<W, RNG> {
-    /// The current non-free gate index of the garbling computation.
-    fn current_gate(&mut self) -> usize {
-        let current = self.current_gate;
-        self.current_gate += 1;
-        current
+    /// Generate a unique tweak value.
+    fn tweak(&mut self) -> u128 {
+        let current = self.tweak;
+        self.tweak += 1;
+        current as u128
     }
 
     /// The $`\Delta`$ wirelabel.
@@ -66,8 +68,8 @@ impl<W: WireLabel<F2>, RNG> Fancy for Garbler<W, RNG> {
 
 impl<W: BinaryWireLabel, RNG: CryptoRng> FancyBinary for Garbler<W, RNG> {
     fn and(&mut self, x: &Self::Item, y: &Self::Item, channel: &mut Channel) -> Result<Self::Item> {
-        let gate_num = self.current_gate();
-        let (table, z) = W::garble_and_gate(gate_num, *x, *y, self.delta);
+        let delta = self.delta;
+        let (table, z) = W::garble_and_gate(|| self.tweak(), *x, *y, delta);
         channel.write(&table)?;
         Ok(z)
     }
@@ -107,7 +109,7 @@ impl<W: WireLabel<F2>, RNG: CryptoRng> FancyEncode<F2> for Garbler<W, RNG> {
 
 impl<W: WireLabel<F2>, RNG: CryptoRng> FancyOutput<F2> for Garbler<W, RNG> {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
-        let i = self.current_gate() as u128;
+        let i = self.tweak();
         let [zero] = W::hash([*x], i);
         let [one] = W::hash([*x + self.delta()], i);
         channel.write(&zero)?;
