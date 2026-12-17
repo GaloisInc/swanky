@@ -14,7 +14,7 @@ use vectoreyes::U8x16;
 /// [`crate::Garbler`].
 pub struct Evaluator<W> {
     one: W,
-    current_gate: usize,
+    tweak: usize,
 }
 
 impl<W: WireLabel<F2, Repr = U8x16>> Evaluator<W> {
@@ -22,19 +22,16 @@ impl<W: WireLabel<F2, Repr = U8x16>> Evaluator<W> {
     pub fn new() -> Self {
         // We set the constant `1` wirelabel to simply be `1`.
         let one = W::from(U8x16::from(1u128));
-        Self {
-            one,
-            current_gate: 0,
-        }
+        Self { one, tweak: 0 }
     }
 }
 
 impl<W: WireLabel<F2>> Evaluator<W> {
-    /// The current non-free gate index of the garbling computation.
-    fn current_gate(&mut self) -> usize {
-        let current = self.current_gate;
-        self.current_gate += 1;
-        current
+    /// Generate a unique tweak value.
+    fn tweak(&mut self) -> u128 {
+        let current = self.tweak;
+        self.tweak += 1;
+        current as u128
     }
 }
 
@@ -50,7 +47,7 @@ impl<W: WireLabel<F2>> Fancy for Evaluator<W> {
 
 impl<W: BinaryWireLabel> FancyBinary for Evaluator<W> {
     fn and(&mut self, x: &Self::Item, y: &Self::Item, channel: &mut Channel) -> Result<Self::Item> {
-        let tweak = || self.current_gate() as u128;
+        let tweak = || self.tweak();
         let table = channel.read()?;
         Ok(W::evaluate_and_gate(tweak, *x, *y, table))
     }
@@ -88,7 +85,7 @@ impl<W: WireLabel<F2>> FancyReceive<F2> for Evaluator<W> {
 
 impl<W: WireLabel<F2, Repr = U8x16>> FancyOutput<F2> for Evaluator<W> {
     fn output(&mut self, x: &W, channel: &mut Channel) -> Result<Option<F2>> {
-        let i = self.current_gate() as u128;
+        let i = self.tweak();
 
         let [hashed] = W::hash([*x], i);
 
