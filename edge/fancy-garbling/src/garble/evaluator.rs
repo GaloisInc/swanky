@@ -14,7 +14,9 @@ use vectoreyes::U8x16;
 /// [`crate::Garbler`].
 pub struct Evaluator<W> {
     one: W,
-    tweak: usize,
+    // Tweak to use when evaluating an AND gate and outputting a wire. This
+    // supports circuits containing up to `2^64` gates.
+    tweak: u64,
 }
 
 impl<W: WireLabel<F2, Repr = U8x16>> Evaluator<W> {

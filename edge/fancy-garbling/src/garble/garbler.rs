@@ -14,7 +14,9 @@ pub struct Garbler<W, RNG> {
     // Zero wirelabel used for binary negation.
     zero: W,
     delta: W,
-    tweak: usize,
+    // Tweak to use when garbling an AND gate and outputting a wire. This
+    // supports circuits containing up to `2^64` gates.
+    tweak: u64,
     rng: RNG,
 }
 
