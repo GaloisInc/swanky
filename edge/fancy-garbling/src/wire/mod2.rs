@@ -135,8 +135,10 @@ impl BinaryWireLabel for WireMod2 {
 
         let i = tweak();
         let j = tweak();
-        // If the tweaks are equal, that's a potential security vulnerability!
-        assert_ne!(i, j);
+        assert_ne!(
+            i, j,
+            "Tweaks are equal, this is a potential security vulnerability"
+        );
 
         let [a_hash, a_plus_one_hash] = Self::hash([a, a + delta], i);
         let [b_hash, b_plus_one_hash] = Self::hash([b, b + delta], j);
