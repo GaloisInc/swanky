@@ -26,20 +26,40 @@ pub trait BinaryWireLabel: WireLabel<F2> {
     /// is used by the evaluator when evaluating an AND gate.
     type GarbledTable: CanonicalSerialize;
 
-    /// Garbles an AND gate given two input wirelabels and the $\`Delta`$
-    /// wirelabel.
+    /// Garbles an AND gate given two input wirelabels and the $`\Delta`$
+    /// wirelabel, using tweaks provided by the `tweak` function.
     ///
     /// This outputs a tuple consisting of the garbled table and the next zero
     /// wirelabel for the garbler.
+    ///
+    /// # 🚨 Security 🚨
+    ///
+    /// Unless otherwise specified by an implementation of `garble_and_gate`, it
+    /// is *required* for security that `tweak` produces _unique_ tweaks. That
+    /// is, $`\forall i \ne j, \textsf{tweak}_i() \ne \textsf{tweak}_j()`$,
+    /// where $`\textsf{tweak}_i`$ denotes the $`i`$th execution of `tweak`.
     fn garble_and_gate(
-        gate_num: usize,
+        tweak: impl FnMut() -> u128,
         a: Self,
         b: Self,
         delta: Self,
     ) -> (Self::GarbledTable, Self);
 
-    /// Evaluates an AND gate given two inputs wires and a garbled table.
-    fn evaluate_and_gate(gate_num: usize, a: Self, b: Self, table: Self::GarbledTable) -> Self;
+    /// Evaluates an AND gate given two inputs wires and a garbled table, using
+    /// tweaks provided by the `tweak` function.
+    ///
+    /// # 🚨 Security 🚨
+    ///
+    /// Unless otherwise specified by an implementation of `evaluate_and_gate`,
+    /// it is *required* for security that `tweak` produces _unique_ tweaks.
+    /// That is, $`\forall i \ne j, \textsf{tweak}_i() \ne \textsf{tweak}_j()`$,
+    /// where $`\textsf{tweak}_i`$ denotes the $`i`$th execution of `tweak`.
+    fn evaluate_and_gate(
+        tweak: impl FnMut() -> u128,
+        a: Self,
+        b: Self,
+        table: Self::GarbledTable,
+    ) -> Self;
 }
 
 /// A trait that defines a wirelabel as used in garbled circuits.
@@ -94,24 +114,39 @@ mod tests {
     use crate::wire::{BinaryWireLabel, WireMod2, WireMod2PrivacyFree};
     use swanky_rng::SwankyRng;
 
+    static mut COUNTER: u128 = 0;
+
+    /// Solely for testing: this needs to be `unsafe` because we are mutating a
+    /// static variable. This is fine for testing, but should not be used for
+    /// any "production" use-case!
+    fn tweak() -> impl FnMut() -> u128 {
+        unsafe {
+            COUNTER = 0;
+            || {
+                COUNTER += 1;
+                COUNTER
+            }
+        }
+    }
+
     fn test_binary_wire_label<W: BinaryWireLabel>() {
         let mut rng = SwankyRng::new();
         let a = W::rand_zero(&mut rng);
         let b = W::rand_zero(&mut rng);
         let delta = W::rand_delta(&mut rng);
 
-        let (table, c) = W::garble_and_gate(0, a, b, delta);
+        let (table, c) = W::garble_and_gate(tweak(), a, b, delta);
 
-        let c_ = W::evaluate_and_gate(0, a, b, table);
+        let c_ = W::evaluate_and_gate(tweak(), a, b, table);
         assert_eq!(c, c_);
 
-        let c_ = W::evaluate_and_gate(0, a + delta, b, table);
+        let c_ = W::evaluate_and_gate(tweak(), a + delta, b, table);
         assert_eq!(c, c_);
 
-        let c_ = W::evaluate_and_gate(0, a, b + delta, table);
+        let c_ = W::evaluate_and_gate(tweak(), a, b + delta, table);
         assert_eq!(c, c_);
 
-        let c_ = W::evaluate_and_gate(0, a + delta, b + delta, table);
+        let c_ = W::evaluate_and_gate(tweak(), a + delta, b + delta, table);
         assert_eq!(c + delta, c_);
     }
 

@@ -50,9 +50,9 @@ impl<W: WireLabel<F2>> Fancy for Evaluator<W> {
 
 impl<W: BinaryWireLabel> FancyBinary for Evaluator<W> {
     fn and(&mut self, x: &Self::Item, y: &Self::Item, channel: &mut Channel) -> Result<Self::Item> {
-        let gate_num = self.current_gate();
+        let tweak = || self.current_gate() as u128;
         let table = channel.read()?;
-        Ok(W::evaluate_and_gate(gate_num, *x, *y, table))
+        Ok(W::evaluate_and_gate(tweak, *x, *y, table))
     }
 
     fn xor(&mut self, x: &Self::Item, y: &Self::Item) -> Self::Item {
