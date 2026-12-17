@@ -255,3 +255,18 @@ impl BinaryWireLabel for WireMod2PrivacyFree {
         .into()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::wire::{BinaryWireLabel, WireLabel, WireMod2};
+    use swanky_rng::SwankyRng;
+
+    #[test]
+    #[should_panic]
+    fn using_same_tweak_fails() {
+        let mut rng = SwankyRng::new();
+        let a = WireMod2::rand_zero(&mut rng);
+        let delta = WireMod2::rand_delta(&mut rng);
+        let _ = WireMod2::garble_and_gate(|| 0, a, a, delta);
+    }
+}
